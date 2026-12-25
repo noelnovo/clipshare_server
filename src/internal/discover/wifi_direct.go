@@ -17,10 +17,9 @@ import (
 
 const wifiDirectPollInterval = 3 * time.Second
 
-// wifiDirectAllowed reports whether Wi-Fi Direct may run. P2P is mTLS-only:
-// enabling it while TLS is off must not advertise a plaintext endpoint.
+// wifiDirectAllowed reports whether Wi-Fi Direct may run.
 func wifiDirectAllowed(cfg *config.Config) bool {
-	return cfg.WiFiDirect.Enabled && cfg.TLS.Enabled
+	return cfg.WiFiDirect.Enabled
 }
 
 // startWiFiDirect advertises the daemon over DNS-SD on an already-created
@@ -28,9 +27,6 @@ func wifiDirectAllowed(cfg *config.Config) bool {
 // operation is controlled by Android, Windows, or NetworkManager.
 func startWiFiDirect(ctx context.Context, cfg *config.Config) error {
 	if !wifiDirectAllowed(cfg) {
-		if cfg.WiFiDirect.Enabled {
-			log.Warnf("wifi direct: disabled because [tls].enabled = false; Wi-Fi Direct requires mutual TLS")
-		}
 		return nil
 	}
 
