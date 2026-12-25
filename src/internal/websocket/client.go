@@ -40,6 +40,14 @@ func (s *Client) noteIncoming(key uint64) {
 	s.lastInAt = time.Now()
 }
 
+// clearIncoming forgets the last clip received from this client. Called once
+// newer content has been sent to it, so the old clip can be sent again.
+func (s *Client) clearIncoming() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lastInKey = 0
+}
+
 // recentlySent reports whether this client sent us [key] within [window].
 func (s *Client) recentlySent(key uint64, window time.Duration) bool {
 	s.mu.Lock()

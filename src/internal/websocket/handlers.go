@@ -143,6 +143,12 @@ func (s *Server) ReceiveClipboard(originClient *Client, originPeer *PeerClient, 
 	if !isEcho && !isDup {
 		s.lastRemoteKey = key
 		s.lastRemoteAt = time.Now()
+		// Newer remote content replaced our last broadcast, so receiving that
+		// broadcast's content again is a deliberate copy, not an echo. Keep the
+		// protection briefly, as real echoes may still be in flight.
+		if time.Since(s.lastBroadcastT) >= remoteDedupWindow {
+			s.lastBroadcast = 0
+		}
 	}
 	// NOTE: deliberately do NOT update s.lastBroadcast here. lastBroadcast is
 	// only set by BroadcastLocal when we ourselves originate content, so that

@@ -385,3 +385,64 @@ func TestEventWatcherLocalWriteNoRebroadcast(t *testing.T) {
 		t.Errorf("writes: got %+v", fb.writes)
 	}
 }
+
+// Text received from a peer must still be sendable when the user copies it
+// again later, after having copied something else.
+func TestRecopyOfReceivedContentIsReported(t *testing.T) {
+	fb := &fakeClipboard{content: clip.Content{Kind: clip.KindText, Text: "initial"}}
+	got := make(chan string, 4)
+	notify := make(chan struct{}, 1)
+	w := clip.NewWatcher(fb, time.Hour, func(c clip.Content) { got <- c.Text }, clip.WithNotifier(notify))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go w.Run(ctx)
+	time.Sleep(50 * time.Millisecond)
+
+	w.LocalWrite(clip.Content{Kind: clip.KindText, Text: "remote"})
+	notify <- struct{}{}
+	select {
+	case s := <-got:
+		t.Fatalf("remote write %q was rebroadcast", s)
+	case <-time.After(200 * time.Millisecond):
+	}
+
+	for _, want := range []string{"local", "remote"} {
+		fb.setContent(clip.Content{Kind: clip.KindText, Text: want})
+		notify <- struct{}{}
+		select {
+		case s := <-got:
+			if s != want {
+				t.Fatalf("got %q, want %q", s, want)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatalf("copy of %q was never reported", want)
+		}
+	}
+}
+
+// A transient empty read after a remote write must not cause the remote
+// content to be sent back as if it had been copied locally.
+func TestTransientEmptyReadDoesNotRebroadcastRemote(t *testing.T) {
+	fb := &fakeClipboard{content: clip.Content{Kind: clip.KindText, Text: "initial"}}
+	got := make(chan string, 4)
+	notify := make(chan struct{}, 1)
+	w := clip.NewWatcher(fb, time.Hour, func(c clip.Content) { got <- c.Text }, clip.WithNotifier(notify))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go w.Run(ctx)
+	time.Sleep(50 * time.Millisecond)
+
+	w.LocalWrite(clip.Content{Kind: clip.KindText, Text: "remote"})
+	for _, text := range []string{"", "remote"} {
+		fb.setContent(clip.Content{Kind: clip.KindText, Text: text})
+		notify <- struct{}{}
+		time.Sleep(200 * time.Millisecond)
+	}
+	for len(got) > 0 {
+		if s := <-got; s == "remote" {
+			t.Fatal("remote content was rebroadcast after an empty read")
+		}
+	}
+}

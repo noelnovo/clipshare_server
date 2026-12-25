@@ -55,6 +55,8 @@ func (s *Server) BroadcastLocal(content clip.Content, from string) {
 		}
 		if err := c.write(msg); err != nil {
 			log.Errorf("broadcast to %s: %v", id, err)
+		} else if content.Kind == clip.KindImage || content.Text != "" {
+			c.clearIncoming()
 		}
 	}
 	for pc := range s.peers {

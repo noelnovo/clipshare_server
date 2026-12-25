@@ -9,7 +9,9 @@ import (
 	"clipshare/src/internal/consts"
 )
 
-type winClip struct{}
+type winClip struct {
+	write func(clipboard.Format, []byte) <-chan struct{}
+}
 
 // New returns a clipboard backend for the current platform.
 func New() (Interface, error) {
@@ -22,7 +24,7 @@ func NewForConfig(cfg *config.Config) (Interface, error) {
 	if err := clipboard.Init(); err != nil {
 		return nil, fmt.Errorf("clipboard init: %w", err)
 	}
-	return &winClip{}, nil
+	return &winClip{write: clipboard.Write}, nil
 }
 
 func (c *winClip) Read() (Content, error) {
@@ -33,11 +35,17 @@ func (c *winClip) Read() (Content, error) {
 }
 
 func (c *winClip) Write(content Content) error {
+	var changed <-chan struct{}
 	if content.Kind == KindImage {
-		<-clipboard.Write(clipboard.FmtImage, content.Image)
-		return nil
+		changed = c.write(clipboard.FmtImage, content.Image)
+	} else {
+		changed = c.write(clipboard.FmtText, []byte(content.Text))
 	}
-	<-clipboard.Write(clipboard.FmtText, []byte(content.Text))
+	// Write is synchronous. Waiting on changed would hold the watcher lock
+	// until the next copy, letting queued remote writes overwrite it.
+	if changed == nil {
+		return fmt.Errorf("Windows clipboard write failed")
+	}
 	return nil
 }
 

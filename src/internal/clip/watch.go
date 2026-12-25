@@ -141,6 +141,12 @@ func (w *Watcher) check() {
 	h := hashContent(c)
 	fire := h != w.lastHash && h != w.skipHash
 	w.lastHash = h
+	if fire && (c.Kind == KindImage || c.Text != "") {
+		// The remote content has been replaced by a real copy, so copying the
+		// same thing again later is a new change. An empty read may just be a
+		// transient failure and must not lift the protection.
+		w.skipHash = 0
+	}
 	w.mu.Unlock()
 	if fire {
 		w.onChange(c)
