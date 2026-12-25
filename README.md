@@ -318,8 +318,8 @@ Releases are cut by **pushing a git tag** (the professional, standard flow):
 ```sh
 # 1. bump src/internal/version/version.go
 # 2. commit
-git tag -a v2.2.5-alpha -m "Alpha release 2.2.5-alpha"
-git push origin v2.2.5-alpha
+git tag -a v2.2.7-alpha -m "Alpha release 2.2.7-alpha"
+git push origin v2.2.7-alpha
 ```
 
 Pushing the tag triggers the `Release` GitHub Actions workflow, which:
