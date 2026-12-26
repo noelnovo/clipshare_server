@@ -26,7 +26,6 @@ body{margin:0;background:#2e5eaa}
 .finger{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;background:#14213d66;border:10px solid #fff}
 .word{position:absolute;left:0;right:0;text-align:center;font-size:170px;line-height:1;font-weight:850;letter-spacing:-.04em}
 .note{border-radius:26px 26px 8px 26px;background:#ff9b7a;color:#14213d;padding:24px 30px;font-size:46px;line-height:1.3;font-weight:650}
-.chip>span{grid-area:1/1}.chip{display:block;text-align:center;border-radius:30px;padding:26px;font-size:58px;font-weight:800;background:#fff;color:#24508f}
 /* developers */
 .chat .note{width:max-content;margin:0 0 24px auto;overflow-wrap:anywhere}.chat .note.mono{background:#14213d;color:#ffd3c4;font-weight:500;font-size:48px;white-space:nowrap}
 .count{position:absolute;z-index:4;right:46px;top:530px;background:#c62828;color:#fff;font-size:92px;font-weight:850;line-height:1;padding:30px 44px 36px;border-radius:90px}
@@ -53,5 +52,16 @@ body{margin:0;background:#2e5eaa}
 .said{width:max-content;max-width:640px;border-radius:26px 26px 26px 8px;background:#e6edf9;padding:26px 34px;font-size:54px;line-height:1.25;font-weight:700;margin:28px 0}
 .sent{margin-left:80px;padding:18px;background:#ff9b7a;border-radius:36px 36px 8px 36px}.sent .chart{border-radius:22px}
 .select{position:absolute;border:8px dashed #ff7d55;background:#ff7d5522;z-index:3}
-.field{position:absolute;left:30px;right:30px;top:1000px;border-radius:44px;background:#e6edf9;padding:26px 36px;font-size:48px;color:#46567a}
+.field{position:absolute;left:30px;right:30px;top:760px;border-radius:44px;background:#e6edf9;padding:26px 36px;font-size:48px;color:#46567a}
 .bubble{position:absolute;z-index:6;background:#14213d;color:#fff;border-radius:26px;padding:24px 44px;font-size:58px;font-weight:800}
+/* android.css draws the clipboard in this unit */
+.phone{--u:23.5px;transform-origin:50% 0}.phone .menu{font-size:54px}.code .sel{color:#14213d}
+.kb{position:absolute;left:0;right:0;top:900px;margin:0}
+.talk{position:absolute;left:40px;right:40px;top:134px;height:612px;overflow:hidden}.talk .said{margin:0 0 24px}.talk .sent{margin:0 0 24px 210px}
+/* both devices */
+.mini{position:absolute}.mini .pc,.mini .phone{left:0;top:0;transform-origin:0 0}
+.mini .pc{transform:scale(.633)}.mini .phone{transform:scale(.458)}.mini .kb{top:auto;bottom:0}.mini .field{top:925px}
+.on-pc{left:50px;top:720px;width:620px}.on-phone{left:645px;top:870px;width:385px}
+.tag{position:absolute;left:50%;bottom:18px;display:grid;justify-items:center;translate:-50%;white-space:nowrap;padding:8px 26px 10px;border-radius:16px;background:#14213d;color:#fff;font-size:44px;line-height:1.3;font-weight:800}.tag>span{grid-area:1/1}
+.card{position:absolute;z-index:8;left:0;top:0;width:max-content;padding:22px 40px;border-radius:32px;background:#ff9b7a;color:#14213d;font-size:62px;line-height:1.3;font-weight:800;white-space:pre;box-shadow:0 26px 60px #14213d73}.card .chart{width:380px;border-radius:18px}.card:has(.chart){padding:16px}
+.route{position:absolute;inset:0;fill:none;stroke:#ffffffb3;stroke-width:12;stroke-linecap:round;stroke-dasharray:1 34}.route .lit{stroke:#ff9b7a;stroke-width:16}

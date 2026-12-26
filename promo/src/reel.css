@@ -8,7 +8,6 @@
 .hand{--u:23.5px;position:absolute;left:120px;top:600px;width:840px;transform-origin:50% 40%}
 .sms{padding:44px}.sms small{margin-bottom:12px}
 .sms p{font-size:56px}.sms b{font-size:138px;line-height:1.2;letter-spacing:0}
-.chip{margin-top:26px;padding:26px;font-size:58px}
 .read b{background:linear-gradient(#ff9b7a,#ff9b7a) no-repeat 0 55%/50% 78%}.read.b b{background-position:100% 55%}
 .boxes i{width:122px;height:146px;font-size:90px}
 .hush .state{visibility:hidden}
@@ -18,13 +17,21 @@
 .timer i{display:block;height:20px;margin-top:22px;border-radius:10px;background:#ffffff40;overflow:hidden}.timer u{display:block;height:100%;border-radius:10px;background:#ff9b7a}
 .mark{position:absolute;left:350px;top:660px;width:380px;color:#fff}.mark svg{display:block;width:100%}
 .name{position:absolute;left:0;right:0;top:1100px;text-align:center;color:#fff;font-size:150px;line-height:1;font-weight:850;letter-spacing:-.04em}
-.finger{position:absolute;left:600px;top:1225px;width:150px;height:150px;border-radius:50%;background:#14213d66;border:10px solid #fff}
-.fly{position:absolute;z-index:3;left:250px;width:580px}.fly .note{font-size:120px;line-height:1.2;text-align:center;font-weight:850;border-radius:34px;padding:24px;box-shadow:0 26px 60px #14213d55}
-.setting{position:absolute;left:50%;top:1590px;translate:-50%;white-space:nowrap;padding:18px 34px;border-radius:20px;font-size:38px;font-weight:700;color:#fff;background:#14213d}
+.finger{position:absolute;left:250px;top:800px;width:150px;height:150px;border-radius:50%;background:#14213d66;border:10px solid #fff}
+.fly{position:absolute;z-index:9;width:max-content}.fly .note{font-size:110px;line-height:1.2;text-align:center;font-weight:850;border-radius:34px;padding:20px 44px;box-shadow:0 26px 60px #14213d55}
+.setting{position:absolute;left:50%;top:1600px;translate:-50%;white-space:nowrap;padding:18px 34px;border-radius:20px;font-size:38px;font-weight:700;color:#fff;background:#14213d}
 .keys{position:absolute;left:0;right:0;top:1465px;display:flex;justify-content:center;gap:34px}
 .keys kbd{font:850 76px/1 "M PLUS 1";padding:38px 54px 42px;border-radius:30px;background:#ff9b7a;color:#14213d}
 .sub{position:absolute;left:0;right:0;top:950px;text-align:center;color:#fff;font-size:58px;line-height:1.25;font-weight:650}
 .url{position:absolute;left:90px;right:90px;top:1125px;text-align:center;padding:30px 0 36px;border-radius:32px;background:#ff9b7a;color:#14213d;font-size:70px;line-height:1.2;font-weight:850;letter-spacing:-.03em}
 .url small{display:block;font-size:44px;font-weight:700;letter-spacing:-.01em}
-.talk{height:950px;display:flex;font-size:58px}.talk .chat-app{font-size:58px}.talk .out{transform:scale(calc(.6 + .4*var(--p)))}.talk .paste{font-size:62px}
+.talk{height:1190px;display:flex;font-size:58px}.talk .chat-app{font-size:58px}.talk .out{transform:scale(calc(.6 + .4*var(--p)))}.talk .out:has(.photo){width:78%}
 .desk .ide{font-size:42px}.desk .ide .state{font-size:46px}
+.copied{transform:scale(var(--c,1))}
+.tag{width:max-content;margin:0 auto 18px;padding:8px 26px 10px;border-radius:16px;background:#14213d;color:#fff;font-size:44px;line-height:1.3;font-weight:800}.tag.now{background:#ff9b7a;color:#14213d}
+.pair-pc{--u:10.6px;position:absolute;left:50px;top:640px;width:620px}
+.pair-phone{--u:11.8px;position:absolute;left:645px;top:790px;width:385px}
+.pair-pc .boxes i{width:72px;height:88px;font-size:54px}.pair-pc .login p{font-size:40px}
+.pair-phone .sms{padding:20px}.pair-phone .sms p{font-size:30px}.pair-phone .sms b{font-size:66px}.pair-phone .copied>div{font-size:48px}
+.route{position:absolute;inset:0;fill:none;stroke:#ffffffb3;stroke-width:12;stroke-linecap:round;stroke-dasharray:1 34}.route .lit{stroke:#ff9b7a;stroke-width:16}
+.hand .menu{font-size:54px}

@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#2e5eaa">
 <link rel="icon" href="{{ "icon.svg" | relURL }}">
 <link rel="preload" href="{{ "m-plus-1-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- $css := slice (resources.Get "ui/devices.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify | fingerprint }}
+{{- $css := slice (resources.Get "ui/devices.css") (resources.Get "ui/android.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 </head>
 <body>

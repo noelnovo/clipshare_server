@@ -5,6 +5,14 @@ const pc = (name, inside) => `<div class="pc"><div class="screen"><div class="ba
 const keys = (...names) => `<div class="keys">${names.map((k) => `<b>${k}</b>`).join("")}</div>`
 const cap = (...lines) => `<div class="cap" style="font-size:${Math.min(116, 1480 / Math.max(...lines.map((l) => l.length)))}px">${lines.map((l) => `<span>${l}</span>`).join("")}</div>`
 
+/* The same markup as Selected, Copied and Keyboard in site/assets/ui/devices.tsx. android.css draws it. */
+const selected = (text, copy, share) => `<span class="sel">${text}<i></i><i></i><span class="menu"><span class="copy">${copy}</span><span>${share}</span><span>⋮</span></span></span>`
+const copiedCard = (text) => `<div class="copied"><div><span>${text}</span></div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></div><i class="gesture"></i>`
+const row = (keys, before = "", after = "") => `<div class="keysrow">${before}${[...keys].map((k) => `<i>${k}</i>`).join("")}${after}</div>`
+const far = (k) => `<i class="far">${k}</i>`
+const keyboard = (offer) => `<div class="kb"><div class="strip"><div class="offer"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 3h-4.2a3 3 0 0 0-5.6 0H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 16H5V5h2v3h10V5h2z"/></svg>${offer}</div></div>${row("qwertyuiop")}${row("asdfghjkl")}${row("zxcvbnm", far("⇧"), far("⌫"))}<div class="keysrow">${far("?123")}<i>,</i><i class="space"></i><i>.</i>${far("↵")}</div></div><i class="gesture"></i>`
+const tag = (name, now) => `<div class="tag"><span class="t0">${name}</span><span class="t1">${now}</span></div>`
+
 function film(beat, tl) {
   const root = document.getElementById("root"), at = (n) => n * beat
   return {
@@ -20,6 +28,31 @@ function film(beat, tl) {
     pop: (q, n, from = {}) => tl.fromTo(q, { scale: 0.6, opacity: 0, ...from }, { scale: 1, opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.32, ease: "back.out(1.9)" }, at(n)),
     press: (q, n) => tl.to(q, { y: 18, boxShadow: "0 8px 0 #c9593a", duration: 0.08, stagger: 0.09 }, at(n) - 0.17).to(q, { y: 0, boxShadow: "0 26px 0 #c9593a", duration: 0.2 }, at(n) + 0.1),
     tap: (q, n) => tl.fromTo(q, { x: 260, y: 420, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, at(n) - 0.55).to(q, { scale: 0.75, duration: 0.08 }, at(n) - 0.08).to(q, { scale: 1, opacity: 0, duration: 0.25 }, at(n) + 0.08),
+    /* Select, tap Copy in the Android menu, and see the preview in the corner. */
+    copy(id, n) {
+      this.tap(`#${id} .finger`, n)
+      gsap.set(`#${id} .sel`, { backgroundColor: "#b5cdf800", color: "#ffd3c4" }); gsap.set(`#${id} .sel > i, #${id} .menu`, { opacity: 0 })
+      tl.set(`#${id} .sel`, { backgroundColor: "#b5cdf8", color: "#14213d" }, at(n - 0.9)).set(`#${id} .sel > i`, { opacity: 1 }, at(n - 0.9)).set(`#${id} .menu`, { opacity: 1 }, at(n - 0.65))
+        .set(`#${id} .menu .copy`, { backgroundColor: "#cfdcf5" }, at(n)).set(`#${id} .menu`, { opacity: 0 }, at(n + 0.6))
+        .to(`#${id} .phone`, { scale: 0.56, duration: 0.3, ease: "power2.inOut" }, at(n) + 0.1)
+      this.pop(`#${id} .copied`, n + 0.45)
+    },
+    /* Both devices in one picture. The card follows a curve from one to the other. */
+    send(id, from, to, go, land, look, html, card, [a, bend, b]) {
+      const way = `M${a} Q${bend} ${b}`, o = { p: 0 }
+      this.shot(id, from, to, look, `<svg class="route" viewBox="0 0 1080 1920"><path d="${way}"/><path class="lit" d="${way}" pathLength="1" stroke-dasharray="0 2"/></svg>${html}<div class="card">${card}</div>`, 1.04)
+      const el = document.querySelector(`#${id} .card`), lit = document.querySelector(`#${id} .lit`)
+      const put = () => {
+        const p = o.p, q = 1 - p, mix = (i) => q * q * a[i] + 2 * q * p * bend[i] + p * p * b[i]
+        el.style.transform = `translate(${mix(0)}px, ${mix(1)}px) translate(-50%, -50%) scale(${0.75 + 0.35 * Math.sin(p * Math.PI)})`
+        lit.setAttribute("stroke-dasharray", `${p} 2`)
+      }
+      put()
+      gsap.set(`#${id} .t1, #${id} .card`, { opacity: 0 })
+      tl.to(`#${id} .card`, { opacity: 1, duration: 0.12 }, at(go) - 0.12).to(o, { p: 1, duration: at(land - go), ease: "power2.inOut", onUpdate: put }, at(go))
+      const [first, last] = [".from", ".to"].map((c) => `#${id} ${c} .tag`)
+      for (const [q, n] of [[first, go], [last, land]]) tl.set(`${q} .t0`, { opacity: 0 }, at(n)).set(`${q} .t1`, { opacity: 1 }, at(n)).set(q, { backgroundColor: "#ff9b7a", color: "#14213d" }, at(n))
+    },
     end(from, t) {
       this.shot("end", from, 99, "end", `${PLUS}<div class="name">Plusboard</div><div class="sub">${t.end.join("<br>")}</div><div class="url"><small>${t.get}</small>plusboard.noelnovo.dev</div>`, 1)
       this.pop("#end .logo", from); this.pop("#end .name", from + 0.4, { y: 40 }); this.pop("#end .sub", from + 1, { y: 40 }); this.pop("#end .url", from + 2)

@@ -32,20 +32,39 @@ export function Laptop({ children, name, ref }: { children: ReactNode; name?: st
   )
 }
 
-export function Phone({ children, title = "Plusboard", ref }: { children: ReactNode; title?: string; ref?: Ref<HTMLDivElement> }) {
+export function Phone({ children, title = "Plusboard", copied, ref }: { children: ReactNode; title?: string; copied?: Clip | false; ref?: Ref<HTMLDivElement> }) {
   return (
     <div className="phone" ref={ref}>
       <div className="phone-in"><div className="phone-top">{title}</div>{children}</div>
+      {copied && <Copied clip={copied} />}<i className="gesture" />
     </div>
   )
 }
 
-export function Entry({ clip, from, sent }: { clip: Clip; from?: string; sent?: boolean }) {
-  const img = clip.kind === "image" ? "IMAGE " : ""
+/* Selected text on Android, with its two handles and the small menu. */
+export type Pick = { menu?: boolean; press?: boolean; copy?: string; share?: string }
+export function Selected({ children, menu, press, copy = "Copy", share = "Share" }: Pick & { children: ReactNode }) {
+  return <span className="sel">{children}<i /><i />{menu && <span className="menu" aria-hidden="true"><span className={press ? "hit" : ""}>{copy}</span><span>{share}</span><span>⋮</span></span>}</span>
+}
+
+/* The preview that Android 13 and later show in the corner after a copy. */
+export function Copied({ clip }: { clip: Clip }) {
   return (
-    <div className="entry">
-      <small>{sent ? `${img}SENT` : `${img}RECEIVED${from ? ` from ${from}` : ""}`}</small>
-      <Note clip={clip} />
+    <div className="copied" aria-hidden="true"><div>{clip.kind === "image" ? <Shot /> : <span>{clip.text}</span>}</div>
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z" /></svg>
+    </div>
+  )
+}
+
+/* The keyboard. It offers what is in the clipboard above the keys. */
+export function Keyboard({ offer, press }: { offer?: Clip | null | false; press?: boolean }) {
+  return (
+    <div className="kb" aria-hidden="true">
+      <div className="strip">{offer ? <div className={press ? "offer hit" : "offer"}>
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 3h-4.2a3 3 0 0 0-5.6 0H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 16H5V5h2v3h10V5h2z" /></svg>
+        {offer.kind === "image" ? <Shot /> : <span>{offer.text}</span>}</div> : <><i /><i /><i /></>}</div>
+      {["qwertyuiop", "asdfghjkl", "zxcvbnm"].map((row, n) => <div key={row} className="keysrow">{n === 2 && <i className="far">⇧</i>}{[...row].map((k) => <i key={k}>{k}</i>)}{n === 2 && <i className="far">⌫</i>}</div>)}
+      <div className="keysrow"><i className="far">?123</i><i>,</i><i className="space" /><i>.</i><i className="far">↵</i></div>
     </div>
   )
 }
@@ -86,10 +105,8 @@ export function Router() {
 }
 
 /* A text message with a login code, and the page that asks for it. */
-export function Sms({ code, from = "Shop login", text = "Your login code is", copy = "Copy code", copied }: { code: string; from?: string; text?: string; copy?: string; copied?: boolean }) {
-  return (
-    <div className="sms"><small>{from}</small><p>{text} <b>{code}</b></p><span className={copied ? "chip on" : "chip"}>{copy}</span></div>
-  )
+export function Sms({ code, from = "Shop login", text = "Your login code is", pick }: { code: string; from?: string; text?: string; pick?: Pick | false }) {
+  return <div className="sms"><small>{from}</small><p>{text} <b>{pick ? <Selected {...pick}>{code}</Selected> : code}</b></p></div>
 }
 
 export function Login({ code, filled, title = "Enter your code", done = "Signed in", hit }: { code: string; filled: number; title?: string; done?: string; hit?: boolean }) {
@@ -102,13 +119,13 @@ export function Login({ code, filled, title = "Enter your code", done = "Signed 
   )
 }
 
-/* A chat. What the person pastes appears as their own message. */
-export function Chat({ ask, paste, clip, hint = "Message", label = "Paste" }: { ask: string; paste?: boolean; clip?: Clip | null; hint?: string; label?: string }) {
+/* A chat. The keyboard offers the clip, and one tap puts it in the chat. */
+export function Chat({ ask, offer, press, clip, hint = "Message" }: { ask: string; offer?: Clip | null | false; press?: boolean; clip?: Clip | null | false; hint?: string }) {
   return (
     <div className="chat-app">
       <p className="in">{ask}</p>
       {clip && <div className="out pop"><Note clip={clip} /></div>}
-      <div className="field">{hint}{paste && <span className="paste pop">{label}</span>}</div>
+      <div className="field">{hint}</div><Keyboard offer={offer} press={press} />
     </div>
   )
 }
