@@ -14,4 +14,7 @@ for l in en es; do
     cp node_modules/gsap/dist/gsap.min.js "out/$r/assets/"
     npx hyperframes render "out/$r" --variables "{\"lang\":\"$l\"}" --quality high -o "out/plusboard-$r-$l.mp4"
   done
+  # The music of this one is quieter, so bring it to the level of the others.
+  ffmpeg -v error -y -i "out/plusboard-screenshot-$l.mp4" -c:v copy -af "volume=3.6dB,alimiter=limit=0.89:level=0" -c:a aac -b:a 192k -movflags +faststart out/level.mp4
+  mv out/level.mp4 "out/plusboard-screenshot-$l.mp4"
 done
