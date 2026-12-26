@@ -24,5 +24,5 @@ the text of the GitHub release.
 
 To see the site locally, clone `clipshare_android` into `site/.android`, then run
 `npm ci --ignore-scripts` and `hugo server` in `site/`. The rooms on the home
-page are listed in `site/data/rooms.toml`. The promo video is in `promo/`: run
-`npm install` and `npm run render` there.
+page are listed in `site/data/rooms.toml`. The promo videos are in `promo/`: run
+`./render.sh` there. `audio.sh` downloads the music, which is not in this repository.

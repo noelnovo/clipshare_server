@@ -1,2 +1,6 @@
 node_modules/
 out/
+
+# Mixkit does not allow sharing its sounds as separate files. Run audio.sh to get them.
+public/audio/
+hyperframes/shared/assets/audio/

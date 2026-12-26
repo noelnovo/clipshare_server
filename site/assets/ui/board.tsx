@@ -2,26 +2,28 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react"
 import { Beam } from "./beam"
 import { setClip, useClip } from "./clip"
-import { Entry, Laptop, Lock, Login, PairCode, Phone, Router, Shot, Sms, type Clip } from "./devices"
+import { Chat, Editor, Entry, Laptop, Lock, Login, Note, PairCode, Phone, Router, Shot, Sms, type Clip } from "./devices"
 
 export type Room = { id: string; col: number; row: number; name: string }
 const PC = "MY-DESKTOP"
 
-/* Each room sends its clip once when the page opens, so the board shows what it does. */
-function useSend(first: number, sample: Clip, delay = 620) {
-  const [play, setPlay] = useState(0), [got, setGot] = useState<Clip | null>(null)
-  const timer = useRef(0)
-  const send = (clip: Clip) => { setGot(null); setPlay((n) => n + 1); clearTimeout(timer.current); timer.current = window.setTimeout(() => setGot(clip), delay) }
-  useEffect(() => { timer.current = window.setTimeout(() => send(sample), first); return () => clearTimeout(timer.current) }, [])
-  return { play, got, send }
+/* Each room sends its clip once when the page opens, so the board shows what it does.
+   The clip arrives on the other device first, and then it is pasted into an app. */
+function useSend(first: number, sample: Clip) {
+  const [play, setPlay] = useState(0), [here, setHere] = useState(false), [got, setGot] = useState<Clip | null>(null)
+  const timers = useRef<number[]>([])
+  const stop = () => timers.current.forEach(clearTimeout)
+  const send = (clip: Clip) => {
+    stop(); setGot(null); setHere(false); setPlay((n) => n + 1)
+    timers.current = [window.setTimeout(() => setHere(true), 620), window.setTimeout(() => { setHere(false); setGot(clip) }, 1350)]
+  }
+  useEffect(() => { timers.current = [window.setTimeout(() => send(sample), first)]; return stop }, [])
+  return { play, here, got, send }
 }
 
 function Scene({ children, action, root }: { children: ReactNode; action: ReactNode; root: RefObject<HTMLDivElement | null> }) {
   return <><div className="scene" ref={root}>{children}</div><div className="action">{action}</div></>
 }
-const Empty = () => <p className="empty">Nothing yet.</p>
-const Got = ({ clip, from }: { clip: Clip | null; from?: string }) => <div aria-live="polite" className="got">{clip ? <div className="pop"><Entry clip={clip} from={from} /></div> : <Empty />}</div>
-
 const LOGIN = "481920"
 
 function Lan() {
@@ -30,7 +32,7 @@ function Lan() {
   return (
     <Scene root={root} action={<button className="press" onClick={() => s.send({ kind: "text", text: LOGIN })}>Copy the code</button>}>
       <Beam root={root} from={a} to={b} curve={100} play={s.play} reverse />
-      <div className="at-laptop"><Laptop ref={a} name="Log in"><div aria-live="polite" className={s.got ? "pop" : ""}><Login code={LOGIN} filled={s.got ? 6 : 0} /></div></Laptop></div>
+      <div className="at-laptop"><Laptop ref={a} name="Log in"><div aria-live="polite" className={s.got ? "pop" : ""}><Login code={LOGIN} filled={s.got ? 6 : 0} hit={s.here} /></div></Laptop></div>
       <div className="at-phone"><Phone ref={b} title="Messages"><Sms code={LOGIN} copied={s.play > 0} /></Phone></div>
     </Scene>
   )
@@ -50,15 +52,21 @@ function Pair() {
   )
 }
 
+const COMMAND = "npm test"
+
+/* The snippet goes into the editor and the command goes into the terminal. */
 function NoWifi() {
   const root = useRef<HTMLDivElement>(null), a = useRef<HTMLDivElement>(null), b = useRef<HTMLDivElement>(null)
   const text = useClip(), s = useSend(2300, { kind: "code", text })
+  const [into, setInto] = useState<"code" | "terminal">("code"), [code, setCode] = useState<string>()
+  useEffect(() => { if (into === "code" && s.got?.kind === "code") setCode(s.got.text) }, [s.got])
+  const copy = (to: "code" | "terminal") => { setInto(to); if (to === "code") setCode(undefined); s.send({ kind: "code", text: to === "code" ? text.trim() || "// TODO" : COMMAND }) }
   return (
-    <Scene root={root} action={<button className="press" onClick={() => s.send({ kind: "code", text: text.trim() || "ls" })}>Send without a router</button>}>
-      <Beam root={root} from={a} to={b} curve={-34} play={s.play} reverse />
+    <Scene root={root} action={<><button className="press" onClick={() => copy("code")}>Copy the code</button><button className="press" onClick={() => copy("terminal")}>Copy the command</button></>}>
+      <Beam root={root} from={a} to={b} curve={-34} play={s.play} />
       <div className="at-router"><Router /></div>
-      <div className="at-left"><Phone ref={b} title="Nearby devices"><Got clip={s.got} from={PC} /></Phone></div>
-      <div className="at-right"><Laptop ref={a} name={PC}><label className="write"><span>Write a command</span><textarea className="note mono" rows={2} maxLength={70} spellCheck={false} value={text} onChange={(e) => setClip(e.target.value)} /></label></Laptop></div>
+      <div className="at-left"><Phone ref={a} title="Snippets"><label className="write"><span>Change this code</span><textarea className="note mono" rows={4} maxLength={60} spellCheck={false} value={text} onChange={(e) => setClip(e.target.value)} /></label><div className="command"><Note clip={{ kind: "code", text: COMMAND }} /></div></Phone></div>
+      <div className="at-right"><Laptop ref={b} name="Code editor"><div aria-live="polite"><Editor before={['import list from "./data"']} after={["show(ids)"]} code={code} hit={s.here} typing={into} command={into === "terminal" && s.got ? COMMAND : undefined} output="12 tests passed" /></div></Laptop></div>
     </Scene>
   )
 }
@@ -67,10 +75,10 @@ function Phones() {
   const root = useRef<HTMLDivElement>(null), a = useRef<HTMLDivElement>(null), b = useRef<HTMLDivElement>(null)
   const clip: Clip = { kind: "text", text: "Guest Wi-Fi: olive-tree-42" }, s = useSend(1500, clip)
   return (
-    <Scene root={root} action={<button className="press" onClick={() => s.send(clip)}>Send to the other phone</button>}>
+    <Scene root={root} action={<button className="press" onClick={() => s.send(clip)}>Copy on the work phone</button>}>
       <Beam root={root} from={a} to={b} curve={0} play={s.play} />
-      <div className="at-left big"><Phone ref={a} title="Work"><Entry clip={clip} sent /></Phone></div>
-      <div className="at-right big"><Phone ref={b} title="Personal"><Got clip={s.got} /></Phone></div>
+      <div className="at-left big"><Phone ref={a} title="Work phone"><Entry clip={clip} sent /></Phone></div>
+      <div className="at-right big"><Phone ref={b} title="Family chat"><div aria-live="polite" className="got"><Chat ask="What is the Wi-Fi?" paste={s.here} clip={s.got} /></div></Phone></div>
     </Scene>
   )
 }
@@ -82,10 +90,7 @@ function History() {
     <Scene root={root} action={<button className="press" onClick={() => s.send({ kind: "image" })}>Copy the screenshot</button>}>
       <Beam root={root} from={a} to={b} curve={100} play={s.play} />
       <div className="at-laptop"><Laptop ref={a} name={PC}><Shot /></Laptop></div>
-      <div className="at-phone"><Phone ref={b} title="Recent">
-        <div aria-live="polite">{s.got && <div className="pop"><Entry clip={s.got} /></div>}</div>
-        <Entry clip={{ kind: "text", text: LOGIN }} sent />
-      </Phone></div>
+      <div className="at-phone"><Phone ref={b} title="Team chat"><div aria-live="polite" className="got"><Chat ask="Can you send me the sales chart?" paste={s.here} clip={s.got} /></div></Phone></div>
     </Scene>
   )
 }

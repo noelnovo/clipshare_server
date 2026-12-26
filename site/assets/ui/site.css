@@ -57,7 +57,7 @@ h1 span{display:block}
 .sheet::before,.sheet::after{content:"";position:absolute;background:var(--blue);left:35.505%;top:6.52%;width:28.99%;height:86.96%}.sheet::after{rotate:90deg}
 .room{position:relative;display:grid;grid-template-rows:1fr auto;padding:5% 4% 7%;container-type:size}
 .scene{position:relative}
-.action{display:grid;place-items:center;padding-top:4cqw;opacity:0}
+.action{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center;align-items:flex-start;align-content:flex-start;padding-top:4cqw;opacity:0}
 .room.on .action{opacity:1}
 .in .room:not(.on) .scene{opacity:0}
 .press{min-block-size:3rem;min-inline-size:9rem;padding:.4rem 1.5rem;border:0;border-radius:.6rem;background:var(--clip);color:var(--ink-fix);font-weight:750;box-shadow:0 .3rem 0 #c9593a}
@@ -95,9 +95,10 @@ h1 span{display:block}
 .at-left{left:1%;bottom:0;width:32%}.at-right{right:3%;bottom:4%;width:56%}
 .at-left.big{left:9%;width:33%}.at-right.big{right:9%;bottom:0;width:33%}
 .at-router{left:54%;top:9%;width:24%}
-.got{flex:1;display:grid;align-content:start}.got .empty{padding-top:calc(16*var(--u))}
+.got{flex:1;display:flex}
 .write span{display:block;font-size:max(calc(2.5*var(--u)),.7rem);font-weight:700;margin-bottom:calc(1*var(--u))}
 .write textarea{display:block;width:100%;border:0;resize:none;font-family:inherit;outline-offset:1px}
+.command{margin-top:calc(1.5*var(--u))}
 @media (pointer:coarse){.write textarea{font-size:16px}}
 
 /* Pick two devices */
@@ -175,3 +176,4 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.4rem 2.5rem;align-items:center;pad
   .files li{flex-wrap:wrap;gap:.7rem}
   .picks{gap:.7rem}.pick{width:100%}.pick-one{flex:1}.and{margin-inline:auto}
 }
+@media (max-width:40rem){.press:nth-child(n):not(:only-child){font-size:.85rem;padding-inline:.75rem}.action{flex-wrap:nowrap}}

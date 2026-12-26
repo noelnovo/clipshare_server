@@ -3,12 +3,14 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.tsx",
-    "render": "remotion render src/index.tsx reel-en out/plusboard-reel-en.mp4 && remotion render src/index.tsx reel-es out/plusboard-reel-es.mp4"
+    "render": "./render.sh"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.551"
+    "remotion": "4.0.551",
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.75"
   }
 }

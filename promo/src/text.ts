@@ -1,19 +1,17 @@
 export const TEXT = {
   en: {
-    hook: ["Still texting", "yourself links?"], me: "Me", mine: "My phone", theirs: "Ana's phone",
-    msgs: ["Dinner at 21:00, Carrer de Sants 48", "wifi: guest-floor2", "that link from before"],
-    copy: "Copy on this,", paste: "paste on that", clip: "Dinner at 21:00, Carrer de Sants 48", key: "Copy", empty: "Nothing yet.",
-    images: ["Photos", "work too"], phones: ["Phone", "to phone"], router: ["No router?", "They connect directly"], pair: ["Scan once", "and it's encrypted"],
-    scan: "Scan the code", locked: "Encrypted", open: "Not paired",
-    end: ["Free for Windows,", "Linux and Android"],
+    pc: ["Logging in", "on your PC?"], phone: ["The code is on", "your phone. Again."], back: ["Look. Type.", "Look again."], wrong: ["And it's", "wrong."],
+    answer: ["There's a Ctrl+V", "for that"], copy: ["Copy it", "on your phone"], paste: ["Paste it", "on your PC"],
+    from: "Shop login", sms: "Your code is", chip: "Copy code", copied: "Copied", title: "Enter your code", bad: "Wrong code", done: "Signed in", expires: "Code expires in",
+    setting: "Background capture is on", messages: "Messages",
+    more: [["Links", "in your chat"], ["Code", "in your editor"], ["Commands", "in your terminal"], ["Screenshots", "in your chat"]], ask: ["Where is it?", "Can you send me the chart?"], chat: "Chat", field: "Message", put: "Paste", tests: "12 tests passed", end: ["Free for Windows,", "Linux and Android"], get: "Get it free",
   },
   es: {
-    hook: ["¿Aún te envías", "enlaces por chat?"], me: "Yo", mine: "Mi móvil", theirs: "Móvil de Ana",
-    msgs: ["Cena a las 21:00, Carrer de Sants 48", "wifi: invitados-p2", "el enlace de antes"],
-    copy: "Copia aquí,", paste: "pega allí", clip: "Cena a las 21:00, Carrer de Sants 48", key: "Copiar", empty: "Nothing yet.",
-    images: ["También", "con fotos"], phones: ["De móvil", "a móvil"], router: ["¿Sin router?", "Se conectan directos"], pair: ["Escanea una vez", "y va cifrado"],
-    scan: "Escanea el código", locked: "Cifrado", open: "Sin emparejar",
-    end: ["Gratis para Windows,", "Linux y Android"],
+    pc: ["¿Inicias sesión", "en el PC?"], phone: ["El código está en", "el móvil. Otra vez."], back: ["Miras. Tecleas.", "Vuelves a mirar."], wrong: ["Y encima", "está mal."],
+    answer: ["Para eso existe", "Ctrl+V"], copy: ["Cópialo", "en el móvil"], paste: ["Pégalo", "en el PC"],
+    from: "Tienda", sms: "Tu código es", chip: "Copiar código", copied: "Copiado", title: "Escribe tu código", bad: "Código incorrecto", done: "Sesión iniciada", expires: "El código caduca en",
+    setting: "Captura en segundo plano activada", messages: "Mensajes",
+    more: [["Enlaces", "en tu chat"], ["Código", "en tu editor"], ["Comandos", "en tu terminal"], ["Capturas", "en tu chat"]], ask: ["¿Dónde es?", "¿Me pasas la gráfica?"], chat: "Chat", field: "Mensaje", put: "Pegar", tests: "12 tests superados", end: ["Gratis para Windows,", "Linux y Android"], get: "Descárgala gratis",
   },
 }
 export type Text = (typeof TEXT)["en"]

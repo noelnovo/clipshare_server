@@ -1,27 +1,30 @@
-.film{--clip:#ff9b7a;--ink-fix:#14213d;font-family:"M PLUS 1",sans-serif;color:#14213d}
+.film{--clip:#ff9b7a;--ink-fix:#14213d;font-family:"M PLUS 1",sans-serif;color:#14213d;background:#2e5eaa}
 .film *{box-sizing:border-box}
 .film p{margin:0}
-.world{position:absolute;width:3240px;height:3240px;transform-origin:0 0}
-.sheet{position:absolute;inset:-7.5%;background:#fff;border-radius:324px}
-.sheet::before,.sheet::after{content:"";position:absolute;background:#2e5eaa;left:calc(50% - 540px);top:calc(50% - 1620px);width:1080px;height:3240px}
-.sheet::after{rotate:90deg}
-.cell{position:absolute;width:1080px;height:1080px}
-.cell>div>div{position:absolute}
-.pc{left:60px;bottom:210px;width:650px}.ph{right:44px;bottom:150px;width:350px}
-.ph.a{left:140px;bottom:120px;width:370px}.ph.b{right:140px;bottom:120px;width:370px}
-.ph.l{left:50px}.pc.r{left:auto;right:60px;bottom:170px;width:600px}
-.rt{left:740px;top:110px;width:250px}
-.ph .phone-top{font-size:34px}.ph .entry small{font-size:22px}.ph .entry .note{font-size:34px}.ph .empty{margin:260px auto 0;font-size:30px}
-.note.big{font-size:46px}
-.ph .finder{font-size:36px;text-align:center}
-.wire{position:absolute;inset:0;overflow:visible;fill:none;stroke-linecap:round}
-.rail{stroke:#ffffffb3;stroke-width:9;stroke-dasharray:1 27}.light{stroke:#ff9b7a;stroke-width:26}
-.key{left:50%;bottom:34px;margin-left:-150px;width:300px;padding:20px 0 24px;border-radius:24px;background:#ff9b7a;text-align:center;font-size:44px;font-weight:800}
-.caption{position:absolute;left:70px;right:70px;font-weight:850;letter-spacing:-.035em;line-height:1.04;white-space:nowrap}
-.chat{position:absolute;left:215px;top:620px;width:650px}
-.chat .phone-top{font-size:46px;padding:26px 14px 10px}.chat .phone-in{gap:26px;padding:26px}
-.msg{margin-left:70px}.msg .note{font-size:46px;padding:22px 26px;border-radius:26px 26px 6px 26px}
-.mark{position:absolute}
-.name{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:150px;line-height:1;font-weight:850;letter-spacing:-.04em}
-.sub{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:52px;line-height:1.25;font-weight:600}
-.url{position:absolute;left:150px;right:150px;text-align:center;padding:26px 0 30px;border-radius:26px;background:#ff9b7a;color:#14213d;font-size:58px;font-weight:800;letter-spacing:-.02em}
+.light-bg{background:#ffd3c4}
+.caption{position:absolute;z-index:2;left:135px;right:90px;top:308px;color:#fff;font-weight:850;letter-spacing:-.035em;line-height:1.05;white-space:nowrap}
+.light-bg~.caption,.light-bg .caption{color:#14213d}
+.desk{--u:16.4px;position:absolute;left:50px;top:660px;width:980px}
+.hand{--u:23.5px;position:absolute;left:120px;top:600px;width:840px;transform-origin:50% 40%}
+.sms{padding:44px}.sms small{margin-bottom:12px}
+.sms p{font-size:56px}.sms b{font-size:138px;line-height:1.2;letter-spacing:0}
+.chip{margin-top:26px;padding:26px;font-size:58px}
+.read b{background:linear-gradient(#ff9b7a,#ff9b7a) no-repeat 0 55%/50% 78%}.read.b b{background-position:100% 55%}
+.boxes i{width:122px;height:146px;font-size:90px}
+.hush .state{visibility:hidden}
+.cursor{position:absolute;left:141px;top:985px;width:8px;height:88px;background:#2e5eaa}
+.bad .boxes i.on{background:#ffd9d9;border-color:#c62828;color:#a31515}.bad .state.ok{background:#c62828}
+.timer{position:absolute;left:110px;right:110px;top:1480px;color:#fff;font-size:46px;font-weight:700}
+.timer i{display:block;height:20px;margin-top:22px;border-radius:10px;background:#ffffff40;overflow:hidden}.timer u{display:block;height:100%;border-radius:10px;background:#ff9b7a}
+.mark{position:absolute;left:350px;top:660px;width:380px;color:#fff}.mark svg{display:block;width:100%}
+.name{position:absolute;left:0;right:0;top:1100px;text-align:center;color:#fff;font-size:150px;line-height:1;font-weight:850;letter-spacing:-.04em}
+.finger{position:absolute;left:600px;top:1225px;width:150px;height:150px;border-radius:50%;background:#14213d66;border:10px solid #fff}
+.fly{position:absolute;z-index:3;left:250px;width:580px}.fly .note{font-size:120px;line-height:1.2;text-align:center;font-weight:850;border-radius:34px;padding:24px;box-shadow:0 26px 60px #14213d55}
+.setting{position:absolute;left:50%;top:1590px;translate:-50%;white-space:nowrap;padding:18px 34px;border-radius:20px;font-size:38px;font-weight:700;color:#fff;background:#14213d}
+.keys{position:absolute;left:0;right:0;top:1465px;display:flex;justify-content:center;gap:34px}
+.keys kbd{font:850 76px/1 "M PLUS 1";padding:38px 54px 42px;border-radius:30px;background:#ff9b7a;color:#14213d}
+.sub{position:absolute;left:0;right:0;top:950px;text-align:center;color:#fff;font-size:58px;line-height:1.25;font-weight:650}
+.url{position:absolute;left:90px;right:90px;top:1125px;text-align:center;padding:30px 0 36px;border-radius:32px;background:#ff9b7a;color:#14213d;font-size:70px;line-height:1.2;font-weight:850;letter-spacing:-.03em}
+.url small{display:block;font-size:44px;font-weight:700;letter-spacing:-.01em}
+.talk{height:950px;display:flex;font-size:58px}.talk .chat-app{font-size:58px}.talk .out{transform:scale(calc(.6 + .4*var(--p)))}.talk .paste{font-size:62px}
+.desk .ide{font-size:42px}.desk .ide .state{font-size:46px}

@@ -86,18 +86,43 @@ export function Router() {
 }
 
 /* A text message with a login code, and the page that asks for it. */
-export function Sms({ code, from = "Your bank", text = "Your login code is", copy = "Copy code", copied }: { code: string; from?: string; text?: string; copy?: string; copied?: boolean }) {
+export function Sms({ code, from = "Shop login", text = "Your login code is", copy = "Copy code", copied }: { code: string; from?: string; text?: string; copy?: string; copied?: boolean }) {
   return (
     <div className="sms"><small>{from}</small><p>{text} <b>{code}</b></p><span className={copied ? "chip on" : "chip"}>{copy}</span></div>
   )
 }
 
-export function Login({ code, filled, title = "Enter your code", done = "Signed in" }: { code: string; filled: number; title?: string; done?: string }) {
+export function Login({ code, filled, title = "Enter your code", done = "Signed in", hit }: { code: string; filled: number; title?: string; done?: string; hit?: boolean }) {
   const ok = filled >= code.length
   return (
     <div className="login"><p>{title}</p>
       <div className="boxes">{[...code].map((c, i) => <i key={i} className={i < filled ? "on" : ""}>{i < filled ? c : ""}</i>)}</div>
-      <span className={ok ? "state ok" : "state"}>{ok ? done : "Ctrl + V"}</span>
+      <span className={ok ? "state ok" : hit ? "state hit" : "state"}>{ok ? done : "Ctrl + V"}</span>
+    </div>
+  )
+}
+
+/* A chat. What the person pastes appears as their own message. */
+export function Chat({ ask, paste, clip, hint = "Message", label = "Paste" }: { ask: string; paste?: boolean; clip?: Clip | null; hint?: string; label?: string }) {
+  return (
+    <div className="chat-app">
+      <p className="in">{ask}</p>
+      {clip && <div className="out pop"><Note clip={clip} /></div>}
+      <div className="field">{hint}{paste && <span className="paste pop">{label}</span>}</div>
+    </div>
+  )
+}
+
+/* A code editor with a terminal. Whatever was pasted gets its own colour. */
+export function Editor({ file = "cart.js", before, after, code, hit, command, output, typing }: { file?: string; before: string[]; after: string[]; code?: string; hit?: boolean; command?: string; output?: string; typing?: "code" | "terminal" }) {
+  const pasted = code ? code.split("\n") : [""], lines = [...before, ...pasted, ...after]
+  const isNew = (i: number) => i >= before.length && i < before.length + pasted.length
+  return (
+    <div className="ide">
+      <div className="tabs"><b>{file}</b><span>api.js</span></div>
+      <ol>{lines.map((l, i) => <li key={i} className={isNew(i) ? (code ? "new" : typing === "terminal" ? "" : "here") : ""}>{l || "\u00a0"}</li>)}</ol>
+      <div className={typing === "terminal" ? "term on" : "term"}><p><i>$</i> {command ? <mark>{command}</mark> : typing === "terminal" && <b />}</p>{command && output && <p className="ok">{output}</p>}</div>
+      <span className={hit ? "state hit" : "state"}>{typing === "terminal" ? "Ctrl + Shift + V" : "Ctrl + V"}</span>
     </div>
   )
 }
