@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en" data-composition-variables='[{"id":"lang","type":"string","label":"Language","default":"en"}]'>
-<head><meta charset="utf-8"><title>Plusboard reel: developers</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="film.js"></script></head>
+<head><meta charset="utf-8"><title>Plusboard reel: developers</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="stream.js"></script><script src="film.js"></script></head>
 <body>
-<div id="root" data-composition-id="developers" data-start="0" data-duration="21.001" data-width="1080" data-height="1920" data-fps="30">
-<audio id="music" src="assets/audio/music-744.mp3" data-start="0" data-duration="21.001" data-media-start="12.068" data-volume="0.6" data-fade-in="0.1" data-fade-out="0.9"></audio>
+<div id="root" data-composition-id="developers" data-start="0" data-duration="19.536" data-width="1080" data-height="1920" data-fps="30">
+<audio id="music" src="assets/audio/music-744.mp3" data-start="0" data-duration="19.536" data-media-start="12.068" data-volume="0.6" data-fade-in="0.1" data-fade-out="0.9"></audio>
 <audio id="s0" src="assets/audio/pop.mp3" data-start="0.488" data-duration="0.38" data-volume="0.7"></audio>
 <audio id="s1" src="assets/audio/pop.mp3" data-start="0.977" data-duration="0.38" data-volume="0.7"></audio>
 <audio id="s2" src="assets/audio/pop.mp3" data-start="1.465" data-duration="0.38" data-volume="0.7"></audio>
@@ -26,18 +26,20 @@
 <audio id="s19" src="assets/audio/key.mp3" data-start="14.017" data-duration="0.31" data-volume="1"></audio>
 <audio id="s20" src="assets/audio/key.mp3" data-start="14.115" data-duration="0.31" data-volume="1"></audio>
 <audio id="s21" src="assets/audio/done.mp3" data-start="14.652" data-duration="1.0" data-volume="0.45"></audio>
-<audio id="s22" src="assets/audio/pop.mp3" data-start="15.14" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s23" src="assets/audio/pop.mp3" data-start="15.629" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s24" src="assets/audio/pop.mp3" data-start="16.117" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s25" src="assets/audio/swoosh.mp3" data-start="16.459" data-duration="0.6" data-volume="0.5"></audio>
+<audio id="s22" src="assets/audio/key.mp3" data-start="15.14" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s23" src="assets/audio/key.mp3" data-start="15.297" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s24" src="assets/audio/key.mp3" data-start="15.453" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s25" src="assets/audio/key.mp3" data-start="15.609" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s26" src="assets/audio/key.mp3" data-start="15.766" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s27" src="assets/audio/swoosh.mp3" data-start="16.215" data-duration="0.6" data-volume="0.5"></audio>
 </div>
 <script>
 const { lang } = window.__hyperframes.getVariables()
 const tl = gsap.timeline({ paused: true }), f = film(0.4884, tl)
 
 const t = {
-  en: { me: "Me", hook: ["If you code, you have", "a chat with yourself."], full: ["Full of commands,", "links and errors."], answer: ["Close that chat."], copy: ["Copy the code", "on your phone"], paste: ["Paste it", "in your editor"], copy2: ["Copy", "the command"], paste2: ["Paste it", "in your terminal"], ai: "AI", q: "Remove the duplicates:", q2: "Then run the tests:", menu: ["Copy", "Share"], send: ["Plusboard sends it", "to your PC"], again: ["Sent to your PC", "again"], phone: "Your phone", pc: "Your PC", sent: "Sent to your PC", ready: "Ready to paste", set: "Background capture is on", tests: "12 tests passed", words: ["No account.", "No cloud.", "No cable."], end: ["Free for Windows,", "Linux and Android"], get: "Get it free" },
-  es: { me: "Yo", hook: ["Si programas, tienes", "un chat solo para ti."], full: ["Lleno de comandos,", "enlaces y errores."], answer: ["Cierra ese chat."], copy: ["Copia el código", "en el móvil"], paste: ["Pégalo", "en tu editor"], copy2: ["Copia", "el comando"], paste2: ["Pégalo", "en tu terminal"], ai: "IA", q: "Quita los duplicados:", q2: "Y pasa los tests:", menu: ["Copiar", "Compartir"], send: ["Plusboard lo envía", "a tu PC"], again: ["Y otra vez,", "a tu PC"], phone: "Tu móvil", pc: "Tu PC", sent: "Enviado a tu PC", ready: "Listo para pegar", set: "Captura en segundo plano activada", tests: "12 tests superados", words: ["Sin cuentas.", "Sin nube.", "Sin cables."], end: ["Gratis para Windows,", "Linux y Android"], get: "Descárgala gratis" },
+  en: { me: "Me", hook: ["If you code, you have", "a chat with yourself."], full: ["Full of commands,", "links and errors."], answer: ["Close that chat."], copy: ["Copy the code", "on your phone"], paste: ["Paste it", "in your editor"], copy2: ["Copy", "the command"], paste2: ["Paste it", "in your terminal"], ai: "AI", q: "Remove the duplicates:", q2: "Then run the tests:", menu: ["Copy", "Share"], send: ["Plusboard sends it", "to your PC"], again: ["Sent to your PC", "again"], phone: "Your phone", pc: "Your PC", sent: "Sent to your PC", ready: "Ready to paste", set: "Background capture is on", tests: "12 tests passed" },
+  es: { me: "Yo", hook: ["Si programas, tienes", "un chat solo para ti."], full: ["Lleno de comandos,", "enlaces y errores."], answer: ["Cierra ese chat."], copy: ["Copia el código", "en el móvil"], paste: ["Pégalo", "en tu editor"], copy2: ["Copia", "el comando"], paste2: ["Pégalo", "en tu terminal"], ai: "IA", q: "Quita los duplicados:", q2: "Y pasa los tests:", menu: ["Copiar", "Compartir"], send: ["Plusboard lo envía", "a tu PC"], again: ["Y otra vez,", "a tu PC"], phone: "Tu móvil", pc: "Tu PC", sent: "Enviado a tu PC", ready: "Listo para pegar", set: "Captura en segundo plano activada", tests: "12 tests superados" },
 }[lang === "es" ? "es" : "en"]
 const msgs = ["docker compose up -d", "npm ci", "Error: ENOSPC", "chmod +x install.sh", "192.168.1.42:8080", "git stash pop", "exit code 137", "ssh -p 2222 dev", "TypeError: null", "localhost:5173", "SELECT 1;"]
 const list = msgs.map((m, i) => `<div class="note mono" id="m${i}">${m}</div>`).join("")
@@ -76,8 +78,7 @@ f.shot("term", 27.5, 31, "", cap(...t.paste2) + ide("new", "on") + keys("Ctrl", 
 gsap.set("#term .cmd, #term .ok", { display: "none" })
 f.press("#term .keys b", 29)
 tl.set("#term .cmd", { display: "inline" }, f.at(29)).set("#term .ok", { display: "block" }, f.at(30)).set("#term .caret", { display: "none" }, f.at(30))
-t.words.forEach((w, i) => { f.shot(`w${i}`, 31 + i, 32 + i, i % 2 ? "light" : "dark", `<div class="word" style="top:830px;font-size:${Math.min(190, 1650 / w.length)}px">${w}</div>`); f.pop(`#w${i} .word`, 31 + i) })
-f.end(34, t)
+f.site(31)
 
 window.__timelines = window.__timelines || {}
 window.__timelines["developers"] = tl

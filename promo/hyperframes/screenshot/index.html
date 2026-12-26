@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en" data-composition-variables='[{"id":"lang","type":"string","label":"Language","default":"en"}]'>
-<head><meta charset="utf-8"><title>Plusboard reel: screenshot</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="film.js"></script></head>
+<head><meta charset="utf-8"><title>Plusboard reel: screenshot</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="stream.js"></script><script src="film.js"></script></head>
 <body>
-<div id="root" data-composition-id="screenshot" data-start="0" data-duration="19.795" data-width="1080" data-height="1920" data-fps="30">
-<audio id="music" src="assets/audio/music-872.mp3" data-start="0" data-duration="19.795" data-media-start="12.343" data-volume="0.92" data-fade-in="0.1" data-fade-out="0.9"></audio>
+<div id="root" data-composition-id="screenshot" data-start="0" data-duration="18.19" data-width="1080" data-height="1920" data-fps="30">
+<audio id="music" src="assets/audio/music-872.mp3" data-start="0" data-duration="18.19" data-media-start="12.343" data-volume="0.92" data-fade-in="0.1" data-fade-out="0.9"></audio>
 <audio id="s0" src="assets/audio/shutter.mp3" data-start="1.07" data-duration="0.6" data-volume="1"></audio>
 <audio id="s1" src="assets/audio/swoosh.mp3" data-start="2.14" data-duration="0.6" data-volume="0.4"></audio>
 <audio id="s2" src="assets/audio/message.mp3" data-start="3.21" data-duration="1.0" data-volume="1"></audio>
@@ -17,18 +17,20 @@
 <audio id="s10" src="assets/audio/tap.mp3" data-start="10.807" data-duration="0.4" data-volume="1"></audio>
 <audio id="s11" src="assets/audio/pop.mp3" data-start="11.235" data-duration="0.38" data-volume="0.8"></audio>
 <audio id="s12" src="assets/audio/message.mp3" data-start="12.305" data-duration="1.0" data-volume="1"></audio>
-<audio id="s13" src="assets/audio/pop.mp3" data-start="13.375" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s14" src="assets/audio/pop.mp3" data-start="13.91" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s15" src="assets/audio/pop.mp3" data-start="14.445" data-duration="0.38" data-volume="0.6"></audio>
-<audio id="s16" src="assets/audio/swoosh.mp3" data-start="14.819" data-duration="0.6" data-volume="0.5"></audio>
+<audio id="s13" src="assets/audio/key.mp3" data-start="13.375" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s14" src="assets/audio/key.mp3" data-start="13.546" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s15" src="assets/audio/key.mp3" data-start="13.717" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s16" src="assets/audio/key.mp3" data-start="13.889" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s17" src="assets/audio/key.mp3" data-start="14.06" data-duration="0.31" data-volume="0.4"></audio>
+<audio id="s18" src="assets/audio/swoosh.mp3" data-start="14.552" data-duration="0.6" data-volume="0.5"></audio>
 </div>
 <script>
 const { lang } = window.__hyperframes.getVariables()
 const tl = gsap.timeline({ paused: true }), f = film(0.535, tl)
 
 const t = {
-  en: { hook: ["Stop taking photos", "of your screen."], know: ["We all know", "that photo."], team: "Work", ask: "And a real screenshot?", answer: ["Do this instead."], shot: ["Take the screenshot", "on your PC"], copied: "Copied", paste: ["Paste it", "in the chat"], send: ["Plusboard sends it", "to your phone"], phone: "Your phone", pc: "Your PC", sent: "Sent to your phone", ready: "Ready to paste", ok: "Perfect, thanks!", field: "Message", words: ["No cable.", "No cloud.", "No account."], end: ["Free for Windows,", "Linux and Android"], get: "Get it free" },
-  es: { hook: ["Deja de hacer fotos", "a la pantalla."], know: ["Todos conocemos", "esa foto."], team: "Trabajo", ask: "¿Y una captura de verdad?", answer: ["Mejor así."], shot: ["Haz la captura", "en el PC"], copied: "Copiada", paste: ["Pégala", "en el chat"], send: ["Plusboard la envía", "a tu móvil"], phone: "Tu móvil", pc: "Tu PC", sent: "Enviada a tu móvil", ready: "Lista para pegar", ok: "¡Perfecto, gracias!", field: "Mensaje", words: ["Sin cables.", "Sin nube.", "Sin cuentas."], end: ["Gratis para Windows,", "Linux y Android"], get: "Descárgala gratis" },
+  en: { hook: ["Stop taking photos", "of your screen."], know: ["We all know", "that photo."], team: "Work", ask: "And a real screenshot?", answer: ["Do this instead."], shot: ["Take the screenshot", "on your PC"], copied: "Copied", paste: ["Paste it", "in the chat"], send: ["Plusboard sends it", "to your phone"], phone: "Your phone", pc: "Your PC", sent: "Sent to your phone", ready: "Ready to paste", ok: "Perfect, thanks!", field: "Message" },
+  es: { hook: ["Deja de hacer fotos", "a la pantalla."], know: ["Todos conocemos", "esa foto."], team: "Trabajo", ask: "¿Y una captura de verdad?", answer: ["Mejor así."], shot: ["Haz la captura", "en el PC"], copied: "Copiada", paste: ["Pégala", "en el chat"], send: ["Plusboard la envía", "a tu móvil"], phone: "Tu móvil", pc: "Tu PC", sent: "Enviada a tu móvil", ready: "Lista para pegar", ok: "¡Perfecto, gracias!", field: "Mensaje" },
 }[lang === "es" ? "es" : "en"]
 const report = pc("report.xlsx", CHART)
 f.shot("photo", 0, 4, "", cap(...t.hook) + `<div class="finder">${report}<div class="moire"></div><div class="glare"></div><div class="corner" style="left:60px;top:560px;border-right:0;border-bottom:0"></div><div class="corner" style="right:60px;top:560px;border-left:0;border-bottom:0"></div><div class="corner" style="left:60px;top:1330px;border-right:0;border-top:0"></div><div class="corner" style="right:60px;top:1330px;border-left:0;border-top:0"></div><div class="shutter"></div></div><div class="flash"></div>`, 1.04)
@@ -44,13 +46,12 @@ f.press("#snap .keys b", 12.2)
 tl.fromTo("#snap .select", { width: 0, height: 0, opacity: 1 }, { width: 868, height: 456, duration: f.at(1.5), ease: "power2.inOut" }, f.at(12.7))
 f.pop("#snap .bubble", 14.3)
 const chat = (more) => `<div class="phone"><h3>${t.team}</h3><div class="talk"><div class="roll"><div class="said">${t.ask}</div>${more}</div></div><div class="field">${t.field}</div>${keyboard(CHART)}</div>`
-f.send("send", 16, 19, 16.5, 18, "", cap(...t.send) + `<div class="mini on-pc from">${tag(t.pc, t.sent)}${report}</div><div class="mini on-phone to">${tag(t.phone, t.ready)}${chat("")}</div>`, CHART, [[350, 960], [230, 1560], [837, 1420]])
-gsap.set("#send .offer", { opacity: 0 }); f.pop("#send .offer", 18); tl.to("#send .card", { opacity: 0, duration: 0.15 }, f.at(18.2))
+f.send("send", 16, 19, 16.5, 18, "", cap(...t.send) + `<div class="mini on-pc from">${tag(t.pc, t.sent)}${report}</div><div class="mini on-phone to">${tag(t.phone, t.ready)}${chat("")}</div>`, null, [[350, 960], [230, 1560], [837, 1420]])
+gsap.set("#send .offer", { opacity: 0 }); f.pop("#send .offer", 18); tl.to("#send .tiles", { opacity: 0, duration: 0.15 }, f.at(18.2))
 f.shot("good", 19, 25, "light", cap(...t.paste) + chat(`<div class="sent">${CHART}</div><div class="said">${t.ok}</div>`) + `<div class="finger" style="left:450px;top:1545px"></div>`)
 f.tap("#good .finger", 20.2); tl.set("#good .offer", { backgroundColor: "#b5cdf8" }, f.at(20.2)).set("#good .offer", { backgroundColor: "#fff" }, f.at(20.7))
 f.pop("#good .sent", 21, { y: 300 }); f.pop("#good .sent + .said", 23, { x: -120 }); tl.to("#good .roll", { y: -110, duration: 0.3, ease: "power2.out" }, f.at(23))
-t.words.forEach((w, i) => { f.shot(`w${i}`, 25 + i, 26 + i, i % 2 ? "light" : "dark", `<div class="word" style="top:830px;font-size:${Math.min(190, 1650 / w.length)}px">${w}</div>`); f.pop(`#w${i} .word`, 25 + i) })
-f.end(28, t)
+f.site(25)
 
 window.__timelines = window.__timelines || {}
 window.__timelines["screenshot"] = tl

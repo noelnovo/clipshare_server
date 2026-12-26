@@ -37,26 +37,28 @@ function film(beat, tl) {
         .to(`#${id} .phone`, { scale: 0.56, duration: 0.3, ease: "power2.inOut" }, at(n) + 0.1)
       this.pop(`#${id} .copied`, n + 0.45)
     },
-    /* Both devices in one picture. The card follows a curve from one to the other. */
-    send(id, from, to, go, land, look, html, card, [a, bend, b]) {
-      const way = `M${a} Q${bend} ${b}`, o = { p: 0 }
-      this.shot(id, from, to, look, `<svg class="route" viewBox="0 0 1080 1920"><path d="${way}"/><path class="lit" d="${way}" pathLength="1" stroke-dasharray="0 2"/></svg>${html}<div class="card">${card}</div>`, 1.04)
-      const el = document.querySelector(`#${id} .card`), lit = document.querySelector(`#${id} .lit`)
-      const put = () => {
-        const p = o.p, q = 1 - p, mix = (i) => q * q * a[i] + 2 * q * p * bend[i] + p * p * b[i]
-        el.style.transform = `translate(${mix(0)}px, ${mix(1)}px) translate(-50%, -50%) scale(${0.75 + 0.35 * Math.sin(p * Math.PI)})`
-        lit.setAttribute("stroke-dasharray", `${p} 2`)
-      }
+    /* Both devices in one picture. The clip goes from one to the other in small tiles (see stream.js). */
+    send(id, from, to, go, land, look, html, text, [a, bend, b]) {
+      const way = `M${a} Q${bend} ${b}`, o = { p: 0 }, parts = stream.parts(text, text && text.length > 16 ? 540 : 400)
+      this.shot(id, from, to, look, `<svg class="route" viewBox="0 0 1080 1920"><path class="pipe" d="${way}"/><path d="${way}"/></svg>${html}<div class="tiles">${parts.map((q) => `<i class="${q.ch ? "" : "bit"}" style="width:${q.w}px;height:${q.h}px;font-size:${(q.f ?? q.w) * 0.86}px">${q.ch ? q.ch : `<span style="width:${q.w * 6}px;left:${-q.col * q.w}px;top:${-q.row * q.h}px">${CHART}</span>`}</i>`).join("")}</div>`, 1.04)
+      const tiles = [...document.querySelectorAll(`#${id} .tiles > i`)]
+      const put = () => tiles.forEach((el, i) => {
+        const q = stream.at(parts[i], i, parts.length, o.p, [a, bend, b])
+        el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -50%) rotate(${q.turn}deg) scale(${q.scale})`
+      })
       put()
-      gsap.set(`#${id} .t1, #${id} .card`, { opacity: 0 })
-      tl.to(`#${id} .card`, { opacity: 1, duration: 0.12 }, at(go) - 0.12).to(o, { p: 1, duration: at(land - go), ease: "power2.inOut", onUpdate: put }, at(go))
+      gsap.set(`#${id} .t1, #${id} .tiles`, { opacity: 0 })
+      tl.to(`#${id} .tiles`, { opacity: 1, duration: 0.12 }, at(go) - 0.12).to(o, { p: 1, duration: at(land - go), ease: "none", onUpdate: put }, at(go))
       const [first, last] = [".from", ".to"].map((c) => `#${id} ${c} .tag`)
       for (const [q, n] of [[first, go], [last, land]]) tl.set(`${q} .t0`, { opacity: 0 }, at(n)).set(`${q} .t1`, { opacity: 1 }, at(n)).set(q, { backgroundColor: "#ff9b7a", color: "#14213d" }, at(n))
     },
-    end(from, t) {
-      this.shot("end", from, 99, "end", `${PLUS}<div class="name">Plusboard</div><div class="sub">${t.end.join("<br>")}</div><div class="url"><small>${t.get}</small>plusboard.noelnovo.dev</div>`, 1)
-      this.pop("#end .logo", from); this.pop("#end .name", from + 0.4, { y: 40 }); this.pop("#end .sub", from + 1, { y: 40 }); this.pop("#end .url", from + 2)
-      for (let n = from + 4; n < from + 9; n += 2) tl.to("#end .url", { scale: 1.03, duration: 0.1, yoyo: true, repeat: 1 }, at(n))
+    /* The last shot: the address is typed and the real page opens. */
+    site(from) {
+      const url = "plusboard.noelnovo.dev", o = { n: 0 }
+      this.shot("site", from, 99, "", `<div class="address"></div><div class="page"><img src="assets/site.jpg" alt=""></div>`, 1)
+      const box = document.querySelector("#site .address")
+      tl.to(o, { n: url.length, duration: at(1.8), ease: "none", onUpdate: () => { box.textContent = url.slice(0, Math.round(o.n)) } }, at(from) + 0.1)
+      tl.fromTo("#site .page", { y: 1500 }, { y: 0, duration: 0.4, ease: "power3.out" }, at(from + 2.4)).to("#site .page img", { y: -900, duration: at(2.5), ease: "power2.inOut" }, at(from + 4.5))
     },
   }
 }

@@ -120,11 +120,12 @@ export function Login({ code, filled, title = "Enter your code", done = "Signed 
 }
 
 /* A chat. The keyboard offers the clip, and one tap puts it in the chat. */
-export function Chat({ ask, offer, press, clip, hint = "Message" }: { ask: string; offer?: Clip | null | false; press?: boolean; clip?: Clip | null | false; hint?: string }) {
+export function Chat({ ask, offer, press, clip, reply, hint = "Message" }: { ask: string; reply?: string | false; offer?: Clip | null | false; press?: boolean; clip?: Clip | null | false; hint?: string }) {
   return (
     <div className="chat-app">
       <p className="in">{ask}</p>
       {clip && <div className="out pop"><Note clip={clip} /></div>}
+      {reply && <p className="in">{reply}</p>}
       <div className="field">{hint}</div><Keyboard offer={offer} press={press} />
     </div>
   )
