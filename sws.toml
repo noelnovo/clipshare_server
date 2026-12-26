@@ -1,0 +1,33 @@
+[general]
+host = "0.0.0.0"
+port = 8080
+root = "/www"
+log-level = "warn"
+health = true
+page404 = "/www/404.html"
+compression = false
+compression-static = true
+cache-control-headers = false
+directory-listing = false
+threads-multiplier = 1
+max-blocking-threads = 8
+
+[advanced]
+[[advanced.headers]]
+source = "**/*"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=300"
+Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+# These names contain a hash of the content.
+[[advanced.headers]]
+source = "*.{js,css}"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[advanced.headers]]
+source = "*.{woff2,png}"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=604800"
