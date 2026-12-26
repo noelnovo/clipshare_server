@@ -29,17 +29,17 @@ export function All({ lang }: { lang: "en" | "es" }) {
   const code = at(CASES[0]), shot = at(CASES[1]), cmd = at(CASES[2]), scan = b(SAFE + 2.6), safe = [0, 1].map((i) => ramp(f, b(SAFE + 5 + i * 2.3), b(SAFE + 7 + i * 2.3), Easing.linear))
   const typed = Math.floor(ramp(f, cmd.put, cmd.put + 8, Easing.linear) * CMD.length)
   const spots: [number, number][] = [[260, 830], [855, 830], [215, 1400], [820, 1390]]
-  const hello = ramp(f, b(1), b(2.8), Easing.linear)
+  const hello = ramp(f, b(1.7), b(3.1), Easing.linear)
   return (
     <AbsoluteFill className="film">
       <Music file="music-130" start={10.274} beats={BEATS} />
-      {[code, cmd].map((s) => <Sound key={s.copy} at={s.copy} file="tap" volume={0.9} />)}<Sound at={shot.copy} file="shutter" volume={0.7} /><Sound at={shot.put} file="tap" volume={0.9} />
+      {[b(1), code.copy, cmd.copy].map((n) => <Sound key={n} at={n} file="tap" volume={0.9} />)}<Sound at={shot.copy} file="shutter" volume={0.7} /><Sound at={shot.put} file="tap" volume={0.9} />
       {[code, shot, cmd].map((s) => <Sound key={s.go} at={s.go} file="swoosh" volume={0.35} />)}{[code, cmd].flatMap((s) => [-4, -1].map((d) => <Sound key={s.put + d} at={s.put + d} file="key" volume={0.95} />))}
       <Sound at={b(CASES[0]) + 6} file="message" volume={0.7} /><Sound at={code.put + 14} file="done" volume={0.5} /><Sound at={shot.put + 24} file="pop" volume={0.7} /><Sound at={cmd.put + 26} file="done" volume={0.45} /><Sound at={scan} file="done" volume={0.5} />
       {[0, 1, 2, 3].map((i) => <Sound key={i} at={b(MIX + i * 0.5)} file="pop" volume={0.6} />)}
 
       {/* Two devices and one light between them */}
-      <Shot from={0} to={5}>{() => <><Travel route={ROUTE} p={hello} />{pc("shop.example/login", <Login code={CODE} filled={f >= b(3.2) ? Math.min(6, Math.floor((f - b(3.2)) / 2) + 1) : 0} title={t.title} done={t.done} />, false, b(2.8))}{phone(t.messages, <Sms code={CODE} from={t.from} text={t.sms} />, false, b(1), { kind: "text", text: CODE }, -30)}</>}</Shot>
+      <Shot from={0} to={5}>{() => <><Travel route={ROUTE} p={hello} />{pc("shop.example/login", <Login code={CODE} filled={f >= b(3.5) ? Math.min(6, Math.floor((f - b(3.5)) / 2) + 1) : 0} title={t.title} done={t.done} />, false, b(3.1))}{phone(t.messages, <Sms code={CODE} from={t.from} text={t.sms} pick={f < b(1) + 6 && { menu: f >= 4, press: f >= b(1) - 1, copy: t.menu[0], share: t.menu[1] }} />, false, b(1.7), f >= b(1) + 6 && { kind: "text", text: CODE }, b(1) + 6)}<Finger at={b(1)} x={665} y={900} size={0.5} /></>}</Shot>
       <Caption at={0} to={5} lines={t.hook} still />
       <Brand from={5} to={CASES[0]} lines={t.brand} />
 

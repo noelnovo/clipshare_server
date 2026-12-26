@@ -2,7 +2,7 @@
    Every cut falls on a beat of the music. */
 import type { CSSProperties } from "react"
 import { AbsoluteFill, Easing, useCurrentFrame } from "remotion"
-import { Laptop, Login, Note, Phone, Sms, type Clip, type Pick } from "../../site/assets/ui/devices"
+import { Laptop, Login, Phone, Sms, type Clip, type Pick } from "../../site/assets/ui/devices"
 import { Desk as Pc, Hand, Tag, Travel, glow, kit, pop, ramp, type Route } from "./kit"
 import type { Text } from "./text"
 
@@ -36,7 +36,7 @@ export function Reel({ t }: { t: Text }) {
       <Sound at={tap} file="tap" volume={0.9} />
       <Sound at={fly - 2} file="swoosh" volume={0.6} /><Sound at={land - 1} file="pop" volume={0.8} />
       <Sound at={hit - 4} file="key" volume={0.95} /><Sound at={hit - 1} file="key" volume={0.95} />
-      <Sound at={hit + 6} file="done" volume={0.5} />
+      <Sound at={hit + 12} file="done" volume={0.5} />
 
       {/* Hook */}
       <Shot from={0} to={3}>{() => <><Desk><div className="hush"><Login code={CODE} filled={0} title={t.title} /></div></Desk><div className="cursor" style={{ opacity: f % 20 < 11 ? 1 : 0 }} /><Timer f={f} label={t.expires} /></>}</Shot>
@@ -68,12 +68,7 @@ export function Reel({ t }: { t: Text }) {
         <Travel route={ROUTE} p={ramp(f, fly, land, Easing.linear)} />
       </>}</Shot>
       <Caption at={19} to={23} lines={t.send} />
-      <Shot from={23} to={28}>{() => {
-        const there = pop(f, b(23)), merge = ramp(f, hit, hit + 5)
-        return <><Desk><Login code={CODE} filled={f < hit ? 0 : Math.min(6, f - hit + 1)} title={t.title} done={t.done} /></Desk>
-          {f < hit + 5 && <div className="fly" style={{ left: 540, top: 1350 - merge * 230, transform: `translate(-50%,-50%) translateX(${(1 - there) * -1000}px) scale(${1 - merge * 0.5})`, opacity: 1 - merge }}><Note clip={{ kind: "text", text: CODE }} /></div>}
-          <Keys names={["Ctrl", "V"]} at={hit} /></>
-      }}</Shot>
+      <Shot from={23} to={28}>{() => <><Desk><Login code={CODE} filled={f < hit ? 0 : Math.min(6, Math.floor((f - hit) / 2) + 1)} title={t.title} done={t.done} /></Desk><Keys names={["Ctrl", "V"]} at={hit} /></>}</Shot>
       <Caption at={23} to={28} lines={t.paste} />
 
       <Site from={28} />

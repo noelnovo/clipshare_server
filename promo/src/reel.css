@@ -18,7 +18,6 @@
 .mark{position:absolute;left:350px;top:660px;width:380px;color:#fff}.mark svg{display:block;width:100%}
 .name{position:absolute;left:0;right:0;top:1100px;text-align:center;color:#fff;font-size:150px;line-height:1;font-weight:850;letter-spacing:-.04em}
 .finger{position:absolute;left:250px;top:800px;width:150px;height:150px;border-radius:50%;background:#14213d66;border:10px solid #fff}
-.fly{position:absolute;z-index:9;width:max-content}.fly .note{font-size:110px;line-height:1.2;text-align:center;font-weight:850;border-radius:34px;padding:20px 44px;box-shadow:0 26px 60px #14213d55}
 .setting{position:absolute;left:50%;top:1600px;translate:-50%;white-space:nowrap;padding:18px 34px;border-radius:20px;font-size:38px;font-weight:700;color:#fff;background:#14213d}
 .keys{position:absolute;left:0;right:0;top:1465px;display:flex;justify-content:center;gap:34px}
 .keys kbd{font:850 76px/1 "M PLUS 1";padding:38px 54px 42px;border-radius:30px;background:#ff9b7a;color:#14213d}
