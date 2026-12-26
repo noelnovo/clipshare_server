@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-composition-variables='[{"id":"lang","type":"string","label":"Language","default":"en"}]'>
-<head><meta charset="utf-8"><title>Plusboard reel: developers</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="stream.js"></script><script src="film.js"></script></head>
+<head><meta charset="utf-8"><title>Plusboard reel: developers</title><meta name="viewport" content="width=1080, height=1920"><link rel="stylesheet" href="android.css"><link rel="stylesheet" href="film.css"><script src="assets/gsap.min.js"></script><script src="pulse.js"></script><script src="film.js"></script></head>
 <body>
 <div id="root" data-composition-id="developers" data-start="0" data-duration="19.536" data-width="1080" data-height="1920" data-fps="30">
 <audio id="music" src="assets/audio/music-744.mp3" data-start="0" data-duration="19.536" data-media-start="12.068" data-volume="0.6" data-fade-in="0.1" data-fade-out="0.9"></audio>
@@ -64,7 +64,7 @@ const ide = (code, into) => `<div class="pc"><div class="screen"><div class="ide
 const blank = (id) => gsap.set(`#${id} .new`, { color: "#ffd3c400", backgroundColor: "#ffffff10", boxShadow: "inset 0 0 0 #ff9b7a" })
 const both = (into, q, code) => `<div class="mini on-pc to">${tag(t.pc, t.ready)}${ide("new", into)}</div><div class="mini on-phone from">${tag(t.phone, t.sent)}${answer(q, code)}${copiedCard(code)}</div></div>`
 const ROUTE = [[770, 1580], [250, 1660], [350, 940]]
-f.send("send", 15, 18, 15.5, 17, "", cap(...t.send) + both("", t.q, CODE), CODE, ROUTE)
+f.send("send", 15, 18, 15.5, 17, "", cap(...t.send) + both("", t.q, CODE), ROUTE)
 blank("send"); gsap.set("#send .cmd, #send .ok, #send .caret", { display: "none" })
 f.shot("edit", 18, 23, "", cap(...t.paste) + ide("new", "") + keys("Ctrl", "V"), 1.06)
 blank("edit"); gsap.set("#edit .cmd, #edit .ok, #edit .caret", { display: "none" })
@@ -72,7 +72,7 @@ f.press("#edit .keys b", 20)
 tl.set("#edit .new", { color: "#ffd3c4", backgroundColor: "#ff9b7a88", boxShadow: "inset 14px 0 0 #ff9b7a" }, f.at(20)).to("#edit .new", { backgroundColor: "#ff9b7a2e", duration: 0.4 }, f.at(20) + 0.1)
 f.shot("copy2", 23, 25.5, "light", cap(...t.copy2) + select(t.q2, CMD))
 f.copy("copy2", 24)
-f.send("send2", 25.5, 27.5, 25.7, 27, "", cap(...t.again) + both("on", t.q2, CMD), CMD, ROUTE)
+f.send("send2", 25.5, 27.5, 25.7, 27, "", cap(...t.again) + both("on", t.q2, CMD), ROUTE)
 gsap.set("#send2 .cmd, #send2 .ok", { display: "none" })
 f.shot("term", 27.5, 31, "", cap(...t.paste2) + ide("new", "on") + keys("Ctrl", "Shift", "V"), 1.06)
 gsap.set("#term .cmd, #term .ok", { display: "none" })

@@ -2,12 +2,12 @@
    Every cut falls on a beat of the music. */
 import type { CSSProperties } from "react"
 import { AbsoluteFill, Easing, useCurrentFrame } from "remotion"
-import { Chat, Editor, Laptop, Login, Note, Phone, Sms, type Clip, type Pick } from "../../site/assets/ui/devices"
-import { Desk as Pc, Hand, Tag, Travel, kit, pop, ramp, type Route } from "./kit"
+import { Laptop, Login, Note, Phone, Sms, type Clip, type Pick } from "../../site/assets/ui/devices"
+import { Desk as Pc, Hand, Tag, Travel, glow, kit, pop, ramp, type Route } from "./kit"
 import type { Text } from "./text"
 
 const { b, Shot, Caption, Sound, Music, Brand, Site, Keys, Finger } = kit(0.4933)
-export const LENGTH = b(49)
+export const LENGTH = b(37)
 /* The way from the phone to the PC, in pixels: start, bend and end. */
 export const ROUTE: Route = [[790, 1545], [200, 1700], [350, 905]]
 const CODE = "481920", TYPED = "481290"
@@ -25,11 +25,9 @@ export function Reel({ t }: { t: Text }) {
   const clip: Clip = { kind: "text", text: CODE }
   const sms = (pick?: Pick | false) => <Sms code={CODE} from={t.from} text={t.sms} pick={pick} />
   const tap = b(17), hit = b(25), fly = b(19.4), land = b(22)
-  const MORE = 3 // beats for each of the other uses
-  const link: Clip = { kind: "text", text: "maps.app/k3Vt9" }, code = "const ids = [...new Set(list)]"
   return (
     <AbsoluteFill className="film">
-      <Music file="music-130" start={10.274} beats={49} />
+      <Music file="music-130" start={10.274} beats={37} />
       <Sound at={b(3) - 1} file="message" volume={0.9} />
       {[0, 1, 2].map((i) => <Sound key={i} at={b(7) + i * 4 - 3} file="key" volume={0.55} />)}
       {[0, 1, 2].map((i) => <Sound key={i} at={b(9) + i * 4 - 3} file="key" volume={0.55} />)}
@@ -39,7 +37,6 @@ export function Reel({ t }: { t: Text }) {
       <Sound at={fly - 2} file="swoosh" volume={0.6} /><Sound at={land - 1} file="pop" volume={0.8} />
       <Sound at={hit - 4} file="key" volume={0.95} /><Sound at={hit - 1} file="key" volume={0.95} />
       <Sound at={hit + 6} file="done" volume={0.5} />
-      {[0, 1, 2, 3].map((i) => <Sound key={i} at={b(29.2 + i * MORE) - 1} file={i === 1 || i === 2 ? "key" : "pop"} volume={0.8} />)}
 
       {/* Hook */}
       <Shot from={0} to={3}>{() => <><Desk><div className="hush"><Login code={CODE} filled={0} title={t.title} /></div></Desk><div className="cursor" style={{ opacity: f % 20 < 11 ? 1 : 0 }} /><Timer f={f} label={t.expires} /></>}</Shot>
@@ -66,9 +63,9 @@ export function Reel({ t }: { t: Text }) {
       <Caption at={15} to={19} lines={t.copy} />
       {/* Both devices in one picture: the code leaves the phone and reaches the PC. */}
       <Shot from={19} to={23}>{() => <>
-        <div className="pair-pc"><Tag name={t.yourPc} now={f >= land && t.ready} /><Laptop name="shop.example/login"><Login code={CODE} filled={0} title={t.title} /></Laptop></div>
-        <div className="pair-phone"><Tag name={t.yourPhone} now={f >= fly && t.sent} /><Phone title={t.messages} copied={clip}>{sms()}</Phone></div>
-        <Travel route={ROUTE} p={ramp(f, fly, land, Easing.linear)} text={CODE} />
+        <div className="pair-pc" style={glow(f, land)}><Tag name={t.yourPc} now={f >= land && t.ready} /><Laptop name="shop.example/login"><Login code={CODE} filled={0} title={t.title} /></Laptop></div>
+        <div className="pair-phone" style={glow(f, fly)}><Tag name={t.yourPhone} now={f >= fly && t.sent} /><Phone title={t.messages} copied={clip}>{sms()}</Phone></div>
+        <Travel route={ROUTE} p={ramp(f, fly, land, Easing.linear)} />
       </>}</Shot>
       <Caption at={19} to={23} lines={t.send} />
       <Shot from={23} to={28}>{() => {
@@ -79,18 +76,7 @@ export function Reel({ t }: { t: Text }) {
       }}</Shot>
       <Caption at={23} to={28} lines={t.paste} />
 
-      {/* Other things to copy, each one pasted into the app where people use it */}
-      {t.more.map((lines, i) => {
-        const from = 28 + i * MORE, to = from + MORE, paste = b(from + 1.2)
-        return <Shot key={i} from={from} to={to} light={i === 0 || i === 3}>{() => {
-          const on = f >= paste
-          if (i === 1 || i === 2) return <div className="desk"><Laptop name="Code editor"><Editor before={['import list from "./data"']} after={["show(ids)"]} code={i === 2 || on ? code : undefined} hit={!on} typing={i === 2 ? "terminal" : "code"} command={i === 2 && on ? "npm test" : undefined} output={t.tests} /></Laptop></div>
-          return <Hand title={t.chat}><div className="talk" style={{ "--p": pop(f, paste) } as CSSProperties}><Chat ask={t.ask[i ? 1 : 0]} hint={t.field} offer={i ? { kind: "image" } : link} press={f >= paste - 4 && f < paste + 3} clip={on && (i ? { kind: "image" } : link)} /></div></Hand>
-        }}</Shot>
-      })}
-      {t.more.map((lines, i) => <Caption key={i} at={28 + i * MORE} to={28 + (i + 1) * MORE} lines={lines} />)}
-
-      <Site from={40} />
+      <Site from={28} />
     </AbsoluteFill>
   )
 }

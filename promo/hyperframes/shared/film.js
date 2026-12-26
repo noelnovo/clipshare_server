@@ -37,18 +37,15 @@ function film(beat, tl) {
         .to(`#${id} .phone`, { scale: 0.56, duration: 0.3, ease: "power2.inOut" }, at(n) + 0.1)
       this.pop(`#${id} .copied`, n + 0.45)
     },
-    /* Both devices in one picture. The clip goes from one to the other in small tiles (see stream.js). */
-    send(id, from, to, go, land, look, html, text, [a, bend, b]) {
-      const way = `M${a} Q${bend} ${b}`, o = { p: 0 }, parts = stream.parts(text, text && text.length > 16 ? 540 : 400)
-      this.shot(id, from, to, look, `<svg class="route" viewBox="0 0 1080 1920"><path class="pipe" d="${way}"/><path d="${way}"/></svg>${html}<div class="tiles">${parts.map((q) => `<i class="${q.ch ? "" : "bit"}" style="width:${q.w}px;height:${q.h}px;font-size:${(q.f ?? q.w) * 0.86}px">${q.ch ? q.ch : `<span style="width:${q.w * 6}px;left:${-q.col * q.w}px;top:${-q.row * q.h}px">${CHART}</span>`}</i>`).join("")}</div>`, 1.04)
-      const tiles = [...document.querySelectorAll(`#${id} .tiles > i`)]
-      const put = () => tiles.forEach((el, i) => {
-        const q = stream.at(parts[i], i, parts.length, o.p, [a, bend, b])
-        el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -50%) rotate(${q.turn}deg) scale(${q.scale})`
-      })
+    /* Both devices in one picture. A quiet light goes from one to the other (see pulse.js). */
+    send(id, from, to, go, land, look, html, [a, bend, b]) {
+      const way = `M${a} Q${bend} ${b}`, o = { p: 0 }, path = (c) => `<path class="${c}" d="${way}" pathLength="1" stroke-dasharray="0 2"/>`
+      this.shot(id, from, to, look, `<svg class="route" viewBox="0 0 1080 1920"><path d="${way}"/>${path("halo")}${path("lit")}</svg>${html}`, 1.04)
+      const lights = document.querySelectorAll(`#${id} .halo, #${id} .lit`)
+      const put = () => { const v = pulse(o.p); lights.forEach((l) => { l.setAttribute("stroke-dasharray", v.dash); l.style.opacity = v.light }) }
       put()
-      gsap.set(`#${id} .t1, #${id} .tiles`, { opacity: 0 })
-      tl.to(`#${id} .tiles`, { opacity: 1, duration: 0.12 }, at(go) - 0.12).to(o, { p: 1, duration: at(land - go), ease: "none", onUpdate: put }, at(go))
+      tl.to(o, { p: 1, duration: at(land - go), ease: "none", onUpdate: put }, at(go))
+      for (const [side, n] of [["from", go], ["to", land]]) tl.fromTo(`#${id} .${side} :is(.phone, .screen)`, { boxShadow: "0 0 0 0px #ff9b7a80, 0 0 0px #ff9b7a" }, { boxShadow: "0 0 0 16px #ff9b7a80, 0 0 110px #ff9b7a", duration: 0.22, yoyo: true, repeat: 1, repeatDelay: 0.15 }, at(n))
       const [first, last] = [".from", ".to"].map((c) => `#${id} ${c} .tag`)
       for (const [q, n] of [[first, go], [last, land]]) tl.set(`${q} .t0`, { opacity: 0 }, at(n)).set(`${q} .t1`, { opacity: 1 }, at(n)).set(q, { backgroundColor: "#ff9b7a", color: "#14213d" }, at(n))
     },

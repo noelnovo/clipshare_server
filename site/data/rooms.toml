@@ -45,6 +45,6 @@ col = 0
 row = 1
 name = "Phone to phone"
 title = "Work phone, personal phone, one clipboard"
-text = "Copy an address, a tracking number or the guest Wi-Fi password on one and paste it into a chat on the other. One phone is the server and the other is the client, so you need no computer."
+text = "Copy an address, a tracking number or a booking code on one and paste it into any app on the other. One phone is the server and the other is the client, so you need no computer."
 guide = "/docs/android/scenarios/android-android"
 guideText = "Set up two phones"

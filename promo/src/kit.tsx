@@ -4,13 +4,12 @@ import { AbsoluteFill, Audio, Easing, Img, Sequence, continueRender, delayRender
 import "../../site/assets/ui/devices.css"
 import "../../site/assets/ui/android.css"
 import "./reel.css"
-import "../hyperframes/shared/stream.js"
-import { Laptop, Lock, Logo, Phone, Shot as Chart, type Clip } from "../../site/assets/ui/devices"
+import "../hyperframes/shared/pulse.js"
+import { Laptop, Lock, Logo, Phone, type Clip } from "../../site/assets/ui/devices"
 
 type Point = [number, number]
 export type Route = [Point, Point, Point]
-type Part = { w: number; h: number; x: number; y: number; f?: number; ch?: string; col?: number; row?: number }
-declare const stream: { parts(text: string | null, width?: number): Part[]; at(part: Part, i: number, n: number, p: number, route: Route, secure?: boolean): { x: number; y: number; scale: number; turn: number; hidden: boolean; ch?: string } }
+declare const pulse: (p: number) => { dash: string; light: number; line: number }
 
 const wait = delayRender("font")
 new FontFace("M PLUS 1", `url(${staticFile("m-plus-1-latin-wght-normal.woff2")})`, { weight: "100 900" }).load().then((f) => { (document.fonts as unknown as Set<FontFace>).add(f); continueRender(wait) })
@@ -24,18 +23,21 @@ export const Hand = ({ children, title, style, copied }: { children: ReactNode; 
 export const Desk = ({ children, name }: { children: ReactNode; name: string }) => <div className="desk"><Laptop name={name}>{children}</Laptop></div>
 export const Tag = ({ name, now }: { name: string; now?: string | false }) => <div className={now ? "tag now" : "tag"}>{now || name}</div>
 
-/* The clip on its way from one device to the other. */
-export function Travel({ route, p, text, width, secure, gone = 0 }: { route: Route; p: number; text: string | null; width?: number; secure?: boolean; gone?: number }) {
-  const parts = stream.parts(text, width), d = `M${route[0]} Q${route[1]} ${route[2]}`, mid = [0, 1].map((k) => (route[0][k] + 2 * route[1][k] + route[2][k]) / 4)
+/* The clip on its way from one device to the other: a quiet light on a thin line. */
+export function Travel({ route, p, lock }: { route: Route; p: number; lock?: boolean }) {
+  const d = `M${route[0]} Q${route[1]} ${route[2]}`, mid = [0, 1].map((k) => (route[0][k] + 2 * route[1][k] + route[2][k]) / 4), v = pulse(p)
   return <>
-    <svg className="route" viewBox="0 0 1080 1920"><path className={secure ? "pipe safe" : "pipe"} d={d} /><path d={d} /></svg>
-    <div className="tiles" style={{ opacity: 1 - gone }}>{p > 0 && parts.map((part, i) => {
-      const s = stream.at(part, i, parts.length, p, route, secure)
-      return <i key={i} className={s.hidden ? "hidden" : part.ch ? "" : "bit"} style={{ width: part.w, height: part.h, fontSize: (part.f ?? part.w) * 0.86, transform: `translate(${s.x}px,${s.y}px) translate(-50%,-50%) rotate(${s.turn}deg) scale(${s.scale})` }}>
-        {s.hidden || part.ch ? s.ch ?? "#" : <span style={{ width: part.w * 6, left: -part.col! * part.w, top: -part.row! * part.h }}><Chart /></span>}</i>
-    })}</div>
-    {secure && <div className="padlock" style={{ left: mid[0], top: mid[1] }}><Lock closed /></div>}
+    <svg className="route" viewBox="0 0 1080 1920" style={{ opacity: 0.35 + 0.65 * v.line }}><path d={d} />{p > 0 && p < 1 && <g style={{ opacity: v.light }}><path className="halo" d={d} pathLength={1} strokeDasharray={v.dash} /><path className="lit" d={d} pathLength={1} strokeDasharray={v.dash} /></g>}</svg>
+    {lock && <div className="padlock" style={{ left: mid[0], top: mid[1], transform: `scale(${1 + 0.12 * Math.max(0, 1 - Math.abs(p - 0.5) * 6)})` }}><Lock closed /></div>}
   </>
+}
+/* A device lights up for a moment when the clip leaves it or reaches it. */
+export const glow = (f: number, at: number) => ({ "--g": interpolate(f, [at - 2, at + 6, at + 26], [0, 1, 0], clamp) }) as CSSProperties
+
+/* The camera goes from one place to the next: [frame, x, y, zoom]. (540, 1120) at zoom 1 is the whole picture. */
+export function Camera({ keys, children }: { keys: [number, number, number, number][]; children: ReactNode }) {
+  const f = useCurrentFrame(), now = [1, 2, 3].map((i) => interpolate(f, keys.map((k) => k[0]), keys.map((k) => k[i]), { ...clamp, easing: Easing.inOut(Easing.cubic) }))
+  return <div className="camera"><AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${540 - now[0] * now[2]}px,${1120 - now[1] * now[2]}px) scale(${now[2]})` }}>{children}</AbsoluteFill></div>
 }
 
 const LEVEL = 0.8 // keeps the loudest moments under the limit of the social networks
@@ -79,9 +81,9 @@ export function kit(beat: number) {
     const f = useCurrentFrame()
     return <div className="keys">{names.map((k, i) => { const d = press(f, at - 3 + i * 3); return <kbd key={k} style={{ transform: `translateY(${d * 18}px)`, boxShadow: `0 ${26 - d * 18}px 0 #c9593a` }}>{k}</kbd> })}</div>
   }
-  function Finger({ at, x, y }: { at: number; x: number; y: number }) {
+  function Finger({ at, x, y, size = 1 }: { at: number; x: number; y: number; size?: number }) {
     const f = useCurrentFrame(), near = ramp(f, at - 18, at - 3)
-    return <div className="finger" style={{ left: x, top: y, opacity: ramp(f, at - 18, at - 12) * (1 - ramp(f, at + 2, at + 6)), transform: `translate(${(1 - near) * 260}px, ${(1 - near) * 420}px) scale(${1 - press(f, at) * 0.25})` }} />
+    return <div className="finger" style={{ left: x, top: y, opacity: ramp(f, at - 18, at - 12) * (1 - ramp(f, at + 2, at + 6)), transform: `translate(${(1 - near) * 260 * size}px, ${(1 - near) * 420 * size}px) scale(${size * (1 - press(f, at) * 0.25)})` }} />
   }
   return { b, Shot, Caption, Sound, Music, Brand, Site, Keys, Finger }
 }

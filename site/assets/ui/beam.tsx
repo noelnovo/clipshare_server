@@ -1,9 +1,8 @@
 /* Adapted from "Animated Beam" by Magic UI (MIT, see THIRD-PARTY.md).
    Changes: positions come from layout offsets, so the beam stays aligned inside
-   the scaled board; it plays when `play` changes; the clip itself travels along it; and it has no Tailwind classes. */
+   the scaled board; it plays when `play` changes; and it has no Tailwind classes. */
 import { useEffect, useId, useState, type RefObject } from "react"
 import { motion, useReducedMotion } from "motion/react"
-import { Note, type Clip } from "./devices"
 
 function point(el: HTMLElement, root: HTMLElement, down: number) {
   let x = el.offsetWidth / 2, y = el.offsetHeight * down
@@ -13,9 +12,9 @@ function point(el: HTMLElement, root: HTMLElement, down: number) {
 
 export const FLIGHT = 1.2 // seconds
 
-export function Beam({ root, from, to, curve = 0, ends = [0.5, 0.5], play, clip, reverse = false }: {
+export function Beam({ root, from, to, curve = 0, ends = [0.5, 0.5], play, reverse = false }: {
   root: RefObject<HTMLElement | null>; from: RefObject<HTMLElement | null>; to: RefObject<HTMLElement | null>
-  curve?: number; ends?: [number, number]; play: number; clip?: Clip; reverse?: boolean
+  curve?: number; ends?: [number, number]; play: number; reverse?: boolean
 }) {
   const id = useId(), still = useReducedMotion()
   const [g, setG] = useState({ d: "", w: 0, h: 0, a: 0, b: 0 })
@@ -34,8 +33,7 @@ export function Beam({ root, from, to, curve = 0, ends = [0.5, 0.5], play, clip,
   }, [root, from, to, curve])
   const span = g.b - g.a, p = (n: number) => g.a + span * n
   const run = reverse ? { x1: [p(1.7), p(-0.1)], x2: [p(1.1), p(-0.7)] } : { x1: [p(-0.7), p(1.1)], x2: [p(-0.1), p(1.7)] }
-  const way = reverse ? ["100%", "0%"] : ["0%", "100%"]
-  return (<>
+  return (
     <svg className="beam" aria-hidden="true" width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`} fill="none">
       <path className="beam-rail" d={g.d} />
       {play > 0 && !still && <>
@@ -48,8 +46,5 @@ export function Beam({ root, from, to, curve = 0, ends = [0.5, 0.5], play, clip,
         </defs>
       </>}
     </svg>
-    {clip && play > 0 && !still && <motion.div key={play} className="parcel" aria-hidden="true" style={{ offsetPath: `path("${g.d}")`, offsetRotate: "0deg" }}
-      initial={{ offsetDistance: way[0], scale: 0.6, opacity: 0 }} animate={{ offsetDistance: way[1], scale: [0.6, 1.15, 1.15, 0.6], opacity: [0, 1, 1, 0] }}
-      transition={{ duration: FLIGHT, ease: [0.45, 0, 0.25, 1], scale: { duration: FLIGHT, times: [0, 0.25, 0.75, 1] }, opacity: { duration: FLIGHT, times: [0, 0.12, 0.9, 1] } }}><Note clip={clip} /></motion.div>}
-  </>)
+  )
 }

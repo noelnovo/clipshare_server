@@ -119,14 +119,32 @@ export function Login({ code, filled, title = "Enter your code", done = "Signed 
   )
 }
 
-/* A chat. The keyboard offers the clip, and one tap puts it in the chat. */
-export function Chat({ ask, offer, press, clip, reply, hint = "Message" }: { ask: string; reply?: string | false; offer?: Clip | null | false; press?: boolean; clip?: Clip | null | false; hint?: string }) {
+/* A chat. The keyboard offers the clip, one tap puts it in the field, and then it is sent. */
+export function Chat({ ask, offer, press, draft, send, clip, reply, hint = "Message" }: { ask: string; reply?: string | false; offer?: Clip | null | false; press?: boolean; draft?: Clip | null | false; send?: boolean; clip?: Clip | null | false; hint?: string }) {
   return (
     <div className="chat-app">
       <p className="in">{ask}</p>
       {clip && <div className="out pop"><Note clip={clip} /></div>}
       {reply && <p className="in">{reply}</p>}
-      <div className="field">{hint}</div><Keyboard offer={offer} press={press} />
+      <div className={draft ? "field full" : "field"}>{draft ? (draft.kind === "image" ? <Shot /> : <span>{draft.text}</span>) : hint}
+        <svg className={send ? "send hit" : "send"} viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.500 21 12 3 3.500V10l11 2-11 2z" /></svg></div><Keyboard offer={offer} press={press} />
+    </div>
+  )
+}
+
+/* A map. Paste an address in the search field and the way there appears. */
+export function MapApp({ query, hint = "Where to?", offer, press, go = 0, time = "12 min" }: { query?: string | false; hint?: string; offer?: Clip | null | false; press?: boolean; go?: number; time?: string }) {
+  return (
+    <div className="maps">
+      <div className={query ? "to on" : "to"}>{query || hint}</div>
+      <svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="100" height="150" fill="#dce6f7" /><path d="M58 84h50v40H58z" fill="#cfe6d4" /><path d="M-5 108 30 150H-5z" fill="#b5cdf8" />
+        <path d="M-5 60 105 42M-5 128 105 92M24-5v160M72-5 60 155M-5 20h110" stroke="#fff" strokeWidth="7" fill="none" />
+        <path className="way" d="M24 118V56L69 49" pathLength={1} strokeDasharray={`${go} 2`} fill="none" stroke="#2e5eaa" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="24" cy="118" r="4.5" fill="#2e5eaa" stroke="#fff" strokeWidth="2" />
+        {!!query && <path className="pin" d="M69 49c-6-7-9-10-9-15a9 9 0 0 1 18 0c0 5-3 8-9 15zm0-12a3.2 3.2 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z" fill="#ff7d55" fillRule="evenodd" />}
+      </svg>
+      {query ? <div className="eta" style={{ opacity: go }}>{time}</div> : <Keyboard offer={offer} press={press} />}
     </div>
   )
 }
