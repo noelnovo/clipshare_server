@@ -38,6 +38,8 @@ export function Travel({ route, p, text, width, secure, gone = 0 }: { route: Rou
   </>
 }
 
+const LEVEL = 0.8 // keeps the loudest moments under the limit of the social networks
+
 export function kit(beat: number) {
   const b = (n: number) => Math.round(n * beat * 30) // beat number to frame
 
@@ -54,11 +56,11 @@ export function kit(beat: number) {
     return <div className="caption" style={{ fontSize: size }}>{lines.map((l, i) => { const p = still ? 1 : pop(f, b(at) + i * 5); return <div key={l} style={{ opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 50}px)` }}>{l}</div> })}</div>
   }
   function Sound({ at, file, volume = 0.6 }: { at: number; file: string; volume?: number }) {
-    return <Sequence from={Math.max(0, at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume} /></Sequence>
+    return <Sequence from={Math.max(0, at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume * LEVEL} /></Sequence>
   }
   function Music({ file, start, beats, volume = 0.62 }: { file: string; start: number; beats: number; volume?: number }) {
     const end = b(beats)
-    return <Audio src={staticFile(`audio/${file}.mp3`)} trimBefore={Math.round(start * 30)} volume={(n) => interpolate(n, [0, 4, end - 28, end - 2], [0, volume, volume, 0], clamp)} />
+    return <Audio src={staticFile(`audio/${file}.mp3`)} trimBefore={Math.round(start * 30)} volume={(n) => interpolate(n, [0, 4, end - 28, end - 2], [0, volume * LEVEL, volume * LEVEL, 0], clamp)} />
   }
   function Brand({ from, to, lines }: { from: number; to: number; lines: string[] }) {
     return <><Shot from={from} to={to}>{(f) => <><div className="mark" style={{ transform: `scale(${pop(f, b(from))}) rotate(${(1 - pop(f, b(from))) * -90}deg)` }}><Logo /></div><div className="name" style={{ opacity: ramp(f, b(from) + 5, b(from) + 9) }}>Plusboard</div></>}</Shot><Caption at={from + 0.5} to={to} lines={lines} /></>

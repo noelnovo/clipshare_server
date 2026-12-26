@@ -10,7 +10,7 @@ const T = {
   es: { hook: ["Copia en uno.", "Pega en el otro."], brand: ["Un portapapeles para", "todos tus dispositivos"], code: ["Códigos de acceso"], cmd: ["Comandos"], shot: ["Capturas"], pass: ["Contraseñas,", "cifradas"], tls: "Empareja con un código y activa TLS", all: ["Móviles y PC,", "como quieras"], phone: "Tu móvil", pc: "Tu PC", sent: "Enviado", ready: "Listo para pegar", messages: "Mensajes", from: "Tienda", sms: "Tu código es", title: "Escribe tu código", done: "Sesión iniciada", chat: "Trabajo", ask: "¿Tienes la gráfica?", field: "Mensaje", tests: "12 tests superados", ai: "IA", run: "Ejecuta esto:", notes: "Notas", sign: "Contraseña", work: "Móvil del trabajo" },
 }
 const { b, Shot, Caption, Sound, Music, Brand, Site } = kit(0.4933)
-const BEATS = 56, CODE = "481920", PASS = "olive-tree-42"
+const BEATS = 50, CODE = "481920", PASS = "olive-tree-42"
 export const ALL = b(BEATS)
 const BACK: Route = [[350, 905], [230, 1640], [840, 1400]], SIDE: Route = [[265, 1320], [540, 1990], [805, 920]]
 /* Start of each case, in beats: the clip leaves 1 beat later, arrives at 3.4 and is pasted at 4.2. */

@@ -10,6 +10,10 @@ mkdir -p out
 for l in en es; do
   for v in login-code phones laptops everything; do
     npx remotion render src/index.tsx "$v-$l" "out/plusboard-$v-$l.mp4"
+    # Bring the videos to the same loudness, and keep the peaks under the limit.
+    case $v in laptops) g=2 ;; phones) g=1 ;; *) g=0.3 ;; esac
+    ffmpeg -nostdin -v error -y -i "out/plusboard-$v-$l.mp4" -c:v copy -af "volume=${g}dB,alimiter=limit=0.8:level=0" -c:a aac -b:a 192k -movflags +faststart out/level.mp4
+    mv out/level.mp4 "out/plusboard-$v-$l.mp4"
   done
   for r in developers screenshot; do
     rm -rf "out/$r"; mkdir "out/$r"
@@ -17,7 +21,4 @@ for l in en es; do
     cp node_modules/gsap/dist/gsap.min.js public/site.jpg "out/$r/assets/"
     npx hyperframes render "out/$r" --variables "{\"lang\":\"$l\"}" --quality high -o "out/plusboard-$r-$l.mp4"
   done
-  # The music of this one is quieter, so bring it to the level of the others.
-  ffmpeg -v error -y -i "out/plusboard-screenshot-$l.mp4" -c:v copy -af "volume=1.3dB,alimiter=limit=0.89:level=0" -c:a aac -b:a 192k -movflags +faststart out/level.mp4
-  mv out/level.mp4 "out/plusboard-screenshot-$l.mp4"
 done
