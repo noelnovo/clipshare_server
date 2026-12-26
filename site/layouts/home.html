@@ -1,85 +1,84 @@
 {{ define "main" }}
-{{- $all := where site.RegularPages "Section" "releases" }}
 {{- $d := slice }}{{ $a := slice }}
-{{- range $all.ByDate.Reverse }}{{ if strings.HasPrefix .File.Path "releases/desktop" }}{{ $d = $d | append . }}{{ else }}{{ $a = $a | append . }}{{ end }}{{ end }}
+{{- range where site.RegularPages "Section" "releases" }}{{ if strings.HasPrefix .File.Path "releases/desktop" }}{{ $d = $d | append . }}{{ else }}{{ $a = $a | append . }}{{ end }}{{ end }}
 {{- $d = sort $d "Params.version" "desc" }}{{ $a = sort $a "Params.version" "desc" }}
 {{- $dv := (index $d 0).Params.version }}{{ $av := (index $a 0).Params.version }}
 {{- $dl := printf "%s/releases/download/v%s" site.Params.desktopRepo $dv }}
 {{- $al := printf "%s/releases/download/v%s" site.Params.androidRepo $av }}
-<section class="hero">
+{{- $rooms := hugo.Data.rooms.room }}
+{{- $path := newScratch }}
+{{- range $k, $p := dict "lan" "/docs/desktop/scenarios/windows-android-lan" "linux" "/docs/android/scenarios/android-client-linux-server" "desktop" "/docs/desktop/scenarios/desktop-desktop" "phones" "/docs/android/scenarios/android-android" }}
+  {{- $path.SetInMap "guides" $k (strings.TrimPrefix "/" (site.GetPage $p).RelPermalink) }}
+{{- end }}
+{{- $files := dict
+  "windows" (dict "name" "Get the installer" "note" (printf "Version %s, 64-bit." $dv) "url" (printf "%s/clipshare-%s-windows-installer.exe" $dl $dv) "more" (dict "name" "Program only" "url" (printf "%s/clipshare-%s-windows-amd64.exe" $dl $dv)))
+  "linux" (dict "name" "Get the program" "note" (printf "Version %s, built for Arch, 64-bit." $dv) "url" (printf "%s/clipshare-%s-arch-amd64" $dl $dv) "more" (dict "name" "Alpine build" "url" (printf "%s/clipshare-%s-alpine-amd64" $dl $dv)))
+  "android" (dict "name" "Get the APK" "note" (printf "Version %s. Not on Google Play yet." $av) "url" (printf "%s/clipshare-%s.apk" $al $av)) }}
+<section class="hero" id="top" data-room="home">
   <div class="wrap hero-grid">
-    <div class="pitch">
-      <h1>Copy on one device, paste on another</h1>
-      <p>ClipShare shares text and images between Windows, Linux and Android over your own network. There is no account and no cloud service.</p>
-      <p class="buttons"><a class="btn main" href="{{ $dl }}/clipshare-{{ $dv }}-windows-installer.exe">Download for Windows</a><a class="btn" href="{{ $al }}/clipshare-{{ $av }}.apk">Download for Android</a></p>
-      <p class="small">Free alpha version. <a href="#downloads">Linux and other downloads</a></p>
+    <div class="panel home" data-panel="home">
+      <h1><span>Copy on this,</span> <span>paste on that</span></h1>
+      <p>Plusboard shares your clipboard between Windows, Linux and Android over your own network. No account, no cloud.</p>
+      <p class="buttons"><a class="btn main" href="#get">Download</a><button class="btn js-only" type="button" data-go="lan">Try it here</button></p>
     </div>
-    <div class="demo" role="group" aria-label="Demo: copy text on the computer and it appears on the phone">
-      <div class="pc">
-        <div class="screen">
-          <label for="clip">On your computer</label>
-          <textarea id="clip" rows="3" maxlength="120">Dinner at 21:00, Carrer de Sants 48</textarea>
-          <button id="copy" type="button">Copy</button>
-        </div>
-        <div class="base"></div>
+    <div class="panels">
+    {{- range $i, $r := $rooms }}{{ $next := index $rooms (mod (add $i 1) (len $rooms)) }}
+      <div class="panel" data-panel="{{ .id }}">
+        <h2 tabindex="-1">{{ .title }}</h2>
+        <p>{{ .text }}</p>
+        <p><a href="{{ (site.GetPage .guide).RelPermalink }}">{{ .guideText }}</a></p>
+        <p class="buttons js-only"><button class="btn main" type="button" data-go="{{ $next.id }}">Next: {{ $next.name }}</button><button class="btn" type="button" data-go="home">Whole board</button></p>
       </div>
-      <div class="phone">
-        <p>On your phone</p>
-        <output id="paste" class="slip" for="clip">Dinner at 21:00, Carrer de Sants 48</output>
-      </div>
+    {{- end }}
     </div>
+    <div class="board" id="board"><div class="stage"><div class="still">{{ partial "mark.html" . }}</div></div></div>
   </div>
 </section>
 
-<section class="wrap">
-  <h2>Set it up in three steps</h2>
-  <ol class="steps">
-    <li><h3>Install it on your computer</h3><p>The Windows installer creates the settings, the firewall rules and a pairing code for your phone. On Linux, run <code>clipshare daemon</code>.</p></li>
-    <li><h3>Install it on your phone</h3><p>Open the APK on Android 8 or later and allow notifications, so that sharing keeps working in the background.</p></li>
-    <li><h3>Scan the pairing code</h3><p>In the app, choose <b>Settings, Client, Scan client secret</b> and turn on Client TLS. <a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">See where the code is</a>.</p></li>
-  </ol>
-</section>
-
-<section class="band">
-  <div class="wrap facts">
-    <h2>What it can do</h2>
-    <dl>
-      <div><dt>Text and images</dt><dd>An image copied on the computer can be pasted in WhatsApp, Gmail or Google Docs on the phone.</dd></div>
-      <div><dt>Phone to phone</dt><dd>One phone can act as the server, so you do not need a computer.</dd></div>
-      <div><dt>No router needed</dt><dd>Wi-Fi Direct links a phone to another phone or to a Windows computer.</dd></div>
-      <div><dt>Finds your devices</dt><dd>Devices on the same network appear in a list. You can also type the address.</dd></div>
-      <div><dt>Encrypted when paired</dt><dd>With the pairing code, both sides check each other and the link is encrypted. Without it, clips travel unencrypted, so use it only on a network you trust.</dd></div>
-      <div><dt>History on the phone</dt><dd>Recent clips are kept on the phone only, and you can clear them.</dd></div>
-    </dl>
+<section class="connect" id="get">
+  <div class="wrap">
+    <h2>What do you want to connect?</h2>
+    <div id="setup">
+      <ul class="files">{{ range slice "windows" "linux" "android" }}{{ $f := index $files . }}
+        <li><div><h3>{{ . | title }}</h3><p>{{ $f.note }}</p></div><a class="btn main" href="{{ $f.url }}">{{ $f.name }}</a></li>{{ end }}
+      </ul>
+    </div>
+    <p class="fine">Plusboard is a free alpha. It was called ClipShare until now, so the current files and the installed app still have that name. Checksums: <a href="{{ $dl }}/checksums.txt">desktop</a>, <a href="{{ $al }}/checksums.txt">Android</a>.</p>
   </div>
 </section>
 
-<section class="wrap" id="downloads">
-  <h2>Downloads</h2>
-  <ul class="files">
-    <li><div><h3>Windows</h3><p>Installer, version {{ $dv }}</p></div><a class="btn main" href="{{ $dl }}/clipshare-{{ $dv }}-windows-installer.exe">Download installer</a><a href="{{ $dl }}/clipshare-{{ $dv }}-windows-amd64.exe">Program only</a></li>
-    <li><div><h3>Android</h3><p>APK, version {{ $av }}</p></div><a class="btn main" href="{{ $al }}/clipshare-{{ $av }}.apk">Download APK</a><a href="{{ $al }}/checksums.txt">Checksum</a></li>
-    <li><div><h3>Linux</h3><p>64-bit program, version {{ $dv }}</p></div><a class="btn main" href="{{ $dl }}/clipshare-{{ $dv }}-arch-amd64">Download for Arch</a><a href="{{ $dl }}/clipshare-{{ $dv }}-alpine-amd64">Alpine</a></li>
-  </ul>
-  <p>Every file comes from GitHub Releases. Compare it with the <a href="{{ $dl }}/checksums.txt">desktop checksums</a> before you install it.</p>
+<section class="private">
+  <div class="wrap private-grid">
+    <div>
+      <h2>Your clips stay on your network</h2>
+      <p>There is no Plusboard server on the internet. A clip goes from one of your devices to the other and nowhere else.</p>
+      <p>Pair with the code before you use a Wi-Fi you share with others. Without it, clips are sent as plain text. Switch it off to see the difference.</p>
+    </div>
+    <div id="secret"></div>
+  </div>
 </section>
 
-<section class="wrap news">
-  <h2>Latest changes</h2>
-  <div class="two">
-  {{- range slice (dict "n" "Android" "p" (index $a 0)) (dict "n" "Desktop" "p" (index $d 0)) }}
+<section class="wrap ask">
+  <h2>Before you install it</h2>
+  <div>
+    <details name="ask"><summary>Why does Android warn me about the APK?</summary><p>Android warns about apps that do not come from Google Play. Plusboard is not there yet. Until it is, download the APK only from this page and compare its checksum.</p></details>
+    <details name="ask"><summary>Can the phone send what I copy in any app?</summary><p>Yes, after you turn on background capture. Android 10 and later only let the open app read the clipboard, so Plusboard asks for the accessibility permission to do this. Without it, open Plusboard to send. <a href="{{ (site.GetPage "/docs/android/configuration").RelPermalink }}">Read how it works</a>.</p></details>
+    <details name="ask"><summary>Does it work with iPhone or Mac?</summary><p>No. It works with Windows, Linux, and Android 8 or later.</p></details>
+    <details name="ask"><summary>How big can an image be?</summary><p>10 MB by default. You can change the limit in the <a href="{{ (site.GetPage "/docs/desktop/configuration").RelPermalink }}">desktop settings</a>.</p></details>
+  </div>
+</section>
+
+<section class="wrap ask news">
+  <div><h2>What changed</h2><p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p></div>
+  <div>
+  {{- range slice (dict "n" "Android" "p" (index $a 0)) (dict "n" "Windows and Linux" "p" (index $d 0)) }}
     <article><h3><a href="{{ .p.RelPermalink }}">{{ .n }} {{ .p.Params.version }}</a></h3><p>{{ .p.Params.summary }}</p></article>
   {{- end }}
-  </div>
-  <p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p>
-</section>
-
-<section class="help">
-  <div class="wrap">
-    <h2>Help improve it</h2>
-    <p>The documentation and release notes on this site are Markdown files in the project's repositories. Each page has a link to edit it on GitHub.</p>
-    <p class="buttons"><a class="btn" href="{{ site.Params.desktopRepo }}/issues">Report a problem</a><a class="btn" href="{{ (site.GetPage "/docs").RelPermalink }}">Read the docs</a></p>
+    <article><h3>Something wrong or missing?</h3><p><a href="{{ site.Params.desktopRepo }}/issues">Report it on GitHub</a>. Every page of the docs also has a link to edit it.</p></article>
   </div>
 </section>
-<script src="{{ "demo.js" | relURL }}" defer></script>
+{{- $r := slice }}{{ range $rooms }}{{ $r = $r | append (dict "id" .id "col" .col "row" .row "name" .name) }}{{ end }}
+<script type="application/json" id="site-data">{{ dict "rooms" $r "files" $files "guides" ($path.Get "guides") | jsonify | safeJS }}</script>
+{{- $js := resources.Get "ui/main.tsx" | js.Build (dict "targetPath" "app.js" "jsx" "automatic" "minify" true "target" "es2022" "defines" (dict "process.env.NODE_ENV" "\"production\"")) }}
+<script type="module" src="{{ $js.RelPermalink }}"></script>
 {{ end }}

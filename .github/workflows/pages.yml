@@ -49,6 +49,10 @@ jobs:
           echo "$HUGO_SHA256  /tmp/$FILE" | sha256sum -c -
           tar -xzf "/tmp/$FILE" -C /tmp hugo
 
+      - name: Install the interface libraries
+        working-directory: site
+        run: npm ci --ignore-scripts
+
       - name: Build
         working-directory: site
         run: /tmp/hugo --panicOnWarning

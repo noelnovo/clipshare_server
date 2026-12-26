@@ -1,0 +1,27 @@
+.film{--clip:#ff9b7a;--ink-fix:#14213d;font-family:"M PLUS 1",sans-serif;color:#14213d}
+.film *{box-sizing:border-box}
+.film p{margin:0}
+.world{position:absolute;width:3240px;height:3240px;transform-origin:0 0}
+.sheet{position:absolute;inset:-7.5%;background:#fff;border-radius:324px}
+.sheet::before,.sheet::after{content:"";position:absolute;background:#2e5eaa;left:calc(50% - 540px);top:calc(50% - 1620px);width:1080px;height:3240px}
+.sheet::after{rotate:90deg}
+.cell{position:absolute;width:1080px;height:1080px}
+.cell>div>div{position:absolute}
+.pc{left:60px;bottom:210px;width:650px}.ph{right:44px;bottom:150px;width:350px}
+.ph.a{left:140px;bottom:120px;width:370px}.ph.b{right:140px;bottom:120px;width:370px}
+.ph.l{left:50px}.pc.r{left:auto;right:60px;bottom:170px;width:600px}
+.rt{left:740px;top:110px;width:250px}
+.ph .phone-top{font-size:34px}.ph .entry small{font-size:22px}.ph .entry .note{font-size:34px}.ph .empty{margin:260px auto 0;font-size:30px}
+.note.big{font-size:46px}
+.ph .finder{font-size:36px;text-align:center}
+.wire{position:absolute;inset:0;overflow:visible;fill:none;stroke-linecap:round}
+.rail{stroke:#ffffffb3;stroke-width:9;stroke-dasharray:1 27}.light{stroke:#ff9b7a;stroke-width:26}
+.key{left:50%;bottom:34px;margin-left:-150px;width:300px;padding:20px 0 24px;border-radius:24px;background:#ff9b7a;text-align:center;font-size:44px;font-weight:800}
+.caption{position:absolute;left:70px;right:70px;font-weight:850;letter-spacing:-.035em;line-height:1.04;white-space:nowrap}
+.chat{position:absolute;left:215px;top:620px;width:650px}
+.chat .phone-top{font-size:46px;padding:26px 14px 10px}.chat .phone-in{gap:26px;padding:26px}
+.msg{margin-left:70px}.msg .note{font-size:46px;padding:22px 26px;border-radius:26px 26px 6px 26px}
+.mark{position:absolute}
+.name{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:150px;line-height:1;font-weight:850;letter-spacing:-.04em}
+.sub{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:52px;line-height:1.25;font-weight:600}
+.url{position:absolute;left:150px;right:150px;text-align:center;padding:26px 0 30px;border-radius:26px;background:#ff9b7a;color:#14213d;font-size:58px;font-weight:800;letter-spacing:-.02em}

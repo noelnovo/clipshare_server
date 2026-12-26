@@ -1,4 +1,4 @@
-# ClipShare connection scenarios
+# Ways to connect
 
 This guide distinguishes the **ClipShare role** (which endpoint listens for the
 WebSocket) from the **Wi-Fi Direct role** (which device owns or joins the radio

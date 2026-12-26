@@ -1,4 +1,4 @@
-# ClipShare Server Configuration
+# Desktop configuration
 
 This document is the reference for every configuration option in the ClipShare
 server. There is only one config file; it lives at:

@@ -1,8 +1,8 @@
-# Site for ClipShare. All documentation and release notes are read from the
+# Site for Plusboard (formerly ClipShare). All documentation and release notes are read from the
 # docs/ directories of the two repositories; nothing is copied in here.
-baseURL = "https://clipshare.noelnovo.dev/"
+baseURL = "https://plusboard.noelnovo.dev/"
 locale = "en"
-title = "ClipShare"
+title = "Plusboard"
 uglyURLs = true
 relativeURLs = true
 disableKinds = ["taxonomy", "term", "RSS"]

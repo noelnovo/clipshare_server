@@ -21,3 +21,8 @@ in `clipshare_android`. To add release notes, create `docs/releases/<version>.md
 in the repository being released, with `version`, `date` and `summary` in the
 front matter. The release workflow stops if that file is missing and uses it as
 the text of the GitHub release.
+
+To see the site locally, clone `clipshare_android` into `site/.android`, then run
+`npm ci --ignore-scripts` and `hugo server` in `site/`. The rooms on the home
+page are listed in `site/data/rooms.toml`. The promo video is in `promo/`: run
+`npm install` and `npm run render` there.
