@@ -6,3 +6,7 @@ resources: [k8s.yaml]
 configMapGenerator:
   - name: site
     files: [site.tar.gz, sws.toml]
+# The packed site is too large for the copy that client-side apply keeps.
+generatorOptions:
+  annotations:
+    argocd.argoproj.io/sync-options: ServerSideApply=true
