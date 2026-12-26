@@ -1,0 +1,10 @@
+{{- $cur := . -}}
+{{- range slice (dict "k" "desktop" "n" "Windows and Linux") (dict "k" "android" "n" "Android") }}
+{{- $k := .k }}
+<h2>{{ .n }}</h2>
+<ul>
+{{- range where site.RegularPages "Section" "docs" }}{{ if strings.HasPrefix .File.Path (printf "docs/%s/" $k) }}
+<li><a href="{{ .RelPermalink }}"{{ if eq . $cur }} aria-current="page"{{ end }}>{{ partial "title.html" . }}</a></li>
+{{- end }}{{ end }}
+</ul>
+{{- end -}}

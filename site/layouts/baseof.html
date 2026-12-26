@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+{{- $t := partial "title.html" . }}
+<title>{{ if .IsHome }}ClipShare: copy on one device, paste on another{{ else }}{{ $t }} | ClipShare{{ end }}</title>
+<meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}ClipShare shares your clipboard between Windows, Linux and Android over your own network.{{ end }}">
+<meta name="claude:search" content="Website for ClipShare, an app that shares the clipboard between Windows, Linux and Android over a local network. Has a landing page with downloads, documentation and release notes. Blue with yellow paper clips.">
+<link rel="icon" href="{{ "icon.svg" | relURL }}">
+<link rel="preload" href="{{ "schibsted-grotesk-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ "style.css" | relURL }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <nav aria-label="Main">
+    <a class="logo" href="{{ (site.GetPage "/").RelPermalink }}"><img src="{{ "icon.svg" | relURL }}" alt="" width="28" height="28">ClipShare</a>
+    <a href="{{ (site.GetPage "/docs").RelPermalink }}"{{ if eq .Section "docs" }} aria-current="true"{{ end }}>Docs</a>
+    <a href="{{ (site.GetPage "/releases").RelPermalink }}"{{ if eq .Section "releases" }} aria-current="true"{{ end }}>Releases</a>
+    <a href="{{ site.Params.desktopRepo }}">GitHub</a>
+  </nav>
+</header>
+<main id="main">{{ block "main" . }}{{ end }}</main>
+<footer>
+  <p>ClipShare is made by <a href="https://noelnovo.dev">Noel Novo</a>.</p>
+  <p>Source: <a href="{{ site.Params.desktopRepo }}">desktop</a> and <a href="{{ site.Params.androidRepo }}">Android</a>.</p>
+</footer>
+</body>
+</html>

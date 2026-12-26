@@ -92,6 +92,18 @@ jobs:
             echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Read release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          NOTES="docs/releases/$VERSION.md"
+          if [ ! -f "$NOTES" ]; then
+            echo "::error::Add $NOTES before releasing"; exit 1
+          fi
+          # Drop the front matter used by the website.
+          awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {f=0; next} !f' "$NOTES" > /tmp/notes.md
+
       - name: Build release binaries (Alpine, Arch, Windows)
         run: make build-all
 
@@ -113,6 +125,7 @@ jobs:
             dist/clipshare-${{ steps.version.outputs.version }}-windows-amd64.exe
             dist/clipshare-${{ steps.version.outputs.version }}-windows-installer.exe
             dist/checksums.txt
+          body_path: /tmp/notes.md
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

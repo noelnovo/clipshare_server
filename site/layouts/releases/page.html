@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- $android := strings.HasPrefix .File.Path "releases/android" }}
+{{- $repo := cond $android site.Params.androidRepo site.Params.desktopRepo }}
+<div class="wrap"><article class="prose">
+<h1>{{ cond $android "Android" "Desktop" }} {{ .Params.version }}</h1>
+<p><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>
+{{ .Content }}
+<p><a href="{{ $repo }}/releases/tag/v{{ .Params.version }}">Download this version</a></p>
+<p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p>
+{{ partial "edit.html" . }}</article></div>
+{{ end }}

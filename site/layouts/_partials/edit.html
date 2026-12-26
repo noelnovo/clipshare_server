@@ -1,0 +1,6 @@
+{{- $p := .File.Path -}}
+{{- $repo := site.Params.desktopRepo -}}
+{{- if findRE `^(docs|releases)/android/` $p }}{{ $repo = site.Params.androidRepo }}{{ end -}}
+{{- $f := replaceRE `^docs/(desktop|android)/` "docs/" $p -}}
+{{- $f = replaceRE `^releases/(desktop|android)/` "docs/releases/" $f -}}
+<p class="edit"><a href="{{ $repo }}/edit/dev/{{ $f }}">Edit this page on GitHub</a></p>

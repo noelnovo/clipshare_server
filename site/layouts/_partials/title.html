@@ -1,0 +1,4 @@
+{{- $t := .Title -}}
+{{- with findRE `(?m)^# .+$` .RawContent 1 }}{{ $t = strings.TrimPrefix "# " (index . 0) }}{{ end -}}
+{{- $t = replace (replace $t "↔" "and") "→" "to" -}}
+{{- return $t -}}

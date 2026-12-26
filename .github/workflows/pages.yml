@@ -1,0 +1,78 @@
+name: Website
+
+# Builds the site from docs/ in this repository and in clipshare_android.
+# Pull requests only build. Changes in the Android repository are picked up by
+# the daily run, or straight away with "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/**', '.github/workflows/pages.yml']
+  pull_request:
+    paths: ['site/**', 'docs/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUGO_VERSION: 0.165.0
+  HUGO_SHA256: 5c3a37a5450b3e386e5b75a87a790fea2d04a796d75e171216c80ef48a32b432
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Published pages always come from main; pull requests build themselves.
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+          persist-credentials: false
+
+      - name: Checkout Android docs
+        uses: actions/checkout@v4
+        with:
+          repository: noelnovo/clipshare_android
+          ref: main
+          path: site/.android
+          sparse-checkout: docs
+          persist-credentials: false
+
+      - name: Install Hugo
+        run: |
+          set -euo pipefail
+          FILE="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSLo "/tmp/$FILE" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/$FILE"
+          echo "$HUGO_SHA256  /tmp/$FILE" | sha256sum -c -
+          tar -xzf "/tmp/$FILE" -C /tmp hugo
+
+      - name: Build
+        working-directory: site
+        run: /tmp/hugo --panicOnWarning
+
+      - name: Upload site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/public
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v4

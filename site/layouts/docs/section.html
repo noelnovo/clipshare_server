@@ -1,0 +1,5 @@
+{{ define "main" }}
+<div class="wrap prose index"><h1>Documentation</h1>
+<p>New here? Start with the guide for your devices, then use the configuration pages to look up a setting.</p>
+<div class="two">{{ partial "docnav.html" . | replaceRE `(?s)(<h2>.*?</ul>)` "<div>$1</div>" | safeHTML }}</div></div>
+{{ end }}

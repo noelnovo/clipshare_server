@@ -13,3 +13,11 @@
 - [Scenario: Linux ↔ Android over Wi-Fi Direct](scenarios/linux-android-wifi-direct.md) — OS-formed P2P group plus mTLS.
 - [Scenario: Android ↔ Android](scenarios/android-android-wifi-direct.md) — server/client pairing.
 - [Scenario: Desktop ↔ Desktop](scenarios/desktop-desktop.md) — Windows/Linux static peers.
+
+## Website and release notes
+
+The website in [`site/`](../site) is built from this directory and from `docs/`
+in `clipshare_android`. To add release notes, create `docs/releases/<version>.md`
+in the repository being released, with `version`, `date` and `summary` in the
+front matter. The release workflow stops if that file is missing and uses it as
+the text of the GitHub release.

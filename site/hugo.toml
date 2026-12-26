@@ -1,0 +1,37 @@
+# Site for ClipShare. All documentation and release notes are read from the
+# docs/ directories of the two repositories; nothing is copied in here.
+baseURL = "https://clipshare.noelnovo.dev/"
+locale = "en"
+title = "ClipShare"
+uglyURLs = true
+relativeURLs = true
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[params]
+desktopRepo = "https://github.com/noelnovo/clipshare_server"
+androidRepo = "https://github.com/noelnovo/clipshare_android"
+
+[markup.goldmark.renderHooks.link]
+useEmbedded = "always"
+[markup.highlight]
+noClasses = false
+
+[module]
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "../docs"
+target = "content/docs/desktop"
+files = ["! README.md", "! releases/**", "**"]
+[[module.mounts]]
+source = "../docs/releases"
+target = "content/releases/desktop"
+# The Android repository is checked out next to this one in site/.android.
+[[module.mounts]]
+source = ".android/docs"
+target = "content/docs/android"
+files = ["! README.md", "! releases/**", "**"]
+[[module.mounts]]
+source = ".android/docs/releases"
+target = "content/releases/android"

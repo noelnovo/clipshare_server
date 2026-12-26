@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="wrap prose index"><h1>Release notes</h1>
+<p>The desktop and Android apps have separate version numbers.</p>
+<div class="two">
+{{- range slice (dict "k" "android" "n" "Android") (dict "k" "desktop" "n" "Windows and Linux") }}
+{{- $k := .k }}{{ $l := slice }}
+{{- range where site.RegularPages "Section" "releases" }}{{ if strings.HasPrefix .File.Path (printf "releases/%s" $k) }}{{ $l = $l | append . }}{{ end }}{{ end }}
+<section><h2>{{ .n }}</h2>
+{{- range sort $l "Params.version" "desc" }}
+<h3><a href="{{ .RelPermalink }}">{{ .Params.version }}</a></h3>
+<p>{{ .Params.summary }}<br><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>
+{{- end }}</section>
+{{- end }}
+</div></div>
+{{ end }}

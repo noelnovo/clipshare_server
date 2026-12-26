@@ -1,0 +1,6 @@
+{{ define "main" }}
+<div class="wrap doc">
+  <nav class="side" aria-label="Documentation">{{ partial "docnav.html" . }}</nav>
+  <article class="prose">{{ .Content }}{{ partial "edit.html" . }}</article>
+</div>
+{{ end }}
