@@ -6,9 +6,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/**', '.github/workflows/website.yml']
   pull_request:
-    paths: ['site/**', 'docs/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/**', '.github/workflows/website.yml']
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
@@ -28,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Published pages always come from main; pull requests build themselves.
+          # The live site always comes from main; pull requests build themselves.
           ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
           persist-credentials: false
 
@@ -57,26 +57,42 @@ jobs:
         working-directory: site
         run: /tmp/hugo --panicOnWarning
 
-      - name: Upload site
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/public
+      - name: Pack
+        run: site/deploy/pack.sh packed
 
+      - name: Keep the packed site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: packed
+          path: packed
+
+  # The cluster follows the "website" branch, which only holds the packed site.
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
     concurrency:
-      group: pages
+      group: website
     steps:
-      - name: Deploy
-        id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Checkout the website branch
+        uses: actions/checkout@v4
+        with:
+          ref: website
+
+      - name: Get the packed site
+        uses: actions/download-artifact@v4
+        with:
+          name: packed
+
+      - name: Push it if something changed
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update website from ${GITHUB_SHA::7}"
+          git push origin HEAD:website

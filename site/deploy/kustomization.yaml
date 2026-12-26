@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: plusboard
+resources: [k8s.yaml]
+# A change in either file gives a new name, and that starts a new Pod.
+configMapGenerator:
+  - name: site
+    files: [site.tar.gz, sws.toml]

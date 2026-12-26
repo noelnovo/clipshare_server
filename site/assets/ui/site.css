@@ -124,6 +124,7 @@ h1 span{display:block}
 .switch{flex:none;width:4rem;height:2.3rem;padding:.25rem;border:0;border-radius:.65rem;background:#56678c;transition:background-color .2s}
 .switch[data-checked]{background:#5f92e6}
 .thumb{display:block;width:1.8rem;height:1.8rem;border-radius:.45rem;background:#fff}.thumb[data-checked]{transform:translateX(1.7rem)}
+.mine{display:grid;gap:.5rem;font-size:1rem;color:#c5d2ec;margin-bottom:1.2rem}.mine input{font:inherit;font-size:1.15rem;font-weight:650;color:#fff;background:#22335a;border:2px solid #56678c;border-radius:.6rem;padding:.65rem .9rem;width:100%}
 .spy p{font-size:1rem;margin-bottom:.6rem;color:#c5d2ec}
 .spy output{display:block;min-block-size:11.5rem;padding:1.3rem 1.5rem;border-radius:.9rem;font-size:clamp(1.3rem,1rem + 1.3vw,1.9rem);line-height:1.35;font-weight:700;overflow-wrap:anywhere}
 .plain{background:var(--clip);color:var(--ink-fix)}

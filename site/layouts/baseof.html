@@ -7,10 +7,18 @@
 {{- $t := partial "title.html" . }}
 <title>{{ if .IsHome }}Plusboard: copy on this, paste on that{{ else }}{{ $t }} | Plusboard{{ end }}</title>
 <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}Plusboard shares your clipboard between Windows, Linux and Android over your own network.{{ end }}">
-<meta name="claude:search" content="Website for Plusboard (formerly ClipShare), an app that shares the clipboard between Windows, Linux and Android over a local network. The logo, a board with a plus cut out, opens into five interactive rooms. Also has downloads, documentation and release notes.">
+{{- if eq .Kind "404" }}
+<base href="/">
+{{- end }}
+<meta property="og:title" content="{{ if .IsHome }}Plusboard: copy on this, paste on that{{ else }}{{ $t }}{{ end }}">
+<meta property="og:description" content="{{ with .Params.summary }}{{ . }}{{ else }}Login codes, code snippets and screenshots: copy them on your phone and press Ctrl+V on your PC. No account, no cloud.{{ end }}">
+<meta property="og:image" content="{{ site.BaseURL }}og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2e5eaa">
 <link rel="icon" href="{{ "icon.svg" | relURL }}">
 <link rel="preload" href="{{ "m-plus-1-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- $css := slice (resources.Get "ui/devices.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify }}
+{{- $css := slice (resources.Get "ui/devices.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 </head>
 <body>

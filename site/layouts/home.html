@@ -18,7 +18,7 @@
   <div class="wrap hero-grid">
     <div class="panel home" data-panel="home">
       <h1><span>Copy on this,</span> <span>paste on that</span></h1>
-      <p>Plusboard shares your clipboard between Windows, Linux and Android over your own network. No account, no cloud.</p>
+      <p>The login code is on your phone and the login page is on your PC. Copy it, press Ctrl+V, done. Plusboard shares one clipboard between Windows, Linux and Android.</p>
       <p class="buttons"><a class="btn main" href="#get">Download</a><button class="btn js-only" type="button" data-go="lan">Try it here</button></p>
     </div>
     <div class="panels">
@@ -51,7 +51,7 @@
   <div class="wrap private-grid">
     <div>
       <h2>Your clips stay on your network</h2>
-      <p>There is no Plusboard server on the internet. A clip goes from one of your devices to the other and nowhere else.</p>
+      <p>There is no Plusboard server on the internet. A login code goes from your phone to your computer and nowhere else.</p>
       <p>Pair with the code before you use a Wi-Fi you share with others. Without it, clips are sent as plain text. Switch it off to see the difference.</p>
     </div>
     <div id="secret"></div>
@@ -79,6 +79,6 @@
 </section>
 {{- $r := slice }}{{ range $rooms }}{{ $r = $r | append (dict "id" .id "col" .col "row" .row "name" .name) }}{{ end }}
 <script type="application/json" id="site-data">{{ dict "rooms" $r "files" $files "guides" ($path.Get "guides") | jsonify | safeJS }}</script>
-{{- $js := resources.Get "ui/main.tsx" | js.Build (dict "targetPath" "app.js" "jsx" "automatic" "minify" true "target" "es2022" "defines" (dict "process.env.NODE_ENV" "\"production\"")) }}
+{{- $js := resources.Get "ui/main.tsx" | js.Build (dict "targetPath" "app.js" "jsx" "automatic" "minify" true "target" "es2022" "defines" (dict "process.env.NODE_ENV" "\"production\"")) | fingerprint }}
 <script type="module" src="{{ $js.RelPermalink }}"></script>
 {{ end }}

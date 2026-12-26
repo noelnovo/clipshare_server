@@ -1,7 +1,7 @@
 /* Drawings of the devices. The site and the promo video both use them. */
 import type { ReactNode, Ref } from "react"
 
-export type Clip = { kind: "text"; text: string } | { kind: "image" }
+export type Clip = { kind: "text" | "code"; text: string } | { kind: "image" }
 
 export const PLUS = "M19 3H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"
 
@@ -9,18 +9,18 @@ export function Logo({ className = "" }: { className?: string }) {
   return <svg className={className} viewBox="3 3 18 18" aria-hidden="true"><path fill="currentColor" d={PLUS} /></svg>
 }
 
-export function Photo() {
+/* A screenshot of a chart, the kind of thing people paste into a chat. */
+export function Shot() {
   return (
-    <svg className="photo" viewBox="0 0 120 76" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo of a beach at sunset">
-      <rect width="120" height="76" fill="#ffb59d" /><circle cx="78" cy="38" r="15" fill="#fff1ea" />
-      <path d="M0 44h120v32H0z" fill="#2e5eaa" /><path d="M58 50h40v2.4H58zM66 56h24v2.4H66zM72 62h12v2.4H72z" fill="#fff1ea" />
-      <path d="M0 76V52c18-6 34 2 44 24z" fill="#14213d" />
+    <svg className="photo" viewBox="0 0 120 76" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Screenshot of a sales chart">
+      <rect width="120" height="76" fill="#fff1ea" /><path d="M8 8h34v5H8zM8 17h20v3H8z" fill="#14213d" />
+      <path d="M12 52h12v14H12zM32 44h12v22H32zM52 48h12v18H52zM72 34h12v32H72z" fill="#2e5eaa" /><path d="M92 20h16v46H92z" fill="#ff7d55" /><path d="M8 67h104v2H8z" fill="#14213d" />
     </svg>
   )
 }
 
 export function Note({ clip, className = "" }: { clip: Clip; className?: string }) {
-  return <div className={`note ${className}`}>{clip.kind === "image" ? <Photo /> : clip.text}</div>
+  return <div className={`note ${clip.kind === "code" ? "mono" : ""} ${className}`}>{clip.kind === "image" ? <Shot /> : clip.text}</div>
 }
 
 export function Laptop({ children, name, ref }: { children: ReactNode; name?: string; ref?: Ref<HTMLDivElement> }) {
@@ -82,5 +82,22 @@ export function Router() {
       <path d="M16 30V8M64 30V8" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /><rect x="4" y="26" width="72" height="20" rx="5" fill="currentColor" />
       <path d="M6 50 74 4" stroke="#ff9b7a" strokeWidth="6" strokeLinecap="round" />
     </svg>
+  )
+}
+
+/* A text message with a login code, and the page that asks for it. */
+export function Sms({ code, from = "Your bank", text = "Your login code is", copy = "Copy code", copied }: { code: string; from?: string; text?: string; copy?: string; copied?: boolean }) {
+  return (
+    <div className="sms"><small>{from}</small><p>{text} <b>{code}</b></p><span className={copied ? "chip on" : "chip"}>{copy}</span></div>
+  )
+}
+
+export function Login({ code, filled, title = "Enter your code", done = "Signed in" }: { code: string; filled: number; title?: string; done?: string }) {
+  const ok = filled >= code.length
+  return (
+    <div className="login"><p>{title}</p>
+      <div className="boxes">{[...code].map((c, i) => <i key={i} className={i < filled ? "on" : ""}>{i < filled ? c : ""}</i>)}</div>
+      <span className={ok ? "state ok" : "state"}>{ok ? done : "Ctrl + V"}</span>
+    </div>
   )
 }

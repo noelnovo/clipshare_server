@@ -3,19 +3,19 @@
 id = "lan"
 col = 1
 row = 1
-name = "Computer and phone"
-title = "Copy on the computer, paste on the phone"
-text = "Both devices join the same Wi-Fi and find each other. Copy as usual, and the clip is ready to paste on the other one. It works in both directions."
+name = "Login codes"
+title = "The code is on your phone. Press Ctrl+V on your PC"
+text = "Copy the code from the text message and paste it into the login page. Nothing to retype, and nothing to send to yourself. Turn on background capture once, and it works from any app on the phone."
 guide = "/docs/desktop/scenarios/windows-android-lan"
-guideText = "Set up Windows and Android"
+guideText = "Connect your PC and your phone"
 
 [[room]]
 id = "pair"
 col = 1
 row = 0
-name = "Pair with a code"
+name = "Private by pairing"
 title = "Scan once, and strangers stay out"
-text = "Your computer makes a pairing code. Scan it with the phone and turn on TLS: from then on both devices check each other, and the clips travel encrypted."
+text = "Passwords and login codes deserve it. Your computer makes a pairing code. Scan it with the phone and turn on TLS: from then on both devices check each other, and the clips travel encrypted."
 guide = "/docs/desktop/scenarios/windows-android-lan"
 guideText = "Find your pairing code"
 
@@ -23,9 +23,9 @@ guideText = "Find your pairing code"
 id = "nowifi"
 col = 2
 row = 1
-name = "No router"
-title = "No router? They connect directly"
-text = "With Wi-Fi Direct the phone links straight to a Windows computer or to another phone. Use it on a train, at a client's office or in a field. It always needs the pairing code."
+name = "Code, anywhere"
+title = "Move a command to the other screen, even on a train"
+text = "A long command, an error message or a snippet arrives exactly as you copied it. With no router, Wi-Fi Direct links the phone straight to a Windows PC. This mode always needs the pairing code."
 guide = "/docs/desktop/scenarios/windows-android-wifi-direct-mtls"
 guideText = "Set up Wi-Fi Direct"
 
@@ -33,9 +33,9 @@ guideText = "Set up Wi-Fi Direct"
 id = "history"
 col = 1
 row = 2
-name = "Images and history"
-title = "Images too, and a list of recent clips"
-text = "Send a photo or a screenshot the same way as text. The phone keeps your recent clips: tap one to copy it again, or clear them all."
+name = "Screenshots"
+title = "Screenshot on the PC, straight into the chat"
+text = "Copy the screenshot on your computer and paste it into WhatsApp, Gmail or Google Docs on the phone. Your recent clips stay in a list: tap one to copy it again."
 guide = "/docs/android/configuration"
 guideText = "See the Android settings"
 
@@ -44,7 +44,7 @@ id = "phones"
 col = 0
 row = 1
 name = "Phone to phone"
-title = "Two phones, no computer"
-text = "Set one phone as the server and the other as the client. That is enough to share between them, on the same Wi-Fi or directly."
+title = "Work phone, personal phone, one clipboard"
+text = "Copy an address, a tracking number or the guest Wi-Fi password on one and paste it on the other. One phone is the server and the other is the client, so you need no computer."
 guide = "/docs/android/scenarios/android-android"
 guideText = "Set up two phones"

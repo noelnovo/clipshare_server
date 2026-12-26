@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: plusboard
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels: { app: site }
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: site }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        - name: unpack
+          image: &image docker.io/joseluisq/static-web-server:2.44.4-alpine@sha256:aea1e92c0356af5e512845dee98823bf684e6fa89959f274c62f9c052d27aa58
+          command: [tar, -xzf, /config/site.tar.gz, -C, /www]
+          resources: &resources
+            requests: { cpu: 5m, memory: 8Mi }
+            limits: { cpu: 250m, memory: 24Mi }
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: www, mountPath: /www }
+      containers:
+        - name: web
+          image: *image
+          command: [static-web-server, --config-file, /config/sws.toml]
+          ports: [{ name: http, containerPort: 8080 }]
+          resources: *resources
+          securityContext: *locked
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 60
+          volumeMounts:
+            - { name: config, mountPath: /config, readOnly: true }
+            - { name: www, mountPath: /www, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: site }
+        - name: www
+          emptyDir: { sizeLimit: 16Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site
+spec:
+  selector: { app: site }
+  ports: [{ port: 80, targetPort: http }]
