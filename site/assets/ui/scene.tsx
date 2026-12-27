@@ -155,7 +155,7 @@ export function CaseScene({ id, f, t, lang = "en", view = "run", blur, talk, cal
   const far = (cam: Cam, z: number, x = 0): Cam => ({ ...cam, z: cam.z + z, x: cam.x + x }), camB = { ...c.camB, x: c.camB.x + B.x, y: c.camB.y + B.y }
   const move: Ease = calm ? (x) => (x < 0.5 ? 0 : 1) : soft
   const lift = t.copy + 8, go = ramp(f, lift + 12, t.land, move)
-  const before: [number, Cam][] = shot === undefined ? [[t.copy - 110, far(c.camA, -90, -40)]] : [[0, far(c.camA, -60)], [shot + 20, c.camA], [shot + 84, camB], [t.copy - 130, far(camB, 30)], [t.copy - 70, far(c.camA, -40)]]
+  const before: [number, Cam][] = shot === undefined ? [[t.copy - 330, far(c.camA, -150, -70)], [t.copy - 110, far(c.camA, -90, -40)]] : [[0, far(c.camA, -60)], [shot + 20, c.camA], [shot + 84, camB], [t.copy - 130, far(camB, 30)], [t.copy - 70, far(c.camA, -40)]]
   const cam = wide ? { x: wideWidth(id) / 2, y: WIDE_HEIGHT / 2 - 90, z: 0, rx: 7, ry: calm ? 0 : tween(f, [t.copy, t.land], [-5, 5], soft), rz: 0 } : view === "run" ? fly(f, [...before, [t.copy, c.camA], [lift + 12, far(c.camA, -60)], [t.land, far(camB, -50, -30)], [t.hit, camB], [t.end, calm ? camB : far(camB, 70, 20)]], move) : (() => { const p = f / 300, k = view === "a" ? c.camA : camB; return far(k, -60 + 90 * p, view === "a" ? -40 + 40 * p : 30 - 30 * p) })()
   const up = calm ? 0 : ramp(f, lift, lift + 30) * (1 - ramp(f, t.land - 20, t.hit + 6, soft)), size = mix(1, c.clip.scale, go)
   const top = (i: number) => { const at = i ? B : A; return blur && <div className="host" style={{ left: at.x + 6, top: at.y - 56 - (c.rise?.[i] ?? 0) }}><b>{c.hosts[i][0]}</b> · {c.hosts[i][1]}</div> }
@@ -184,8 +184,9 @@ export function Words({ f, length, text, more, still }: { f: number; length: num
 /* One use case as a story: where the thing is, where you need it, copy, paste, done. "beat" is the length of a beat in frames. */
 export const STORY = { need: 3.5, run: 6.5, copy: 3, land: 7, hit: 8.5, end: 21 }
 const DO = { en: ["Copy.", "Paste."], es: ["Copia.", "Pega."] }, NEVER: Times = { copy: 1e6, land: 2e6, hit: 3e6, end: 4e6 }
+export const storyTimes = (beat: number): Times => { const b = (n: number) => Math.round(n * beat); return { copy: b(STORY.copy), land: b(STORY.land), hit: b(STORY.hit), end: b(STORY.end - STORY.run) } }
 export function Story({ id, f, beat, lang = "en", lines, blur, talk }: { talk?: [string, string]; id: CaseId; f: number; beat: number; lang?: Lang; lines: Lines; blur?: boolean }) {
-  const b = (n: number) => Math.round(n * beat), run = b(STORY.run), g = f - run, t: Times = { copy: b(STORY.copy), land: b(STORY.land), hit: b(STORY.hit), end: b(STORY.end - STORY.run) }, keys = SCENES[id].keys
+  const b = (n: number) => Math.round(n * beat), run = b(STORY.run), g = f - run, t = storyTimes(beat), keys = SCENES[id].keys
   const line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
   return <>
     {f < b(STORY.need) ? <CaseScene blur={blur} id={id} f={f} t={NEVER} lang={lang} view="a" /> : g < 0 ? <CaseScene blur={blur} id={id} f={f - b(STORY.need)} t={NEVER} lang={lang} view="b" /> : <CaseScene blur={blur} id={id} f={g} t={t} lang={lang} talk={talk} />}
