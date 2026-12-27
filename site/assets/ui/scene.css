@@ -10,7 +10,7 @@
 .caret{display:inline-block;width:4px;height:1.15em;margin:0;vertical-align:-.2em;background:#e9e9eb}
 .host{font-weight:500;font-size:29px;line-height:1;color:#949496;white-space:nowrap}.host b{color:#dedee0;font-weight:600}
 
-.keys{position:absolute;left:84px;top:var(--keys,1680px);display:flex;gap:14px}
+.keys{position:absolute;left:var(--keys-left,84px);top:var(--keys,1680px);display:flex;gap:14px}
 .keys kbd{min-width:84px;padding:18px 24px;text-align:center;font:600 34px/1.2 "Inter Variable",sans-serif;border-radius:16px;color:#fff;background:color-mix(in srgb,#2a62c9 calc(var(--d)*100%),#232325);border:1px solid #fbfbfd24;transform:translateY(calc(var(--d)*4px));box-shadow:0 calc(6px - var(--d)*5px) 0 #0f0f10}
 
 .win,.tel,.chat3{overflow:hidden;background:#151617;border:1.5px solid #fbfbfd1f;box-shadow:0 70px 140px #000000b3,inset 0 1px 0 #fbfbfd1c}

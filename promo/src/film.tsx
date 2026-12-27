@@ -31,8 +31,8 @@ export function film(song: keyof typeof SONGS, total: number) {
   const Sound = ({ at, file, volume = 0.5 }: { at: number; file: string; volume?: number }) => <Sequence from={Math.max(0, Math.round(at))} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume * 0.8} /></Sequence>
   const Music = () => <Audio src={staticFile(`audio/${file}.mp3`)} trimBefore={Math.round(start * FPS)} volume={(n) => tween(n, [0, 8, b(total) - 90, b(total) - 4], [0, 0.4, 0.4, 0])} />
   /* The keys, small, at the frame they are pressed. */
-  function Press({ names, at, stay }: { names: string[]; at: number; stay?: number }) {
-    return <><div className="scene"><Keys names={names} f={useCurrentFrame()} at={at} stay={stay} /></div>{[-4, 2].map((d) => <Sound key={d} at={at + d} file="key" volume={0.8} />)}</>
+  function Press({ names, at, stay, top = 415 }: { names: string[]; at: number; stay?: number; top?: number }) {
+    return <><div className="scene" style={{ "--keys": `${top}px`, "--keys-left": "120px" } as CSSProperties}><Keys names={names} f={useCurrentFrame()} at={at} stay={stay} /></div>{[-4, 2].map((d) => <Sound key={d} at={at + d} file="key" volume={0.8} />)}</>
   }
   function End({ from, line, dim }: { from: number; line: string; dim: string }) {
     const f = useCurrentFrame(), show = (n: number): CSSProperties => { const p = ramp(f, b(from) + n, b(from) + n + 44); return { opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined } }

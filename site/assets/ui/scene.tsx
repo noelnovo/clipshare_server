@@ -28,7 +28,7 @@ export function tween(f: number, xs: number[], ys: number[], ease = linear) {
 /* ---- camera: where it looks (x, y on the plane), how close it is (z), and the tilt ---- */
 export type Cam = { x: number; y: number; z: number; rx: number; ry: number; rz: number }
 export const fly = (f: number, keys: [number, Cam][]) => Object.fromEntries((["x", "y", "z", "rx", "ry", "rz"] as const).map((k) => [k, tween(f, keys.map((c) => c[0]), keys.map((c) => c[1][k]), soft)])) as Cam
-export function World({ cam, children, focus = [22, 68], blur }: { cam: Cam; children: ReactNode; focus?: [number, number]; blur?: boolean }) {
+export function World({ cam, children, focus = [34, 74], blur }: { cam: Cam; children: ReactNode; focus?: [number, number]; blur?: boolean }) {
   const edge = (px: number, grow: number): CSSProperties => ({ backdropFilter: `blur(${px}px)`, maskImage: `linear-gradient(#000 ${focus[0] - 18 - grow}%,#0000 ${focus[0] - grow}%,#0000 ${focus[1] + grow}%,#000 ${focus[1] + 20 + grow}%)` })
   return <>
     <div className="lens"><div className="world" style={{ transform: `translateZ(${cam.z}px) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) rotateZ(${cam.rz}deg) translate(${-cam.x}px,${-cam.y}px)` }}>{children}</div></div>
@@ -150,5 +150,5 @@ export function ChatScene({ f, beat, lang = "en", length, blur }: { f: number; b
     [1, 308, <pre>{RETRY.slice(2, 7).map((l) => l.slice(4)).join("\n")}</pre>, "09:31"], [2.5, 150, <code>kubectl logs -f deploy/worker --tail=20</code>, "09:40"], [4, 370, <Graph width={640} />, "09:41"], [5, 246, <>{t.post}… <em>{t.more}</em></>, "09:52"], [6, 96, t.real, "09:53"],
   ]
   const grow = (n: number) => (n < 0 ? 1 : ramp(f, n * beat, n * beat + 22)), used = list.reduce((s, m) => s + (m[1] + 14) * grow(m[0]), 0)
-  return <World blur={blur} focus={[14, 76]} cam={{ x: 500, y: 740 - 20 * p, z: mix(-90, 10, p), rx: 17, ry: -12, rz: 5 }}><div className="chat3"><header><i>{t.you[0]}</i><div>{t.you}<small>{t.self}</small></div></header><div className="talks" style={{ top: 1300 - used }}>{list.map(([n, h, text, time], i) => { const g = grow(n); return g > 0 && <div key={i} style={{ height: (h + 14) * g - 14 * g, flex: "none" }}><div className="msg" style={{ height: h, opacity: g, transform: `scale(${mix(0.94, 1, g)}) translateY(${(1 - g) * 40}px)` }}>{text}<time>{time}</time></div></div> })}</div></div></World>
+  return <World blur={blur} focus={[30, 78]} cam={{ x: 500, y: 740 - 20 * p, z: mix(-90, 10, p), rx: 17, ry: -12, rz: 5 }}><div className="chat3"><header><i>{t.you[0]}</i><div>{t.you}<small>{t.self}</small></div></header><div className="talks" style={{ top: 1300 - used }}>{list.map(([n, h, text, time], i) => { const g = grow(n); return g > 0 && <div key={i} style={{ height: (h + 14) * g - 14 * g, flex: "none" }}><div className="msg" style={{ height: h, opacity: g, transform: `scale(${mix(0.94, 1, g)}) translateY(${(1 - g) * 40}px)` }}>{text}<time>{time}</time></div></div> })}</div></div></World>
 }

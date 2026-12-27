@@ -13,7 +13,7 @@ for l in en es; do
     npx remotion render out/bundle "$v-$l" out/raw.mp4 --log error
     # Bring all videos to the same loudness (-15.5 LUFS), and keep the peaks under the limit.
     gain=$(ffmpeg -nostdin -hide_banner -i out/raw.mp4 -af ebur128 -f null - 2>&1 | awk '$1=="I:"{i=$2} END{print -15.5-i}')
-    ffmpeg -nostdin -v error -y -i out/raw.mp4 -c:v copy -af "volume=${gain}dB,alimiter=limit=0.8:level=0" -c:a aac -b:a 192k -movflags +faststart "$f"
+    ffmpeg -nostdin -v error -y -i out/raw.mp4 -c:v copy -af "volume=${gain}dB,alimiter=limit=0.7:level=0" -c:a aac -b:a 192k -movflags +faststart "$f"
     echo "$f"
   done
 done
