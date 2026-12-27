@@ -4,8 +4,8 @@ import { At, CaseScene, Checkout, Lens, Photo, Tel, Words, World, handShake, mix
 
 /* Instagram and TikTok turn down paid ads with swear words, so there is also a clean version. */
 export const LEO = {
-  en: ["what the fuck is this", "did you take it with a toaster?", "can't see shit. send a proper screenshot", "fucking finally. it's the deploy"],
-  es: ["¿pero qué coño es esto?", "¿la has hecho con una tostadora?", "no se ve una mierda. pasa una captura, anda", "joder, por fin. es el deploy"],
+  en: ["what the f*** is this", "did you take it with a toaster?", "can't see s***. send a proper screenshot", "f****** finally. it's the deploy"],
+  es: ["¿pero qué c*** es esto?", "¿la has hecho con una tostadora?", "no se ve una m*****. pasa una captura, anda", "j****, por fin. es el deploy"],
   clean: ["what is this??", "did you take it with a toaster?", "can't see a thing. send a proper screenshot", "finally. it's the deploy"],
 }
 const T = { en: ["Stop taking photos of your screen.", "This is what they get.", "Do this instead."], es: ["Deja de hacer fotos a la pantalla.", "Esto es lo que les llega.", "Haz esto."] }
