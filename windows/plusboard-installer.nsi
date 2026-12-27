@@ -102,6 +102,8 @@ Section "Install"
       ClearErrors
       FileOpen $R4 "$APPDATA\plusboard\config.toml" "a"
       IfErrors tls_setup_failed
+      ; Mode "a" keeps the file but starts writing at its beginning.
+      FileSeek $R4 0 END
       FileWrite $R4 "$\r$\n[log]$\r$\nlevel = $\"info$\"$\r$\nfile = '$APPDATA\plusboard\logs\plusboard.log'$\r$\n"
       FileWrite $R4 "$\r$\n[tls]$\r$\nenabled = true$\r$\nverify_hostname = false$\r$\n"
       FileClose $R4
