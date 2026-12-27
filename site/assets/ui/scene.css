@@ -4,7 +4,7 @@
 .full{position:absolute;inset:0}
 .lens{position:absolute;inset:0;perspective:2300px;overflow:hidden}
 .world{position:absolute;left:50%;top:var(--mid,850px);width:0;height:0;transform-style:preserve-3d}
-.world>*,.spot>*,.lap>*{position:absolute}.spot,.lap{transform-style:preserve-3d}
+.world>*,.spot>*,.lap>*{position:absolute}
 .scene code,.scene pre,.host,.code3,.lines,.tty,.cmd{font-family:"JetBrains Mono Variable","JetBrains Mono",ui-monospace,monospace;font-feature-settings:"liga" 0,"calt" 0}
 .scene .hot{color:#8db6ff}.hotbg{background:#2a62c9;border-radius:6px;box-shadow:0 0 0 8px #2a62c9}.code3 .hotbg{border-radius:0;box-shadow:none}
 .caret{display:inline-block;width:4px;height:1.15em;margin:0;vertical-align:-.2em;background:#e9e9eb}
@@ -26,10 +26,10 @@
 .linux nav .x{width:44px;height:44px;border-radius:50%;background:#fbfbfd14}.linux nav .x::before,.linux nav .x::after{left:12px;top:21px;width:20px}
 /* Two laptops nobody can mix up: a black one from work with a light editor, and a thin silver one with a dark editor. */
 .lap .win{border:0;border-radius:0;box-shadow:none}
-.lid{transform:translateZ(-3px);box-shadow:0 70px 140px #000000b3}.lid u{position:absolute;left:50%;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#26272a}
+.lid{box-shadow:0 70px 140px #000000b3}.lid u{position:absolute;left:50%;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#26272a}
 .work .lid{border-radius:18px 18px 4px 4px;background:#0c0c0d;border:3px solid #333437}
 .own .lid{border-radius:34px 34px 8px 8px;background:#050506;border:7px solid #b4b6ba}.own .lid u{top:4px;width:10px;height:10px}
-.deck{height:760px;transform-origin:50% 0;transform:translateZ(-3px) rotateX(42deg);padding:56px 70px}
+.deck{height:760px;transform-origin:50% 0;transform:perspective(2300px) rotateX(60deg);padding:56px 70px}
 .kbd{display:grid;gap:10px}.kbd>div{display:flex;gap:10px}.kbd i{flex:1;height:66px;border-radius:8px}
 .pad{margin:34px auto 0;border-radius:14px}
 .work .deck{border-radius:4px 4px 30px 30px;background:#1a1b1c;border-top:14px solid #08080a;box-shadow:0 14px 0 #060607}.work .kbd i{background:#0b0b0c;border-bottom:3px solid #2d2e30}.work .pad{width:420px;height:200px;background:#141516;border:2px solid #303134;border-top:30px solid #242527}
@@ -38,6 +38,7 @@
 .work .win nav .min,.work .win nav .max{border-color:#5a5b5e}.work .win nav .x::before,.work .win nav .x::after{background:#5a5b5e}
 .work .code3{color:#232427}.work .code3 em{color:#9a9b9e}.work .code3 .k{color:#5f6063}.work .code3 .c{color:#828386}.work .code3 .hotbg,.work .code3 .hotbg span{color:#fff}.work .code3 .hotbg .k{color:#cfe0ff}.work .code3 .hotbg .c{color:#b3cdfa}
 .taskbar{left:0;top:900px;width:1340px;height:76px;display:flex;justify-content:center;align-items:center;gap:26px;background:#d3d5d8}.taskbar svg{width:36px;fill:#2a62c9}.taskbar i{width:38px;height:38px;border-radius:9px;background:#a9abb0}.taskbar .on{background:#55575b}.taskbar span{position:absolute;right:30px;font-size:26px;color:#3a3b3e}
+.own .taskbar{background:#1f2022}.own .taskbar i{background:#3c3d40}.own .taskbar .on{background:#7a7b7f}.own .taskbar span{color:#c0c0c2}.own .taskbar svg{fill:#6ea0f7}
 .topbar{left:0;top:-56px;width:1340px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#050506;font-size:27px;font-weight:600;color:#d4d4d6}.topbar b{position:absolute;left:50%;transform:translateX(-50%);font-weight:600}.topbar svg{width:58px;fill:#d4d4d6}
 .urlbar{display:flex;align-items:center;gap:26px;height:128px;padding:0 34px;background:#1b1c1d;border-bottom:1.5px solid #fbfbfd12}.urlbar i{width:26px;height:26px;border-left:4px solid #838385;border-bottom:4px solid #838385;rotate:45deg}.urlbar i+i{rotate:225deg;opacity:.4}
 .urlbar p{flex:1;height:84px;padding:0 34px;border-radius:42px;background:#0f1011;border:2px solid #fbfbfd1c;font-size:38px;line-height:80px;white-space:nowrap;color:#b5b5b7}
@@ -56,6 +57,7 @@
 .menu3{display:flex;border-radius:26px;background:#e9e9eb;color:#202022;font-size:36px;font-weight:600;box-shadow:0 24px 60px #000a;z-index:3;white-space:nowrap}.menu3 span{padding:20px 34px}.menu3 span+span{color:#68686a}
 .menu3 u{position:absolute;left:24px;top:-4px;width:96px;height:96px;border-radius:50%;background:#20202238;border:4px solid #202022}
 .boxes6{display:flex;gap:22px}.boxes6 i{display:grid;place-items:center;width:150px;height:190px;border-radius:24px;border:3px solid #fbfbfd2b;background:#0f1011;font-style:normal;font-size:96px;font-weight:600}.boxes6 .on{color:#8db6ff;border-color:#4a86ee}
+.boxes6.bad i{color:#ff8585;border-color:#ff6b6b}.done3.bad{color:#ff8585}
 .done3{display:flex;align-items:center;gap:22px;font-size:50px;font-weight:600}.done3 svg{width:64px;padding:10px;border-radius:50%;background:#e9e9eb;fill:none;stroke:#202022;stroke-width:3}
 .stats{display:flex;gap:90px;color:#949496;font-size:32px}.stats b{display:block;margin-top:6px;font-size:58px;font-weight:600;color:#e9e9eb;letter-spacing:-.02em}
 .graph{display:block;border-radius:14px;background:#131415}

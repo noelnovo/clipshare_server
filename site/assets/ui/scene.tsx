@@ -40,12 +40,12 @@ export function World({ cam, children, focus = [34, 74], blur }: { cam: Cam; chi
 export const Win = ({ title, os = "linux", children, style }: { title: string; os?: "windows" | "linux"; children: ReactNode; style: CSSProperties }) => <div className={`win ${os}`} style={style}><header><b>{title}</b><nav>{os === "windows" && <><i className="min" /><i className="max" /></>}<i className="x" /></nav></header>{children}</div>
 export const Tel = ({ title, sub, letter, time = "9:41", children }: { title: string; sub?: string; letter?: string; time?: string; children: ReactNode }) => <div className="tel"><div className="stat"><span>{time}</span><i /><svg viewBox="0 0 74 26"><path d="M2 24 26 2v22z" /><rect x="42" y="2" width="28" height="22" rx="6" /></svg></div>{title && <header>{letter && <i>{letter}</i>}<div>{title}{sub && <small>{sub}</small>}</div></header>}{children}</div>
 export const At = ({ x, y, w, h, className, children, style }: { x: number; y: number; w?: number; h?: number; className?: string; children?: ReactNode; style?: CSSProperties }) => <div className={className} style={{ position: "absolute", left: x, top: y, width: w, height: h, ...style }}>{children}</div>
-const Caret = ({ on }: { on: boolean }) => <span className="caret" style={{ opacity: on ? 1 : 0 }} />
+export const Caret = ({ on }: { on: boolean }) => <span className="caret" style={{ opacity: on ? 1 : 0 }} />
 const Url = ({ children }: { children: ReactNode }) => <div className="urlbar"><i /><i /><p>{children}</p></div>
 
 /* A laptop around a window that starts at 0,0. "top" and "bottom" are how far the screen goes above and below the window's edges. */
 const ROWS = [14, 14, 13, 12]
-function Laptop({ kind, h, top = 0, children }: { kind: "work" | "own"; h: number; top?: number; children: ReactNode }) {
+export function Laptop({ kind, h, top = 0, children }: { kind: "work" | "own"; h: number; top?: number; children: ReactNode }) {
   const rim = kind === "work" ? { side: 44, head: 64, foot: 74 } : { side: 22, head: 30, foot: 34 }, w = 1340 + rim.side * 2
   return <div className={`lap ${kind}`}>
     <div className="deck" style={{ left: -rim.side, top: h + rim.foot, width: w }}><div className="kbd">{ROWS.map((n, i) => <div key={i}>{Array.from({ length: n }, (_, k) => <i key={k} style={{ flex: (i === 1 && k === 0) || (i === 2 && (k === 0 || k === n - 1)) || (i === 3 && (k === 0 || k === n - 1)) ? 1.7 : 1 }} />)}</div>)}<div><i /><i /><i /><i style={{ flex: 6 }} /><i /><i /><i /><i /></div></div><div className="pad" /></div>
@@ -63,6 +63,16 @@ export const Graph = ({ width, bad }: { width?: number; bad?: boolean }) => <svg
 
 /* What is on the PC when somebody wants to show it to the team. */
 export const Checkout = ({ children }: { children?: ReactNode }) => <Win title="checkout" os="windows" style={{ width: 1340, height: 1000 }}><At x={90} y={130} className="stats"><p>p95<b>1.8 s</b></p><p>errors<b>4.1 %</b></p><p>requests<b>312 / s</b></p></At><At x={90} y={330}><Graph width={1000} bad /></At>{children}</Win>
+
+const Taskbar = () => <div className="taskbar"><svg viewBox="0 0 22 22"><path d="M1 1h9v9H1zM12 1h9v9h-9zM1 12h9v9H1zM12 12h9v9h-9z" /></svg><i /><i className="on" /><i /><i /><span>9:41</span></div>
+
+/* The login page on a laptop, with the digits that are already there. "bad" and "ok" go from 0 to 1 when the answer comes. */
+export function Login({ digits, caret, lang, ok = 0, bad = 0 }: { digits: string; caret?: boolean; lang: Lang; ok?: number; bad?: number }) {
+  const t = say[lang], shake = bad > 0 && bad < 1 ? Math.sin(bad * 22) * 16 * (1 - bad) : 0
+  return <Laptop kind="own" h={976}><Win title="Example" os="windows" style={{ width: 1340, height: 900 }}><Url>console.example.com/login</Url><At x={150} y={250} className="big">{t.check}</At><At x={150} y={340} className="mid">{t.sent}</At>
+    <At x={150} y={436} className={bad ? "boxes6 bad" : "boxes6"} style={{ transform: `translateX(${shake}px)` }}>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < digits.length ? "on" : ""}>{digits[i] ?? (i === digits.length ? <Caret on={!!caret} /> : "")}</i>)}</At>
+    {bad > 0 && <At x={150} y={666} className="done3 bad" style={{ opacity: Math.min(1, bad * 3) }}>{t.bad}</At>}<At x={150} y={666} className="done3" style={{ opacity: ok, transform: `translateY(${(1 - ok) * 14}px)` }}><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{t.ok}</At></Win><Taskbar /></Laptop>
+}
 
 /* The keys, small, at the frame they are pressed. */
 export function Keys({ names, f, at, stay = 34 }: { names: string[]; f: number; at: number; stay?: number }) {
@@ -94,17 +104,17 @@ const COPY = { en: ["Copy", "Share"], es: ["Copiar", "Compartir"] }, PASTE = { e
 const mark = (s: State) => s.f >= s.t.copy - 50
 
 const say = { // small texts inside the drawn apps
-  en: { code: "Your Example code is", expires: "It expires in 10 minutes.", messages: "Messages", check: "Check your phone", sent: "Enter the 6-digit code we sent you.", ok: "Signed in", port: "Port 3000 is already in use", why: "Another process is still listening. Stop it by its port:", then: "Then start your server again.", oncall: "On-call", people: "Ana, Leo, you", m1: "checkout feels slow", m2: "what do you see on your side?", m3: "that's the deploy. rolling back", type: "Message", cal: "Calendar", visit: "Client visit", when: "Today, 10:00 to 11:00", place: "42 Olive Street", floor: "Second floor, ask for Leo", search: "Search here", min: "12 min", by: "3.4 km, light traffic" },
-  es: { code: "Tu código de Example es", expires: "Caduca en 10 minutos.", messages: "Mensajes", check: "Mira tu móvil", sent: "Escribe el código de 6 cifras.", ok: "Sesión iniciada", port: "El puerto 3000 ya está en uso", why: "Otro proceso sigue escuchando. Páralo por su puerto:", then: "Y vuelve a arrancar tu servidor.", oncall: "Guardia", people: "Ana, Leo, tú", m1: "el checkout va lento", m2: "¿qué ves tú?", m3: "es el deploy. lo revierto", type: "Mensaje", cal: "Calendario", visit: "Visita a cliente", when: "Hoy, de 10:00 a 11:00", place: "Calle Olivo 42", floor: "Segunda planta, pregunta por Leo", search: "Busca aquí", min: "12 min", by: "3,4 km, poco tráfico" },
+  en: { code: "Your Example code is", expires: "It expires in 10 minutes.", messages: "Messages", check: "Check your phone", sent: "Enter the 6-digit code we sent you.", ok: "Signed in", bad: "Wrong code. Try again.", port: "Port 3000 is already in use", why: "Another process is still listening. Stop it by its port:", then: "Then start your server again.", oncall: "On-call", people: "Ana, Leo, you", m1: "checkout feels slow", m2: "what do you see on your side?", m3: "that's the deploy. rolling back", type: "Message", cal: "Calendar", visit: "Client visit", when: "Today, 10:00 to 11:00", place: "42 Olive Street", floor: "Second floor, ask for Leo", search: "Search here", min: "12 min", by: "3.4 km, light traffic" },
+  es: { code: "Tu código de Example es", expires: "Caduca en 10 minutos.", messages: "Mensajes", check: "Mira tu móvil", sent: "Escribe el código de 6 cifras.", ok: "Sesión iniciada", bad: "Código incorrecto. Prueba otra vez.", port: "El puerto 3000 ya está en uso", why: "Otro proceso sigue escuchando. Páralo por su puerto:", then: "Y vuelve a arrancar tu servidor.", oncall: "Guardia", people: "Ana, Leo, tú", m1: "el checkout va lento", m2: "¿qué ves tú?", m3: "es el deploy. lo revierto", type: "Mensaje", cal: "Calendario", visit: "Visita a cliente", when: "Hoy, de 10:00 a 11:00", place: "Calle Olivo 42", floor: "Segunda planta, pregunta por Leo", search: "Busca aquí", min: "12 min", by: "3,4 km, poco tráfico" },
 }
 
 export const SCENES: Record<CaseId, Case> = {
   login: {
-    wide: { a: [760, 1360], b: [1340, 1060], y: [0, 40] }, hosts: [["phone", "Android"], ["desktop", "Windows"]], keys: [null, ["Ctrl", "V"]],
+    wide: { a: [760, 1360], b: [1340, 976], y: [0, 60] }, hosts: [["phone", "Android"], ["laptop", "Windows"]], keys: [null, ["Ctrl", "V"]],
     clip: { w: 330, h: 104, scale: 1.9, node: () => "481920", className: "digits" },
-    from: { x: 76, y: 470 }, to: { x: 150, y: 560 }, camA: { ...PHONE_A, y: 600 }, camB: { ...PC_B, x: 575 },
+    from: { x: 76, y: 470 }, to: { x: 150, y: 466 }, camA: { ...PHONE_A, y: 600 }, camB: { ...PC_B, x: 640, y: 570, z: -360 },
     a: (s) => <Tel title="Example" letter="E" sub={say[s.lang].messages}><At x={36} y={370} w={660} h={290} className="bubble in"><p>{say[s.lang].code}</p><p style={{ marginTop: 126 }}>{say[s.lang].expires}</p></At><At x={76} y={470} h={104} className={`digits ${mark(s) ? "hotbg" : ""}`}>481920</At><Menu s={s} at={s.t.copy} x={76} y={346} words={COPY[s.lang]} /></Tel>,
-    b: (s) => { const n = s.pasted ? Math.min(6, Math.floor((s.after - 14) / 4) + 1) : 0, ok = ramp(s.after, 44, 70); return <Win title="Example" os="windows" style={{ width: 1340, height: 1060 }}><Url>console.example.com/login</Url><At x={150} y={300} className="big">{say[s.lang].check}</At><At x={150} y={400} className="mid">{say[s.lang].sent}</At><At x={150} y={530} className="boxes6">{[..."481920"].map((c, i) => <i key={i} className={i < n ? "on" : ""}>{i < n ? c : i === n && !s.pasted ? <Caret on={s.blink} /> : ""}</i>)}</At><At x={150} y={800} className="done3" style={{ opacity: ok, transform: `translateY(${(1 - ok) * 14}px)` }}><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{say[s.lang].ok}</At></Win> },
+    b: (s) => { const n = s.pasted ? Math.min(6, Math.floor((s.after - 14) / 4) + 1) : 0; return <Login digits={"481920".slice(0, Math.max(0, n))} caret={s.blink && !s.pasted} lang={s.lang} ok={ramp(s.after, 44, 70)} /> },
   },
   command: {
     wide: { a: [760, 1360], b: [1340, 920], y: [0, 200] }, hosts: [["phone", "Android"], ["desktop", "Linux"]], keys: [null, ["Ctrl", "Shift", "V"]],
@@ -124,7 +134,7 @@ export const SCENES: Record<CaseId, Case> = {
     wide: { a: [1340, 976], b: [1340, 1020], y: [70, 90] }, rise: [70, 100], hosts: [["work laptop", "Windows"], ["your laptop", "Linux"]], keys: [["Ctrl", "C"], ["Ctrl", "V"]],
     clip: { w: 1104, h: 620, scale: 1, node: () => RETRY.map((l, i) => <div key={i}><Code>{l}</Code></div>), className: "lines" },
     from: { x: 122, y: 242 }, to: { x: 122, y: 366 }, camA: { ...PC_A, x: 660, y: 640, z: -400, rx: 20 }, camB: { ...PC_B, x: 640, y: 640, z: -400, rx: 18 },
-    a: (s) => { const n = Math.floor(ramp(s.f, s.t.copy - 80, s.t.copy - 22, linear) * RETRY.length + 0.001); return <Laptop kind="work" h={976}><Win title="retry.go" os="windows" style={{ width: 1340, height: 900 }}><div className="code3">{["package worker", "", ...RETRY].map((l, i) => <div key={i}><em>{i + 1}</em><span className={i >= 2 && i < 2 + n ? "hotbg" : ""}><Code>{l}</Code></span></div>)}</div></Win><div className="taskbar"><svg viewBox="0 0 22 22"><path d="M1 1h9v9H1zM12 1h9v9h-9zM1 12h9v9H1zM12 12h9v9h-9z" /></svg><i /><i className="on" /><i /><i /><span>9:41</span></div></Laptop> },
+    a: (s) => { const n = Math.floor(ramp(s.f, s.t.copy - 80, s.t.copy - 22, linear) * RETRY.length + 0.001); return <Laptop kind="work" h={976}><Win title="retry.go" os="windows" style={{ width: 1340, height: 900 }}><div className="code3">{["package worker", "", ...RETRY].map((l, i) => <div key={i}><em>{i + 1}</em><span className={i >= 2 && i < 2 + n ? "hotbg" : ""}><Code>{l}</Code></span></div>)}</div></Win><Taskbar /></Laptop> },
     b: (s) => <Laptop kind="own" h={1020} top={56}><div className="topbar"><span>worker</span><b>9:41</b><svg viewBox="0 0 74 26"><path d="M2 24 26 2v22z" /><rect x="42" y="2" width="28" height="22" rx="6" /></svg></div><Win title="worker.go" style={{ width: 1340, height: 1020 }}><div className="code3">{WORKER.map((l, i) => <div key={i}><em>{AT + i}</em>{i === 1 ? <>{"    "}<Code>return </Code>{s.after < 24 ? <u>Retry</u> : "Retry"}{"(5, poll)"}</> : <Code>{l}</Code>}</div>)}{s.after >= 18 ? RETRY.map((l, i) => <div key={i}><em>{AT + 4 + i}</em><Code>{l}</Code></div>) : <div><em>{AT + 4}</em><Caret on={s.blink} /></div>}</div></Win></Laptop>,
   },
   address: {
