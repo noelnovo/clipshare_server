@@ -36,7 +36,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: noelnovo/plusboard_android
-          ref: main
+          # The release notes are not in main yet. Change this to main when they are.
+          ref: feat/website
           path: site/.android
           sparse-checkout: docs
           persist-credentials: false
