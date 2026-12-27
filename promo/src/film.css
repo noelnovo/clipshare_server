@@ -11,3 +11,12 @@
 .lockup{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;align-items:center;gap:30px;font-size:100px;font-weight:700;letter-spacing:-.035em}.lockup svg{width:96px}
 .end p{position:absolute;left:0;right:0;top:944px;margin:0;text-align:center;font-size:50px;font-weight:500;letter-spacing:-.015em}
 .end footer{position:absolute;left:0;right:0;top:1100px;display:grid;gap:14px;text-align:center;font-family:"Inter Variable";font-size:34px;color:#8d8d8f}.end footer b{font-weight:550;font-size:42px;color:#e9e9eb}
+/* The photo of the screen */
+.photo3{position:relative;overflow:hidden;background:#0b0b0c;border-radius:24px}.photo3>div{position:absolute;left:0;top:0;transform-origin:0 0;filter:blur(3.5px) contrast(.72) brightness(1.55)}
+.photo3.sent>div{filter:blur(9px) contrast(.62) brightness(1.7)}.photo3.sent .lamp{left:34%;top:-34%;width:72%;height:128%}
+.photo3 .stripes{position:absolute;inset:0;background:repeating-linear-gradient(96deg,#0000 0 6px,#7fa0ff2e 6px 9px),repeating-linear-gradient(4deg,#0000 0 9px,#c9a0ff24 9px 13px)}
+.photo3 .lamp{position:absolute;left:52%;top:-18%;width:52%;height:92%;background:radial-gradient(closest-side,#fffffff5 12%,#ffffff8c 38%,#fff0)}
+.cam3{left:70px;top:330px;width:1230px;height:640px;padding:10px;border-radius:84px;border:10px solid #3a3a3e;background:#050506;overflow:hidden;box-shadow:0 90px 160px #000c}.cam3 .photo3{border-radius:64px 0 0 64px}
+.cam3 .shut{position:absolute;right:34px;top:245px;width:130px;height:130px;border-radius:50%;background:#f2f2f3;border:9px solid #050506;outline:7px solid #f2f2f3}
+.focus{position:absolute;left:330px;top:190px;width:230px;height:230px;border:5px solid #fff;border-radius:22px;mask:conic-gradient(#000 0 0) 0 0/64px 64px no-repeat,conic-gradient(#000 0 0) 100% 0/64px 64px no-repeat,conic-gradient(#000 0 0) 0 100%/64px 64px no-repeat,conic-gradient(#000 0 0) 100% 100%/64px 64px no-repeat}
+.leo{position:absolute;left:36px;top:640px;display:grid;gap:16px;justify-items:start}.dots{display:flex;gap:12px;padding:36px 34px}.dots i{width:18px;height:18px;border-radius:50%;background:#dedee0}
