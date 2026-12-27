@@ -1,6 +1,6 @@
 /* The scenes: one dark world, one slow camera, and only the copied thing has colour.
    Every scene is a pure function of the frame number (60 per second). The videos and the home page draw the same ones. */
-import type { CSSProperties, ReactNode } from "react"
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react"
 
 export type Lang = "en" | "es"
 export type CaseId = "login" | "command" | "screenshot"
@@ -41,7 +41,7 @@ export const Win = ({ title, os = "linux", children, style }: { title: string; o
 export const Tel = ({ title, sub, letter, time = "9:41", children }: { title: string; sub?: string; letter?: string; time?: string; children: ReactNode }) => <div className="tel"><div className="stat"><span>{time}</span><i /><svg viewBox="0 0 74 26"><path d="M2 24 26 2v22z" /><rect x="42" y="2" width="28" height="22" rx="6" /></svg></div>{title && <header>{letter && <i>{letter}</i>}<div>{title}{sub && <small>{sub}</small>}</div></header>}{children}</div>
 export const At = ({ x, y, w, h, className, children, style }: { x: number; y: number; w?: number; h?: number; className?: string; children?: ReactNode; style?: CSSProperties }) => <div className={className} style={{ position: "absolute", left: x, top: y, width: w, height: h, ...style }}>{children}</div>
 export const Caret = ({ on }: { on: boolean }) => <span className="caret" style={{ opacity: on ? 1 : 0 }} />
-const Url = ({ children }: { children: ReactNode }) => <div className="urlbar"><i /><i /><p>{children}</p></div>
+export const Url = ({ children }: { children: ReactNode }) => <div className="urlbar"><i /><i /><p>{children}</p></div>
 
 /* The laptop, around a window that starts at 0,0. "top" is how far the screen goes above the window. */
 const ROWS = [14, 14, 13, 12]
@@ -54,13 +54,15 @@ export function Laptop({ h, top = 0, children }: { h: number; top?: number; chil
   </div>
 }
 
-/* A graph that goes up at the deploy. */
-export const Graph = ({ width }: { width: number }) => <svg className="graph" viewBox="0 0 640 300" width={width}><text x="28" y="46" fill="#dedee0" fontSize="22" fontWeight="600">checkout p95 latency</text>{[90, 145, 200, 255].map((y) => <path key={y} d={`M28 ${y}H612`} stroke="#fbfbfd14" strokeWidth="1.5" />)}<path transform="matrix(-1 0 0 1 640 0)" d="M28 150C60 146 80 158 110 140S150 96 180 104 225 78 255 88 300 74 318 92 334 226 362 236 420 232 450 240 520 234 550 241 590 237 612 240" fill="none" stroke="#d2d2d4" strokeWidth="4" /><path d="M310 74V262" stroke="#fbfbfd59" strokeWidth="1.5" strokeDasharray="6 6" /><text x="324" y="226" fill="#a3a3a5" fontSize="18">deploy v84</text></svg>
+/* What is on the PC when somebody wants to show it to the team: a graph that goes up at the deploy. "Shop" is the same for people who are not programmers. */
+const TECH = { app: "checkout", stats: [["p95", "1.8 s"], ["errors", "4.1 %"], ["requests", "312 / s"]], graph: "checkout p95 latency", mark: "deploy v84" }
+export const SHOP: typeof TECH = { app: "Sales", stats: [["today", "€12,480"], ["orders", "312"], ["visits", "8,140"]], graph: "Sales this week", mark: "ad goes live" }
+export const Topic = createContext(TECH)
+export function Graph({ width }: { width: number }) { const t = useContext(Topic); return <svg className="graph" viewBox="0 0 640 300" width={width}><text x="28" y="46" fill="#dedee0" fontSize="22" fontWeight="600">{t.graph}</text>{[90, 145, 200, 255].map((y) => <path key={y} d={`M28 ${y}H612`} stroke="#fbfbfd14" strokeWidth="1.5" />)}<path transform="matrix(-1 0 0 1 640 0)" d="M28 150C60 146 80 158 110 140S150 96 180 104 225 78 255 88 300 74 318 92 334 226 362 236 420 232 450 240 520 234 550 241 590 237 612 240" fill="none" stroke="#d2d2d4" strokeWidth="4" /><path d="M310 74V262" stroke="#fbfbfd59" strokeWidth="1.5" strokeDasharray="6 6" /><text x="324" y="226" fill="#a3a3a5" fontSize="18">{t.mark}</text></svg> }
 
-/* What is on the PC when somebody wants to show it to the team. */
-export const Checkout = ({ children }: { children?: ReactNode }) => <Laptop h={976}><Win title="checkout" os="windows" style={{ width: 1340, height: 900 }}><At x={90} y={130} className="stats"><p>p95<b>1.8 s</b></p><p>errors<b>4.1 %</b></p><p>requests<b>312 / s</b></p></At><At x={90} y={330}><Graph width={1000}/></At>{children}</Win><Taskbar /></Laptop>
+export function Checkout({ children }: { children?: ReactNode }) { const t = useContext(Topic); return <Laptop h={976}><Win title={t.app} os="windows" style={{ width: 1340, height: 900 }}><At x={90} y={130} className="stats">{t.stats.map(([k, v]) => <p key={k}>{k}<b>{v}</b></p>)}</At><At x={90} y={330}><Graph width={1000}/></At>{children}</Win><Taskbar /></Laptop> }
 
-const Taskbar = () => <div className="taskbar"><svg viewBox="0 0 22 22"><path d="M1 1h9v9H1zM12 1h9v9h-9zM1 12h9v9H1zM12 12h9v9h-9z" /></svg><i /><i className="on" /><i /><i /><span>9:41</span></div>
+export const Taskbar = () => <div className="taskbar"><svg viewBox="0 0 22 22"><path d="M1 1h9v9H1zM12 1h9v9h-9zM1 12h9v9H1zM12 12h9v9h-9z" /></svg><i /><i className="on" /><i /><i /><span>9:41</span></div>
 
 /* The login page on a laptop, with the digits that are already there. "bad" and "ok" go from 0 to 1 when the answer comes. */
 export function Login({ digits, caret, lang, ok = 0, bad = 0 }: { digits: string; caret?: boolean; lang: Lang; ok?: number; bad?: number }) {
@@ -79,7 +81,9 @@ export function Keys({ names, f, at, stay = 34 }: { names: string[]; f: number; 
 /* ---- the use cases ---- */
 /* "shot" is only for the screenshot: the phone takes a photo of the screen before anybody thinks of a screenshot. */
 export type Times = { shot?: number; copy: number; land: number; hit: number; end: number }
-type State = { talk?: [string, string];  f: number; t: Times; lang: Lang; blink: boolean; copied: boolean; pasted: boolean; after: number }
+type State = { talk?: Talk; f: number; t: Times; lang: Lang; blink: boolean; copied: boolean; pasted: boolean; after: number }
+/* What Leo writes before and after the screenshot, and the name of the chat. */
+type Talk = [string, string, string?]
 type Point = { x: number; y: number }
 type Case = {
   wide: { a: [number, number]; b: [number, number]; y: [number, number] } // sizes and heights when both devices are in the picture
@@ -142,14 +146,14 @@ export const SCENES: Record<CaseId, Case> = {
     clip: { w: 1000, h: 469, scale: 0.58, node: () => <Graph width={1000} />, className: "pic" },
     from: { x: 90, y: 330 }, to: { x: 136, y: 610 }, camA: { ...PC_A, x: 650, y: 560, z: -340 }, camB: { ...PHONE_B, y: 790 },
     a: (s) => { const p = ramp(s.f, s.t.copy - 46, s.t.copy - 8, soft), flash = tween(s.f, [s.t.copy - 1, s.t.copy, s.t.copy + 12], [0, 0.35, 0]); return <Checkout>{p > 0 && s.f < s.t.copy + 16 && <At x={90} y={330} w={1000 * p} h={469 * p} className="crop3" />}<div className="full" style={{ background: "#fff", opacity: flash }} /></Checkout> },
-    b: (s) => { if (s.t.shot !== undefined) return <PhotoPhone s={s} shot={s.t.shot} />; const p = ramp(s.after, 6, 34), r = ramp(s.after, 78, 100); return <Tel title={say[s.lang].oncall} letter="O" sub={say[s.lang].people}>{s.talk ? <At x={36} y={350} className="bubble in"><small>Leo</small>{s.talk[0]}</At> : <><At x={36} y={310} className="bubble in"><small>Ana</small>{say[s.lang].m1}</At><At x={36} y={460} className="bubble in">{say[s.lang].m2}</At></>}{s.pasted && <At x={124} y={598} w={604} h={296} className="bubble me" style={{ opacity: p, padding: 12 }}><Graph width={580}/></At>}<At x={36} y={930} className="bubble in" style={{ opacity: r, transform: `translateY(${(1 - r) * 24}px)` }}><small>{s.talk ? "Leo" : "Ana"}</small>{s.talk?.[1] ?? say[s.lang].m3}</At><At x={36} y={1120} w={690} h={104} className="field3">{say[s.lang].type}</At><Menu s={s} at={s.t.hit} x={80} y={1000} words={PASTE[s.lang]} /></Tel> },
+    b: (s) => { if (s.t.shot !== undefined) return <PhotoPhone s={s} shot={s.t.shot} />; const p = ramp(s.after, 6, 34), r = ramp(s.after, 78, 100); return <Tel title={s.talk?.[2] ?? say[s.lang].oncall} letter="O" sub={say[s.lang].people}>{s.talk ? <At x={36} y={350} className="bubble in"><small>Leo</small>{s.talk[0]}</At> : <><At x={36} y={310} className="bubble in"><small>Ana</small>{say[s.lang].m1}</At><At x={36} y={460} className="bubble in">{say[s.lang].m2}</At></>}{s.pasted && <At x={124} y={598} w={604} h={296} className="bubble me" style={{ opacity: p, padding: 12 }}><Graph width={580}/></At>}<At x={36} y={930} className="bubble in" style={{ opacity: r, transform: `translateY(${(1 - r) * 24}px)` }}><small>{s.talk ? "Leo" : "Ana"}</small>{s.talk?.[1] ?? say[s.lang].m3}</At><At x={36} y={1120} w={690} h={104} className="field3">{say[s.lang].type}</At><Menu s={s} at={s.t.hit} x={80} y={1000} words={PASTE[s.lang]} /></Tel> },
   },
 }
 type Lines = { at: string; need: string; done: string }
 /* "a" and "b" show one device at rest. "run" follows the clip from the first device to the second.
    "wide" keeps the camera still with both devices in the picture.
    "calm" is for people who turned animations off: things change place at once instead of flying there. */
-export function CaseScene({ id, f, t, lang = "en", view = "run", blur, talk, calm }: { calm?: boolean;  id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run" | "wide"; blur?: boolean; talk?: [string, string] }) {
+export function CaseScene({ id, f, t, lang = "en", view = "run", blur, talk, calm }: { calm?: boolean;  id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run" | "wide"; blur?: boolean; talk?: Talk }) {
   const c = SCENES[id], s: State = { talk, f, t, lang, blink: f % 60 < 34, copied: f >= t.copy, pasted: f >= t.hit, after: f - t.hit }, wide = view === "wide", moves = wide || view === "run", shot = t.shot
   const A = wide ? { x: 0, y: c.wide.y[0] } : { x: 0, y: 0 }, B = wide ? { x: c.wide.a[0] + GAP, y: c.wide.y[1] } : { x: shot === undefined ? 3000 : 1900, y: 320 } // where the devices stand
   const far = (cam: Cam, z: number, x = 0): Cam => ({ ...cam, z: cam.z + z, x: cam.x + x }), camB = { ...c.camB, x: c.camB.x + B.x, y: c.camB.y + B.y }

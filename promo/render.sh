@@ -2,6 +2,7 @@
 # Renders the promo videos into out/: one for each use case. English only; LANGS="en es" adds Spanish.
 # The screenshot video has swear words. screenshot-clean is the same without them, for paid ads.
 # PLAY=1 also makes login-play and screenshot-play, with the Google Play badge. Use them only when the app is on Google Play.
+# "all" is the general video. all-nomusic has only the sounds, to add "Back In Black" in Instagram or TikTok, starting at its first guitar chord.
 # Needs Node 22 or later and FFmpeg. The scenes and the texts come from the home page: site/assets/ui/scene.tsx and promo/src/text.ts.
 set -eu
 cd "$(dirname "$0")"
@@ -11,8 +12,8 @@ cd "$(dirname "$0")"
 rm -rf out; mkdir out
 npx remotion bundle src/index.tsx --out-dir out/bundle --log error
 for l in ${LANGS:-en}; do
-  for v in login command screenshot screenshot-clean ${PLAY:+login-play screenshot-play}; do
-    case "$v-$l" in *-clean-es|*-play-es) continue;; esac
+  for v in all all-nomusic login command screenshot screenshot-clean ${PLAY:+login-play screenshot-play}; do
+    case "$v-$l" in all*-es|*-clean-es|*-play-es) continue;; esac
     f="out/plusboard-$v-$l.mp4"
     npx remotion render out/bundle "$v-$l" out/raw.mp4 --log error
     # Bring all videos to the same loudness (-15.5 LUFS), and keep the peaks under the limit.

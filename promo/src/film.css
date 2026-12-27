@@ -20,3 +20,11 @@
 .near{left:520px;top:800px;width:760px;height:1360px;transform-origin:50% 0}
 .apps{position:absolute;left:60px;right:60px;top:420px;display:grid;grid-template-columns:repeat(4,1fr);gap:56px 44px}.apps i{aspect-ratio:1;border-radius:32px;background:#222326}
 .note3{padding:26px 32px 30px;border-radius:44px;background:#37383c;box-shadow:0 30px 70px #000a;color:#dedee0;font-size:42px;line-height:1.35}.note3 header{display:flex;align-items:center;gap:18px;margin-bottom:14px;font-size:32px}.note3 header i{width:52px;height:52px;border-radius:50%;background:#4a4b4f;display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:600}.note3 header span{color:#949496}.note3 p b{font-weight:700;color:#fff}
+/* The video about everything: the chat with yourself, and the two computers */
+.pile{position:absolute;inset:0;overflow:hidden}.pile .bubble,.fly3{white-space:nowrap;max-width:none}.pile .bubble{position:absolute;right:26px;transform-origin:100% 50%}.fly3{box-shadow:0 40px 90px #000a}
+.file3{display:flex;align-items:center;gap:22px}.file3::before{content:"";width:52px;height:64px;border-radius:10px;background:#e9e9eb}
+.mail{color:#c0c0c2;font-size:44px;line-height:1.5}.mail b{display:block;font-size:60px;color:#e9e9eb;letter-spacing:-.02em}.mail small{font-size:34px;color:#949496}
+.tab3{display:flex;gap:44px}.tab3 i{width:210px;height:150px;border-radius:26px;background:#222326}
+.trip{position:absolute;inset:128px 0 0;background:#f4f4f5;color:#161617;padding:58px 70px;overflow:hidden}.trip b{display:block;font-size:104px;line-height:1.1;font-weight:680;letter-spacing:-.035em}.trip p{font-size:42px;color:#5d5d60;margin-top:10px}
+.trip div{position:absolute;left:70px;right:70px;top:300px;height:460px;border-radius:28px;overflow:hidden;background:linear-gradient(#8fb4ee,#dbe7fa 58%,#2f5fae 58.5%,#1d3f7c)}.trip svg{position:absolute;inset:0;width:100%;height:100%}
+.flash{background:#fff}

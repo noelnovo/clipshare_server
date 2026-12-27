@@ -12,7 +12,7 @@ const brand = new FontFace("M PLUS 1", `url(${staticFile("m-plus-1-latin-wght-no
 Promise.all([brand.load().then((f) => (document.fonts as unknown as Set<FontFace>).add(f)), ...["500 20px 'Inter Variable'", "500 20px 'JetBrains Mono Variable'"].map((f) => document.fonts.load(f))]).then(() => continueRender(wait))
 
 export const FPS = 60
-export const SONGS = { house: { file: "music-744", start: 12.068, beat: 0.4884 }, tech: { file: "music-130", start: 10.274, beat: 0.4933 }, groove: { file: "music-872", start: 12.343, beat: 0.535 } }
+export const SONGS = { house: { file: "music-744", start: 12.068, beat: 0.4884 }, tech: { file: "music-130", start: 10.274, beat: 0.4933 }, groove: { file: "music-872", start: 12.343, beat: 0.535 }, duel: { file: "duel", start: 5.133, beat: 0.6403 } }
 export function film(song: keyof typeof SONGS, total: number) {
   const { file, start, beat } = SONGS[song], b = (n: number) => Math.round(n * beat * FPS)
   /* A shot. Its content gets the frame number counted from the start of the shot. */
