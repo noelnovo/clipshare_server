@@ -1,6 +1,6 @@
 /* What the videos add to the scenes: music, sounds, captions, keys and the end card. Times are in beats of the music. */
 import type { CSSProperties, ReactNode } from "react"
-import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion"
+import { Img, AbsoluteFill, Audio, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion"
 import "@fontsource-variable/inter/wght.css"
 import "@fontsource-variable/jetbrains-mono/wght.css"
 import "../../site/assets/ui/scene.css"
@@ -30,9 +30,10 @@ export function film(song: keyof typeof SONGS, total: number) {
     const f = useCurrentFrame()
     return <>{names && <div className="scene" style={{ "--keys": "490px" } as CSSProperties}><Keys names={names} f={f} at={at} stay={stay} /></div>}{[-4, 2].map((d) => <Sound key={d} at={at + d} file="key" volume={0.8} />)}</>
   }
-  function End({ from, line, dim }: { from: number; line: string; dim: string }) {
+  /* "play" adds the Google Play badge. Google allows it only for apps that people can already get there. */
+  function End({ from, line, dim, play }: { from: number; line: string; dim: string; play?: boolean }) {
     const f = useCurrentFrame(), show = (n: number): CSSProperties => { const p = ramp(f, b(from) + n, b(from) + n + 44); return { opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined } }
-    return f < b(from) ? null : <AbsoluteFill className="end"><div className="lockup" style={show(6)}><Logo />Plusboard</div><p style={show(28)}>{line} <span className="dim">{dim}</span></p><footer style={show(56)}><b>plusboard.noelnovo.dev</b><span>Windows · Linux · Android</span></footer></AbsoluteFill>
+    return f < b(from) ? null : <AbsoluteFill className={play ? "end play" : "end"}><div className="lockup" style={show(6)}><Logo />Plusboard</div><p style={show(28)}>{line} <span className="dim">{dim}</span></p><footer style={show(56)}><b>plusboard.noelnovo.dev</b><span>Windows · Linux · Android</span></footer>{play && <Img className="badge" src={staticFile("google-play.png")} style={{ opacity: ramp(f, b(from) + 56, b(from) + 100) }} />}</AbsoluteFill>
   }
   return { b, Shot, Line, Sound, Music, Press, End }
 }

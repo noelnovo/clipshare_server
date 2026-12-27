@@ -1,16 +1,18 @@
 #!/bin/sh
 # Renders the promo videos into out/: one for each use case. English only; LANGS="en es" adds Spanish.
 # The screenshot video has swear words. screenshot-clean is the same without them, for paid ads.
+# PLAY=1 also makes login-play and screenshot-play, with the Google Play badge. Use them only when the app is on Google Play.
 # Needs Node 22 or later and FFmpeg. The scenes and the texts come from the home page: site/assets/ui/scene.tsx and promo/src/text.ts.
 set -eu
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm ci
 [ -d public/audio ] || ./audio.sh
+[ -f public/google-play.png ] || curl -fsSo public/google-play.png https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png
 rm -rf out; mkdir out
 npx remotion bundle src/index.tsx --out-dir out/bundle --log error
 for l in ${LANGS:-en}; do
-  for v in login command screenshot screenshot-clean; do
-    [ "$v-$l" = screenshot-clean-es ] && continue
+  for v in login command screenshot screenshot-clean ${PLAY:+login-play screenshot-play}; do
+    case "$v-$l" in *-clean-es|*-play-es) continue;; esac
     f="out/plusboard-$v-$l.mp4"
     npx remotion render out/bundle "$v-$l" out/raw.mp4 --log error
     # Bring all videos to the same loudness (-15.5 LUFS), and keep the peaks under the limit.
