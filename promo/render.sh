@@ -11,7 +11,7 @@ for l in en es; do
   for v in login-code phones laptops everything; do
     npx remotion render src/index.tsx "$v-$l" "out/plusboard-$v-$l.mp4"
     # Bring the videos to the same loudness, and keep the peaks under the limit.
-    case $v in laptops) g=2 ;; phones) g=1 ;; *) g=0.3 ;; esac
+    case $v in laptops) g=4 ;; phones) g=1 ;; *) g=0.3 ;; esac
     ffmpeg -nostdin -v error -y -i "out/plusboard-$v-$l.mp4" -c:v copy -af "volume=${g}dB,alimiter=limit=0.8:level=0" -c:a aac -b:a 192k -movflags +faststart out/level.mp4
     mv out/level.mp4 "out/plusboard-$v-$l.mp4"
   done
