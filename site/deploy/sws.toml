@@ -28,6 +28,6 @@ source = "*.{js,css}"
 Cache-Control = "public, max-age=31536000, immutable"
 
 [[advanced.headers]]
-source = "*.{woff2,png}"
+source = "*.{woff2,jpg}"
 [advanced.headers.headers]
 Cache-Control = "public, max-age=604800"

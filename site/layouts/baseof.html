@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 {{- $t := partial "title.html" . }}
-<title>{{ if .IsHome }}Plusboard: copy on this, paste on that{{ else }}{{ $t }} | Plusboard{{ end }}</title>
+<title>{{ if .IsHome }}Plusboard: copy here, paste there{{ else }}{{ $t }} | Plusboard{{ end }}</title>
 <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}Plusboard shares your clipboard between Windows, Linux and Android over your own network.{{ end }}">
 {{- if eq .Kind "404" }}
 <base href="/">
 {{- end }}
-<meta property="og:title" content="{{ if .IsHome }}Plusboard: copy on this, paste on that{{ else }}{{ $t }}{{ end }}">
-<meta property="og:description" content="{{ with .Params.summary }}{{ . }}{{ else }}Login codes, code snippets and screenshots: copy them on your phone and press Ctrl+V on your PC. No account, no cloud.{{ end }}">
-<meta property="og:image" content="{{ site.BaseURL }}og.png">
+<meta property="og:title" content="{{ if .IsHome }}Plusboard: copy here, paste there{{ else }}{{ $t }}{{ end }}">
+<meta property="og:description" content="{{ with .Params.summary }}{{ . }}{{ else }}One clipboard for Windows, Linux and Android. Login codes, commands, code and screenshots, straight from device to device.{{ end }}">
+<meta property="og:image" content="{{ site.BaseURL }}og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2e5eaa">
+<meta name="theme-color" content="#08080a">
 <link rel="icon" href="{{ "icon.svg" | relURL }}">
 <link rel="preload" href="{{ "m-plus-1-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- $css := slice (resources.Get "ui/devices.css") (resources.Get "ui/android.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify | fingerprint }}
+{{- $css := slice (resources.Get "ui/scene.css") (resources.Get "ui/site.css") | resources.Concat "style.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 </head>
 <body>
@@ -28,7 +28,7 @@
     <a class="logo" href="{{ (site.GetPage "/").RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ partial "mark.html" . }}Plusboard</a>
     <a href="{{ (site.GetPage "/docs").RelPermalink }}"{{ if eq .Section "docs" }} aria-current="true"{{ end }}>Docs</a>
     <a href="{{ (site.GetPage "/releases").RelPermalink }}"{{ if eq .Section "releases" }} aria-current="true"{{ end }}>Releases</a>
-    <a class="get" href="{{ (site.GetPage "/").RelPermalink }}#get">Download</a>
+    <a class="btn main get" href="{{ (site.GetPage "/").RelPermalink }}#install">Download</a>
   </nav>
 </header>
 <main id="main">{{ block "main" . }}{{ end }}</main>
@@ -37,6 +37,7 @@
     <p class="logo">{{ partial "mark.html" . }}Plusboard</p>
     <p>Made by <a href="https://noelnovo.dev">Noel Novo</a>. Formerly called ClipShare.</p>
     <p>Code: <a href="{{ site.Params.desktopRepo }}">desktop</a> and <a href="{{ site.Params.androidRepo }}">Android</a></p>
+    <div id="motion"></div>
   </div>
 </footer>
 </body>

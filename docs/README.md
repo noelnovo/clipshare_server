@@ -23,6 +23,7 @@ front matter. The release workflow stops if that file is missing and uses it as
 the text of the GitHub release.
 
 To see the site locally, clone `plusboard_android` into `site/.android`, then run
-`npm ci --ignore-scripts` and `hugo server` in `site/`. The rooms on the home
-page are listed in `site/data/rooms.toml`. The promo videos are in `promo/`: run
-`./render.sh` there. `audio.sh` downloads the music, which is not in this repository.
+`npm ci --ignore-scripts` and `hugo server` in `site/`. The use cases on
+the home page are listed in `site/data/cases.json` and drawn in
+`site/assets/ui/scene.tsx`. The promo videos in `promo/` use the same two files: run
+`./render.sh` there to make one video for each use case and one that shows them all. `audio.sh` downloads the music, which is not in this repository.

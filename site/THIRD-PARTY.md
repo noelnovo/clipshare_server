@@ -1,9 +1,9 @@
 # Third-party code in the website
 
-- `assets/ui/beam.tsx` is adapted from **Animated Beam** by [Magic UI](https://magicui.design), MIT License, Copyright (c) Magic UI.
-- [Base UI](https://base-ui.com), MIT License: toggle group and switch.
-- [Motion](https://motion.dev), MIT License, and [React](https://react.dev), MIT License.
-- [M PLUS 1](https://github.com/coz-m/MPLUS_FONTS), SIL Open Font License 1.1 (`static/m-plus-1-LICENSE.txt`).
+- [React](https://react.dev), MIT License, Copyright (c) Meta Platforms, Inc. and affiliates.
+- Fonts, SIL Open Font License 1.1. The licences are in `static/*-LICENSE.txt`:
+  [M PLUS 1](https://github.com/coz-m/MPLUS_FONTS), [Inter](https://github.com/rsms/inter) and
+  [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono).
 
 MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction, including without

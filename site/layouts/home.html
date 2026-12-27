@@ -5,80 +5,126 @@
 {{- $dv := (index $d 0).Params.version }}{{ $av := (index $a 0).Params.version }}
 {{- $dl := printf "%s/releases/download/v%s" site.Params.desktopRepo $dv }}
 {{- $al := printf "%s/releases/download/v%s" site.Params.androidRepo $av }}
-{{- $rooms := hugo.Data.rooms.room }}
-{{- $path := newScratch }}
-{{- range $k, $p := dict "lan" "/docs/desktop/scenarios/windows-android-lan" "linux" "/docs/android/scenarios/android-client-linux-server" "desktop" "/docs/desktop/scenarios/desktop-desktop" "phones" "/docs/android/scenarios/android-android" }}
-  {{- $path.SetInMap "guides" $k (strings.TrimPrefix "/" (site.GetPage $p).RelPermalink) }}
-{{- end }}
-{{- $files := dict
-  "windows" (dict "name" "Get the installer" "note" (printf "Version %s, 64-bit." $dv) "url" (printf "%s/plusboard-%s-windows-installer.exe" $dl $dv) "more" (dict "name" "Program only" "url" (printf "%s/plusboard-%s-windows-amd64.exe" $dl $dv)))
-  "linux" (dict "name" "Get the program" "note" (printf "Version %s, built for Arch, 64-bit." $dv) "url" (printf "%s/plusboard-%s-arch-amd64" $dl $dv) "more" (dict "name" "Alpine build" "url" (printf "%s/plusboard-%s-alpine-amd64" $dl $dv)))
-  "android" (dict "name" "Get the APK" "note" (printf "Version %s. Not on Google Play yet." $av) "url" (printf "%s/plusboard-%s.apk" $al $av)) }}
-<section class="hero" id="top" data-room="home">
-  <div class="wrap hero-grid">
-    <div class="panel home" data-panel="home">
-      <h1><span>Copy on this,</span> <span>paste on that</span></h1>
-      <p>The login code is on your phone and the login page is on your PC. Copy it, press Ctrl+V, done. Plusboard shares one clipboard between Windows, Linux and Android.</p>
-      <p class="buttons"><a class="btn main" href="#get">Download</a><button class="btn js-only" type="button" data-go="lan">Try it here</button></p>
-    </div>
-    <div class="panels">
-    {{- range $i, $r := $rooms }}{{ $next := index $rooms (mod (add $i 1) (len $rooms)) }}
-      <div class="panel" data-panel="{{ .id }}">
-        <h2 tabindex="-1">{{ .title }}</h2>
-        <p>{{ .text }}</p>
-        <p><a href="{{ (site.GetPage .guide).RelPermalink }}">{{ .guideText }}</a></p>
-        <p class="buttons js-only"><button class="btn main" type="button" data-go="{{ $next.id }}">Next: {{ $next.name }}</button><button class="btn" type="button" data-go="home">Whole board</button></p>
-      </div>
-    {{- end }}
-    </div>
-    <div class="board" id="board"><div class="stage"><div class="still">{{ partial "mark.html" . }}</div></div></div>
-  </div>
-</section>
-
-<section class="connect" id="get">
+{{- $cases := hugo.Data.cases }}
+{{- $ids := slice }}{{ range $cases }}{{ $ids = $ids | append .id }}{{ end }}
+<section class="hero">
   <div class="wrap">
-    <h2>What do you want to connect?</h2>
-    <div id="setup">
-      <ul class="files">{{ range slice "windows" "linux" "android" }}{{ $f := index $files . }}
-        <li><div><h3>{{ . | title }}</h3><p>{{ $f.note }}</p></div><a class="btn main" href="{{ $f.url }}">{{ $f.name }}</a></li>{{ end }}
-      </ul>
+    <div class="say">
+      <h1>Copy here. <span class="dim">Paste there.</span></h1>
+      <p>One clipboard for Windows, Linux and Android. Your devices talk straight to each other. No cloud, no account.</p>
+      <p class="buttons"><a class="btn main" id="first" href="#install">Download</a><a class="btn" href="#install">All downloads</a></p>
     </div>
-    <p class="fine">Plusboard is a free alpha. It was called ClipShare before. Update all your devices: Plusboard does not find ClipShare. Checksums: <a href="{{ $dl }}/checksums.txt">desktop</a>, <a href="{{ $al }}/checksums.txt">Android</a>.</p>
+    <div class="stage" data-scene="{{ delimit $ids " " }}" aria-hidden="true"></div>
+    <nav class="uses" aria-label="What you can use it for">{{ range $cases }}<a href="#{{ .id }}" data-case="{{ .id }}">{{ .en.name }}<small>{{ .en.way }}</small></a>{{ end }}</nav>
   </div>
 </section>
 
-<section class="private">
-  <div class="wrap private-grid">
+{{ range $cases }}
+<section class="case" id="{{ .id }}">
+  <div class="wrap">
+    <div class="say">
+      <h2>{{ .en.name }}<span class="dim">{{ .en.way }}</span></h2>
+      <p class="lead">{{ .en.at }} {{ .en.need }}</p>
+      <p>{{ .text }}</p>
+      <p><a href="{{ (site.GetPage .guide).RelPermalink }}">{{ .guideText }}</a></p>
+    </div>
+    <div class="stage" data-scene="{{ .id }}" aria-hidden="true"></div>
+  </div>
+</section>
+{{ end }}
+
+<section class="case" id="yourself">
+  <div class="wrap">
+    <div class="say">
+      <h2>Still messaging yourself?<span class="dim">That's not a clipboard.</span></h2>
+      <p>Codes, commands, links and half a postmortem, all in a chat with yourself. Set up Plusboard once, and copy and paste do that job.</p>
+      <p class="buttons"><a class="btn main" href="#install">Install Plusboard</a></p>
+    </div>
+    <div class="stage" data-scene="chat" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Install it<span class="dim">on every device you copy from.</span></h2>
+    <div class="devices">
+      <article id="windows">
+        <h3>Windows</h3><p class="note">{{ $dv }}, 64-bit</p>
+        <p><a class="btn main" href="{{ $dl }}/plusboard-{{ $dv }}-windows-installer.exe">Download for Windows</a></p>
+        <ol><li>Run the installer and approve the administrator prompt. It needs it to open the firewall.</li><li>That's all. Plusboard starts now and every time you log in, and it has already made a QR code for your phone.</li></ol>
+        <p class="note"><a href="{{ $dl }}/plusboard-{{ $dv }}-windows-amd64.exe">Program without the installer</a></p>
+      </article>
+      <article id="linux">
+        <h3>Linux</h3><p class="note">{{ $dv }}, 64-bit</p>
+        <p><a class="btn main" href="{{ $dl }}/plusboard-{{ $dv }}-arch-amd64">Download for Linux</a></p>
+        <ol><li>Install <code>wl-clipboard</code> on Wayland, or <code>xclip</code> on X11.</li><li>Put the program in your path and start it:
+          <div class="cmds"><pre><code>sudo install plusboard-{{ $dv }}-arch-amd64 /usr/local/bin/plusboard
+plusboard config --init
+plusboard daemon</code></pre><button class="js-only" type="button" data-copy>Copy</button></div></li></ol>
+        <p class="note">Built on Arch. There is also an <a href="{{ $dl }}/plusboard-{{ $dv }}-alpine-amd64">Alpine build</a>, and a <a href="{{ site.Params.desktopRepo }}#run-as-a-background-service-linux-systemd-user-unit">systemd unit</a> to start it when you log in.</p>
+      </article>
+      <article id="android">
+        <h3>Android</h3><p class="note">{{ $av }}, Android 8 or later</p>
+        <p><a class="btn main" href="{{ $al }}/plusboard-{{ $av }}.apk">Download for Android</a></p>
+        <ol><li>Open the APK on the phone and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture, so it can send what you copy in any app.</li></ol>
+        <p class="note">Not on Google Play yet.</p>
+      </article>
+    </div>
+    <div class="pair">
+      <div><h2>Pair them<span class="dim">once.</span></h2><p>After that, your devices check each other and everything you copy travels encrypted.</p></div>
+      <div>
+        <details name="pair" open><summary>Phone and Windows PC</summary><ol><li>On the PC, open <code>%APPDATA%\plusboard\certs\android-client.png</code>. Anyone with this QR code can connect, so do not share it.</li><li>On the phone, tap Scan client secret and point it at the screen.</li><li>Turn on TLS on the phone. Copy something.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair"><summary>Phone and Linux PC</summary><ol><li>Make the certificates. The last command shows a QR code in the terminal:<div class="cmds"><pre><code>plusboard cert init
+plusboard cert issue --name "$(hostname)" --type server
+plusboard cert issue --name phone --type client
+plusboard cert qr --name phone --type client</code></pre><button class="js-only" type="button" data-copy>Copy</button></div></li><li>In the <code>[tls]</code> part of the settings file, set <code>enabled = true</code> and <code>verify_hostname = false</code>. Start Plusboard again.</li><li>On the phone, tap Scan client secret, scan the code and turn on TLS.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/linux").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair"><summary>Two computers</summary><ol><li>Write each computer's address in the other one's settings: <code>peers = ["192.168.1.20:40403"]</code>.</li><li>Give both a certificate from the same authority and turn on TLS.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/desktop-desktop").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair"><summary>Two phones</summary><ol><li>Choose Server on one phone and Client on the other.</li><li>On the server, tap Show client secret. Scan it with the other phone.</li><li>Turn on TLS on both.</li></ol><p><a href="{{ (site.GetPage "/docs/android/scenarios/android-android").RelPermalink }}">Full guide</a></p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="safe">
+  <div class="wrap">
+    <div><h2>Device to device.<span class="dim">No cloud. No account.</span></h2>
+      <p>There is no Plusboard server on the internet. What you copy goes over your own network, or over Wi-Fi Direct when there is no router.</p>
+      <p>Pair your devices before you use a network you share with others. Without pairing, what you copy is sent as plain text.</p></div>
+    <figure><pre><code><span class="dim">$</span> plusboard status
+<span class="dim">device:   desktop
+version:  {{ $dv }}
+uptime:   6h12m40s</span>
+tls:      true
+<span class="dim">mode:     discover</span>
+peers:    1 connected
+<span class="dim">  - laptop (desktop v{{ $dv }}) 192.168.1.20</span></code></pre><figcaption>See who is connected, at any time.</figcaption></figure>
+  </div>
+</section>
+
+<section class="ask">
+  <div class="wrap">
+    <h2>Before you install it</h2>
     <div>
-      <h2>Your clips stay on your network</h2>
-      <p>There is no Plusboard server on the internet. A login code goes from your phone to your computer and nowhere else.</p>
-      <p>Pair with the code before you use a Wi-Fi you share with others. Without it, clips are sent as plain text. Switch it off to see the difference.</p>
+      <details name="ask"><summary>Why do Windows and Android show a warning?</summary><p>The Windows installer is not signed yet, and Android warns about every app that is not from Google Play. Download Plusboard only from this page. You can compare the file with the checksums for <a href="{{ $dl }}/checksums.txt">Windows and Linux</a> and for <a href="{{ $al }}/checksums.txt">Android</a>.</p></details>
+      <details name="ask"><summary>What is background capture?</summary><p>Android 10 and later only let the open app read the clipboard. Plusboard asks for the accessibility permission so it can send what you copy in other apps. Without it, open Plusboard to send. <a href="{{ (site.GetPage "/docs/android/configuration").RelPermalink }}">Read how it works</a>.</p></details>
+      <details name="ask"><summary>Does it work with iPhone or Mac?</summary><p>No. It works with Windows, Linux, and Android 8 or later.</p></details>
+      <details name="ask"><summary>What does it cost?</summary><p>Nothing. It is a free alpha and the code is public.</p></details>
+      <details name="ask"><summary>I had ClipShare. What do I do?</summary><p>Plusboard is its new name. Update all your devices, because Plusboard does not find ClipShare.</p></details>
     </div>
-    <div id="secret"></div>
   </div>
 </section>
 
-<section class="wrap ask">
-  <h2>Before you install it</h2>
-  <div>
-    <details name="ask"><summary>Why does Android warn me about the APK?</summary><p>Android warns about apps that do not come from Google Play. Plusboard is not there yet. Until it is, download the APK only from this page and compare its checksum.</p></details>
-    <details name="ask"><summary>Can the phone send what I copy in any app?</summary><p>Yes, after you turn on background capture. Android 10 and later only let the open app read the clipboard, so Plusboard asks for the accessibility permission to do this. Without it, open Plusboard to send. <a href="{{ (site.GetPage "/docs/android/configuration").RelPermalink }}">Read how it works</a>.</p></details>
-    <details name="ask"><summary>Does it work with iPhone or Mac?</summary><p>No. It works with Windows, Linux, and Android 8 or later.</p></details>
-    <details name="ask"><summary>How big can an image be?</summary><p>10 MB by default. You can change the limit in the <a href="{{ (site.GetPage "/docs/desktop/configuration").RelPermalink }}">desktop settings</a>.</p></details>
+<section class="ask news">
+  <div class="wrap">
+    <div><h2>What changed</h2><p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p></div>
+    <div>
+    {{- range slice (dict "n" "Android" "p" (index $a 0)) (dict "n" "Windows and Linux" "p" (index $d 0)) }}
+      <article><h3><a href="{{ .p.RelPermalink }}">{{ .n }} {{ .p.Params.version }}</a></h3><p>{{ .p.Params.summary }}</p></article>
+    {{- end }}
+      <article><h3>Something wrong or missing?</h3><p><a href="{{ site.Params.desktopRepo }}/issues">Report it on GitHub</a>.</p></article>
+    </div>
   </div>
 </section>
-
-<section class="wrap ask news">
-  <div><h2>What changed</h2><p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p></div>
-  <div>
-  {{- range slice (dict "n" "Android" "p" (index $a 0)) (dict "n" "Windows and Linux" "p" (index $d 0)) }}
-    <article><h3><a href="{{ .p.RelPermalink }}">{{ .n }} {{ .p.Params.version }}</a></h3><p>{{ .p.Params.summary }}</p></article>
-  {{- end }}
-    <article><h3>Something wrong or missing?</h3><p><a href="{{ site.Params.desktopRepo }}/issues">Report it on GitHub</a>. Every page of the docs also has a link to edit it.</p></article>
-  </div>
-</section>
-{{- $r := slice }}{{ range $rooms }}{{ $r = $r | append (dict "id" .id "col" .col "row" .row "name" .name) }}{{ end }}
-<script type="application/json" id="site-data">{{ dict "rooms" $r "files" $files "guides" ($path.Get "guides") | jsonify | safeJS }}</script>
 {{- $js := resources.Get "ui/main.tsx" | js.Build (dict "targetPath" "app.js" "jsx" "automatic" "minify" true "target" "es2022" "defines" (dict "process.env.NODE_ENV" "\"production\"")) | fingerprint }}
 <script type="module" src="{{ $js.RelPermalink }}"></script>
 {{ end }}
