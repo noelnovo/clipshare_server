@@ -1,13 +1,12 @@
 /* Reels and TikTok cover the top 270, the bottom 670 and the sides 120 pixels, and more on the right below 840. So the
    words and the keys are at the top, and what happens in a scene stays above 1250. */
-.dark .scene{--mid:1030px}
+.dark .scene{--mid:1030px;--line:285px;--line-left:120px;--keys:415px;--keys-left:120px}
 .dark .lens{inset:0 -70px;transform:scale(.89);transform-origin:50% 1030px}
 .dark{background:radial-gradient(120% 70% at 72% 8%,#262629 0,#121213 46%,#080808 100%);color:#e9e9eb}
 .dark .dim{color:#8d8d8f}
 .shade{background:linear-gradient(#080808 14%,#080808d9 24%,#08080800 36%,#08080800 74%,#080808 100%)}
 .grain{pointer-events:none;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E")}
-.line{position:absolute;left:120px;right:120px;top:285px;font-family:"M PLUS 1";font-size:80px;line-height:1.16;font-weight:650;letter-spacing:-.03em}
-.line>div{text-wrap:balance}.line span{display:inline-block}
+.dark .clip3>i{box-shadow:0 60px 120px #000000a6,0 0 90px #2a62c966}
 .end{background:#080808;font-family:"M PLUS 1"}
 .lockup{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;align-items:center;gap:30px;font-size:100px;font-weight:700;letter-spacing:-.035em}.lockup svg{width:96px}
 .end p{position:absolute;left:0;right:0;top:944px;margin:0;text-align:center;font-size:50px;font-weight:500;letter-spacing:-.015em}

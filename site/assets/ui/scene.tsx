@@ -61,6 +61,7 @@ export type Times = { copy: number; land: number; hit: number; end: number }
 type State = { f: number; t: Times; lang: Lang; blink: boolean; copied: boolean; pasted: boolean; after: number }
 type Point = { x: number; y: number }
 type Case = {
+  wide: { a: [number, number]; b: [number, number]; y: [number, number] } // sizes and heights when both devices are in the picture
   hosts: [string, string][]
   a: (s: State) => ReactNode; b: (s: State) => ReactNode
   clip: { w: number; h: number; node: (l: Lang) => ReactNode; scale: number; className?: string }
@@ -84,56 +85,83 @@ const say = { // small texts inside the drawn apps
 
 export const SCENES: Record<CaseId, Case> = {
   login: {
-    hosts: [["phone", "Android"], ["desktop", "Windows"]], keys: [null, ["Ctrl", "V"]],
+    wide: { a: [760, 1360], b: [1340, 1060], y: [0, 40] }, hosts: [["phone", "Android"], ["desktop", "Windows"]], keys: [null, ["Ctrl", "V"]],
     clip: { w: 330, h: 104, scale: 1.9, node: () => "481920", className: "digits" },
     from: { x: 76, y: 470 }, to: { x: 150, y: 560 }, camA: { ...PHONE_A, y: 600 }, camB: { ...PC_B, x: 575 },
     a: (s) => <Tel title="Example" letter="E" sub={say[s.lang].messages}><At x={36} y={370} w={660} h={290} className="bubble in"><p>{say[s.lang].code}</p><p style={{ marginTop: 126 }}>{say[s.lang].expires}</p></At><At x={76} y={470} h={104} className={`digits ${mark(s) ? "hotbg" : ""}`}>481920</At><Menu s={s} at={s.t.copy} x={76} y={346} words={COPY[s.lang]} /></Tel>,
     b: (s) => { const n = s.pasted ? Math.min(6, Math.floor((s.after - 14) / 4) + 1) : 0, ok = ramp(s.after, 44, 70); return <Win title="Example" os="windows" style={{ width: 1340, height: 1060 }}><Url>console.example.com/login</Url><At x={150} y={300} className="big">{say[s.lang].check}</At><At x={150} y={400} className="mid">{say[s.lang].sent}</At><At x={150} y={530} className="boxes6">{[..."481920"].map((c, i) => <i key={i} className={i < n ? "on" : ""}>{i < n ? c : i === n && !s.pasted ? <Caret on={s.blink} /> : ""}</i>)}</At><At x={150} y={800} className="done3" style={{ opacity: ok, transform: `translateY(${(1 - ok) * 14}px)` }}><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{say[s.lang].ok}</At></Win> },
   },
   command: {
-    hosts: [["phone", "Android"], ["desktop", "Linux"]], keys: [null, ["Ctrl", "Shift", "V"]],
+    wide: { a: [760, 1360], b: [1340, 920], y: [0, 200] }, hosts: [["phone", "Android"], ["desktop", "Linux"]], keys: [null, ["Ctrl", "Shift", "V"]],
     clip: { w: 432, h: 62, scale: 0.875, node: () => "npx kill-port 3000", className: "cmd" },
     from: { x: 80, y: 694 }, to: { x: 208, y: 299 }, camA: { ...PHONE_A, y: 660 }, camB: { ...PC_B, x: 545, y: 470, z: -270 },
     a: (s) => <Tel title=""><At x={44} y={150} w={660} className="big t">{say[s.lang].port}</At><At x={44} y={440} w={650} className="mid">{say[s.lang].why}</At><At x={36} y={650} w={688} h={150} className="codebox" /><At x={80} y={694} h={62} className={`cmd ${mark(s) ? "hotbg" : ""}`}>npx kill-port 3000</At><At x={44} y={860} w={650} className="mid">{say[s.lang].then}</At><Menu s={s} at={s.t.copy} x={80} y={566} words={COPY[s.lang]} /></Tel>,
     b: (s) => { const run = Math.floor((s.after - 62) / 3), P = <span className="ps">~/app $ </span>; return <Win title="~/app" style={{ width: 1340, height: 920 }}><div className="tty">{P}npm run dev{"\n"}<span className="w">Error: listen EADDRINUSE: address already in use :::3000</span>{"\n\n"}{P}{s.pasted ? <span className="hot">npx kill-port 3000</span> : <Caret on={s.blink} />}{s.after > 30 && <>{"\n"}Process on port 3000 killed{"\n"}{P}{"npm run dev".slice(0, Math.max(0, run))}{run < 13 && <Caret on />}</>}{s.after > 112 && <>{"\n"}<span className="w">ready on http://localhost:3000</span></>}</div></Win> },
   },
   screenshot: {
-    hosts: [["desktop", "Windows"], ["phone", "Android"]], keys: [["Win", "Shift", "S"], null],
+    wide: { a: [1340, 1000], b: [760, 1360], y: [100, 0] }, hosts: [["desktop", "Windows"], ["phone", "Android"]], keys: [["Win", "Shift", "S"], null],
     clip: { w: 1000, h: 469, scale: 0.58, node: () => <Graph width={1000} bad />, className: "pic" },
     from: { x: 90, y: 330 }, to: { x: 136, y: 610 }, camA: { ...PC_A, x: 620, y: 540, z: -210 }, camB: { ...PHONE_B, y: 790 },
     a: (s) => { const p = ramp(s.f, s.t.copy - 46, s.t.copy - 8, soft), flash = tween(s.f, [s.t.copy - 1, s.t.copy, s.t.copy + 12], [0, 0.35, 0]); return <Win title="checkout" os="windows" style={{ width: 1340, height: 1000 }}><At x={90} y={130} className="stats"><p>p95<b>1.8 s</b></p><p>errors<b>4.1 %</b></p><p>requests<b>312 / s</b></p></At><At x={90} y={330}><Graph width={1000} bad /></At>{p > 0 && s.f < s.t.copy + 16 && <At x={90} y={330} w={1000 * p} h={469 * p} className="crop3" />}<div className="full" style={{ background: "#fff", opacity: flash }} /></Win> },
     b: (s) => { const p = ramp(s.after, 6, 34), r = ramp(s.after, 78, 100); return <Tel title={say[s.lang].oncall} letter="O" sub={say[s.lang].people}><At x={36} y={310} className="bubble in"><small>Ana</small>{say[s.lang].m1}</At><At x={36} y={460} className="bubble in">{say[s.lang].m2}</At>{s.pasted && <At x={124} y={598} w={604} h={296} className="bubble me" style={{ opacity: p, padding: 12 }}><Graph width={580} bad /></At>}<At x={36} y={930} className="bubble in" style={{ opacity: r, transform: `translateY(${(1 - r) * 24}px)` }}><small>Ana</small>{say[s.lang].m3}</At><At x={36} y={1120} w={690} h={104} className="field3">{say[s.lang].type}</At><Menu s={s} at={s.t.hit} x={80} y={1000} words={PASTE[s.lang]} /></Tel> },
   },
   code: {
-    hosts: [["desktop", "Windows"], ["laptop", "Linux"]], keys: [["Ctrl", "C"], ["Ctrl", "V"]],
+    wide: { a: [1340, 1020], b: [1340, 1330], y: [0, 0] }, hosts: [["desktop", "Windows"], ["laptop", "Linux"]], keys: [["Ctrl", "C"], ["Ctrl", "V"]],
     clip: { w: 1104, h: 620, scale: 1, node: () => RETRY.map((l, i) => <div key={i}><Code>{l}</Code></div>), className: "lines" },
     from: { x: 122, y: 242 }, to: { x: 122, y: 614 }, camA: PC_A, camB: { ...PC_B, y: 680, z: -340 },
     a: (s) => { const n = Math.floor(ramp(s.f, s.t.copy - 80, s.t.copy - 22, linear) * RETRY.length + 0.001); return <Win title="retry.go" os="windows" style={{ width: 1340 }}><div className="code3">{["package worker", "", ...RETRY, ""].map((l, i) => <div key={i}><em>{i + 1}</em><span className={i >= 2 && i < 2 + n ? "hotbg" : ""}><Code>{l}</Code></span></div>)}</div></Win> },
     b: (s) => <Win title="worker.go" style={{ width: 1340, height: 1330 }}><div className="code3">{WORKER.map((l, i) => <div key={i}><em>{i + 1}</em>{i === 3 ? <>{"    "}<Code>return </Code>{s.after < 24 ? <u>Retry</u> : "Retry"}<Code>{"(5, func() error {"}</Code></> : <Code>{l}</Code>}</div>)}{s.after >= 18 ? RETRY.map((l, i) => <div key={i}><em>{i + 9}</em><Code>{l}</Code></div>) : <div><em>9</em><Caret on={s.blink} /></div>}</div></Win>,
   },
   address: {
-    hosts: [["work phone", "Android"], ["your phone", "Android"]], keys: [null, null],
+    wide: { a: [760, 1360], b: [760, 1360], y: [0, 0] }, hosts: [["work phone", "Android"], ["your phone", "Android"]], keys: [null, null],
     clip: { w: 380, h: 68, scale: 0.86, node: (l) => say[l].place, className: "place" },
     from: { x: 60, y: 560 }, to: { x: 104, y: 148 }, camA: { ...PHONE_A, y: 600 }, camB: { ...PHONE_B, y: 670 },
     a: (s) => <Tel title={say[s.lang].cal} letter="C"><At x={60} y={330} className="big">{say[s.lang].visit}</At><At x={60} y={440} className="mid">{say[s.lang].when}</At><At x={60} y={560} h={68} className={`place ${mark(s) ? "hotbg" : ""}`}>{say[s.lang].place}</At><At x={60} y={670} className="mid">{say[s.lang].floor}</At><Menu s={s} at={s.t.copy} x={60} y={436} words={COPY[s.lang]} /></Tel>,
     b: (s) => { const go = ramp(s.after, 30, 100, soft); return <Tel title=""><svg className="map3" viewBox="0 0 760 1360"><g stroke="#313134" strokeWidth="16" fill="none"><path d="M-20 330 780 250M-20 610 780 540M-20 900 780 850M-20 1150 780 1120M130 180 190 1400M400 180 430 1400M640 180 640 1400" /></g><path d="M-20 1010C200 960 260 760 480 700S700 420 790 400" stroke="#28292b" strokeWidth="54" fill="none" /><path d="M170 990 164 880 420 872 408 585 560 568" fill="none" stroke="#e2e2e4" strokeWidth="14" strokeLinejoin="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - go} /><circle cx="170" cy="990" r="17" fill="#fff" />{go > 0.9 && <g transform={`translate(560 568) scale(${ramp(s.after, 92, 116)})`}><path d="M0 0C-44-56-52-76-52-98a52 52 0 0 1 104 0C52-76 44-56 0 0Z" fill="#4a86ee" /><circle cy="-98" r="18" fill="#202022" /></g>}</svg><At x={36} y={128} w={688} h={108} className="field3 top">{s.pasted ? <span className="hot">{say[s.lang].place}</span> : say[s.lang].search}</At><Menu s={s} at={s.t.hit} x={90} y={262} words={PASTE[s.lang]} /><At x={0} y={1050} w={760} h={400} className="sheet3" style={{ transform: `translateY(${(1 - ramp(s.after, 100, 130)) * 260}px)` }}><b>{say[s.lang].min}</b>{say[s.lang].by}</At></Tel> },
   },
 }
-const B = { x: 3000, y: 320 } // where the second device stands
-/* "a" and "b" show one device at rest. "run" follows the clip from the first device to the second. */
-export function CaseScene({ id, f, t, lang = "en", view = "run", blur }: { id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run"; blur?: boolean }) {
-  const c = SCENES[id], s: State = { f, t, lang, blink: f % 60 < 34, copied: f >= t.copy, pasted: f >= t.hit, after: f - t.hit }
+type Lines = { at: string; need: string; done: string }
+/* "a" and "b" show one device at rest. "run" follows the clip from the first device to the second.
+   "wide" keeps the camera still with both devices in the picture, each with its line above it. */
+export function CaseScene({ id, f, t, lang = "en", view = "run", blur, lines }: { id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run" | "wide"; blur?: boolean; lines?: Lines }) {
+  const c = SCENES[id], s: State = { f, t, lang, blink: f % 60 < 34, copied: f >= t.copy, pasted: f >= t.hit, after: f - t.hit }, wide = view === "wide", moves = wide || view === "run"
+  const A = wide ? { x: 0, y: c.wide.y[0] } : { x: 0, y: 0 }, B = wide ? { x: c.wide.a[0] + GAP, y: c.wide.y[1] } : { x: 3000, y: 320 } // where the devices stand
   const far = (cam: Cam, z: number, x = 0): Cam => ({ ...cam, z: cam.z + z, x: cam.x + x }), camB = { ...c.camB, x: c.camB.x + B.x, y: c.camB.y + B.y }
   const lift = t.copy + 8, go = ramp(f, lift + 12, t.land, soft)
-  const cam = view === "run" ? fly(f, [[t.copy - 110, far(c.camA, -90, -40)], [t.copy, c.camA], [lift + 12, far(c.camA, -60)], [t.land, far(camB, -50, -30)], [t.hit, camB], [t.end, far(camB, 70, 20)]]) : (() => { const p = f / 300, k = view === "a" ? c.camA : camB; return far(k, -60 + 90 * p, view === "a" ? -40 + 40 * p : 30 - 30 * p) })()
+  const cam = wide ? { x: wideWidth(id) / 2, y: WIDE_HEIGHT / 2 - 130, z: 0, rx: 7, ry: tween(f, [t.copy, t.land], [-5, 5], soft), rz: 0 } : view === "run" ? fly(f, [[t.copy - 110, far(c.camA, -90, -40)], [t.copy, c.camA], [lift + 12, far(c.camA, -60)], [t.land, far(camB, -50, -30)], [t.hit, camB], [t.end, far(camB, 70, 20)]]) : (() => { const p = f / 300, k = view === "a" ? c.camA : camB; return far(k, -60 + 90 * p, view === "a" ? -40 + 40 * p : 30 - 30 * p) })()
   const up = ramp(f, lift, lift + 30) * (1 - ramp(f, t.land - 20, t.hit + 6, soft)), size = mix(1, c.clip.scale, go)
-  const host = (i: number) => <div className="host" style={{ left: i * B.x + 6, top: i * B.y - 56 }}><b>{c.hosts[i][0]}</b> · {c.hosts[i][1]}</div>
-  const away = view === "run" ? 1 - ramp(f, t.land - 6, t.land + 10, linear) : view === "a" ? 1 : 0, near = view === "a" ? 0 : view === "b" ? 1 : f > lift ? 1 : 0
+  const top = (i: number) => { const at = i ? B : A; return wide && lines ? <div className="says" style={{ left: at.x + 4, top: at.y - 104 }}>{i ? <><span style={{ opacity: 1 - ramp(s.after, 40, 54) }}>{lines.need}</span><span style={{ opacity: ramp(s.after, 50, 70) }}>{lines.done}</span></> : <span>{lines.at}</span>}</div> : <div className="host" style={{ left: at.x + 6, top: at.y - 56 }}><b>{c.hosts[i][0]}</b> · {c.hosts[i][1]}</div> }
+  const keys = (i: number, at: number) => wide && c.keys[i] && <div className="corner" style={{ width: c.wide[i ? "b" : "a"][0], height: c.wide[i ? "b" : "a"][1] }}><Keys names={c.keys[i]!} f={f} at={at} stay={50} /></div>
+  const away = wide ? 1 : view === "run" ? 1 - ramp(f, t.land - 6, t.land + 10, linear) : view === "a" ? 1 : 0, near = wide ? 1 : view === "a" ? 0 : view === "b" ? 1 : f > lift ? 1 : 0
   return <World cam={cam} blur={blur}>
-    {away > 0 && <>{host(0)}<div className="spot" style={{ left: 0, top: 0 }}>{c.a(s)}</div></>}
-    {near > 0 && <>{host(1)}<div className="spot" style={{ left: B.x, top: B.y }}>{c.b(s)}</div></>}
-    {view === "run" && f >= lift && f < t.hit + 46 && <div className={`clip3 ${c.clip.className}`} style={{ left: mix(c.from.x, c.to.x + B.x, go), top: mix(c.from.y, c.to.y + B.y, go), width: c.clip.w, height: c.clip.h, opacity: 1 - ramp(f, t.hit + 4, t.hit + 20, linear), transform: `translateZ(${up * (id === "code" ? 150 : 300) + 2}px) scale(${size})` }}><i style={{ opacity: ramp(f, lift, lift + 14) }} /><div>{c.clip.node(lang)}</div></div>}
+    {away > 0 && <>{top(0)}<div className="spot" style={{ left: A.x, top: A.y }}>{c.a(s)}{keys(0, t.copy)}</div></>}
+    {near > 0 && <>{top(1)}<div className="spot" style={{ left: B.x, top: B.y }}>{c.b(s)}{keys(1, t.hit)}</div></>}
+    {moves && f >= lift && f < t.hit + 46 && <div className={`clip3 ${c.clip.className}`} style={{ left: mix(c.from.x + A.x, c.to.x + B.x, go), top: mix(c.from.y + A.y, c.to.y + B.y, go), width: c.clip.w, height: c.clip.h, opacity: 1 - ramp(f, t.hit + 4, t.hit + 20, linear), transform: `translateZ(${up * (id === "code" ? 150 : 300) + 2}px) scale(${size})` }}><i style={{ opacity: ramp(f, lift, lift + 14) }} /><div>{c.clip.node(lang)}</div></div>}
   </World>
+}
+const GAP = 240
+export const WIDE_HEIGHT = 1280, wideWidth = (id: CaseId) => SCENES[id].wide.a[0] + GAP + SCENES[id].wide.b[0]
+
+/* Words come into focus one after the other, and go after "length" frames. "still" is for a first frame that is also the cover. */
+export function Words({ f, length, text, more, still }: { f: number; length: number; text: string; more?: string; still?: boolean }) {
+  if (f < 0 || f >= length) return null
+  const word = (w: string, i: number, dim?: boolean) => { const p = still ? 1 : ramp(f, i * 5, i * 5 + 30); return [<span key={i} className={dim ? "dim" : ""} style={{ opacity: p, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined, transform: `translateY(${(1 - p) * 18}px)` }}>{w}</span>, " "] }
+  const a = text.split(" ")
+  return <div className="line" style={{ opacity: 1 - ramp(f, length - 10, length, linear) }}><div>{a.map((w, i) => word(w, i))}</div>{more && <div>{more.split(" ").map((w, i) => word(w, a.length + i, true))}</div>}</div>
+}
+
+/* One use case as a story: where the thing is, where you need it, copy, paste, done. "beat" is the length of a beat in frames. */
+export const STORY = { need: 3.5, run: 6.5, copy: 3, land: 7, hit: 8.5, end: 21 }
+const DO = { en: ["Copy.", "Paste."], es: ["Copia.", "Pega."] }, NEVER: Times = { copy: 1e6, land: 2e6, hit: 3e6, end: 4e6 }
+export function Story({ id, f, beat, lang = "en", lines, blur }: { id: CaseId; f: number; beat: number; lang?: Lang; lines: Lines; blur?: boolean }) {
+  const b = (n: number) => Math.round(n * beat), run = b(STORY.run), g = f - run, t: Times = { copy: b(STORY.copy), land: b(STORY.land), hit: b(STORY.hit), end: b(STORY.end - STORY.run) }, keys = SCENES[id].keys
+  const line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
+  return <>
+    {f < b(STORY.need) ? <CaseScene blur={blur} id={id} f={f} t={NEVER} lang={lang} view="a" /> : g < 0 ? <CaseScene blur={blur} id={id} f={f - b(STORY.need)} t={NEVER} lang={lang} view="b" /> : <CaseScene blur={blur} id={id} f={g} t={t} lang={lang} />}
+    <div className="full shade" />
+    {line(0, STORY.need, lines.at, true)}{line(STORY.need, STORY.run, lines.need)}{line(STORY.run + 0.6, STORY.run + 6, DO[lang][0])}{line(STORY.run + 7, STORY.run + 10.4, DO[lang][1])}{line(STORY.run + 10.5, STORY.end, lines.done)}
+    {keys[0] && <Keys names={keys[0]} f={g} at={t.copy} />}{keys[1] && <Keys names={keys[1]} f={g} at={t.hit} />}
+  </>
 }
 
 /* ---- the chat with yourself ---- */

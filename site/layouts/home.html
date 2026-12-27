@@ -5,73 +5,45 @@
 {{- $dv := (index $d 0).Params.version }}{{ $av := (index $a 0).Params.version }}
 {{- $dl := printf "%s/releases/download/v%s" site.Params.desktopRepo $dv }}
 {{- $al := printf "%s/releases/download/v%s" site.Params.androidRepo $av }}
-{{- $cases := hugo.Data.cases }}
-{{- $ids := slice }}{{ range $cases }}{{ $ids = $ids | append .id }}{{ end }}
-<section class="hero">
-  <div class="wrap">
-    <div class="say">
-      <h1>Copy here. <span class="dim">Paste there.</span></h1>
-      <p>One clipboard for Windows, Linux and Android. Your devices talk straight to each other. No cloud, no account.</p>
-      <p class="buttons"><a class="btn main" id="first" href="#install">Download</a><a class="btn" href="#install">All downloads</a></p>
-    </div>
-    <div class="stage" data-scene="{{ delimit $ids " " }}" aria-hidden="true"></div>
-    <nav class="uses" aria-label="What you can use it for">{{ range $cases }}<a href="#{{ .id }}" data-case="{{ .id }}">{{ .en.name }}<small>{{ .en.way }}</small></a>{{ end }}</nav>
-  </div>
+{{- $c := dict }}{{ range hugo.Data.cases }}{{ $c = merge $c (dict .id .) }}{{ end }}
+<section class="wrap hero">
+  <h1>Copy on one device, paste on another</h1>
+  <p>One clipboard for Windows, Linux and Android. What you copy goes straight from one to the other, without a cloud or an account.</p>
+  <p class="buttons"><a class="btn main" id="first" href="#install">Download</a> <a href="#install">All systems</a></p>
 </section>
 
-{{ range $cases }}
-<section class="case" id="{{ .id }}">
-  <div class="wrap">
-    <div class="say">
-      <h2>{{ .en.name }}<span class="dim">{{ .en.way }}</span></h2>
-      <p class="lead">{{ .en.at }} {{ .en.need }}</p>
-      <p>{{ .text }}</p>
-      <p><a href="{{ (site.GetPage .guide).RelPermalink }}">{{ .guideText }}</a></p>
-    </div>
-    <div class="stage" data-scene="{{ .id }}" aria-hidden="true"></div>
-  </div>
-</section>
-{{ end }}
-
-<section class="case" id="yourself">
-  <div class="wrap">
-    <div class="say">
-      <h2>Still messaging yourself?<span class="dim">That's not a clipboard.</span></h2>
-      <p>Codes, commands, links and half a postmortem, all in a chat with yourself. Set up Plusboard once, and copy and paste do that job.</p>
-      <p class="buttons"><a class="btn main" href="#install">Install Plusboard</a></p>
-    </div>
-    <div class="stage" data-scene="chat" aria-hidden="true"></div>
+<section class="uses" aria-label="What you can use it for">
+  {{ partial "case.html" (dict "c" $c.login "wide" true) }}
+  <div class="pairof">{{ partial "case.html" (dict "c" $c.command) }}{{ partial "case.html" (dict "c" $c.screenshot) }}</div>
+  {{ partial "case.html" (dict "c" $c.code "wide" true) }}
+  <div class="pairof">{{ partial "case.html" (dict "c" $c.address) }}
+    <article class="use" id="yourself"><h2>Still messaging yourself?</h2><p>Set Plusboard up once and you can stop using a chat as a clipboard.</p><div class="stage" data-scene="chat" data-name="Messages to yourself"></div></article>
   </div>
 </section>
 
 <section class="install" id="install">
   <div class="wrap">
-    <h2>Install it<span class="dim">on every device you copy from.</span></h2>
-    <div class="devices">
-      <article id="windows">
-        <h3>Windows</h3><p class="note">{{ $dv }}, 64-bit</p>
-        <p><a class="btn main" href="{{ $dl }}/plusboard-{{ $dv }}-windows-installer.exe">Download for Windows</a></p>
-        <ol><li>Run the installer and approve the administrator prompt. It needs it to open the firewall.</li><li>That's all. Plusboard starts now and every time you log in, and it has already made a QR code for your phone.</li></ol>
-        <p class="note"><a href="{{ $dl }}/plusboard-{{ $dv }}-windows-amd64.exe">Program without the installer</a></p>
-      </article>
-      <article id="linux">
-        <h3>Linux</h3><p class="note">{{ $dv }}, 64-bit</p>
-        <p><a class="btn main" href="{{ $dl }}/plusboard-{{ $dv }}-arch-amd64">Download for Linux</a></p>
-        <ol><li>Install <code>wl-clipboard</code> on Wayland, or <code>xclip</code> on X11.</li><li>Put the program in your path and start it:
-          <div class="cmds"><pre><code>sudo install plusboard-{{ $dv }}-arch-amd64 /usr/local/bin/plusboard
+    <h2>Install it on every device you copy from</h2>
+    <article id="windows">
+      <div><h3>Windows</h3><p>{{ $dv }}, 64-bit. <a href="{{ $dl }}/plusboard-{{ $dv }}-windows-amd64.exe">Program without the installer</a></p></div>
+      <ol><li>Run the installer and approve the administrator prompt. It needs it to open the firewall.</li><li>Plusboard starts now and every time you log in. It has already made a QR code for your phone.</li></ol>
+      <a class="btn main" data-name="Download for Windows" aria-label="Download for Windows" href="{{ $dl }}/plusboard-{{ $dv }}-windows-installer.exe">Download</a>
+    </article>
+    <article id="android">
+      <div><h3>Android</h3><p>{{ $av }}, Android 8 or later. Not on Google Play yet.</p></div>
+      <ol><li>Open the APK on the phone and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture, so it can send what you copy in any app.</li></ol>
+      <a class="btn main" data-name="Download for Android" aria-label="Download for Android" href="{{ $al }}/plusboard-{{ $av }}.apk">Download</a>
+    </article>
+    <article id="linux">
+      <div><h3>Linux</h3><p>{{ $dv }}, 64-bit, built on Arch. There is also an <a href="{{ $dl }}/plusboard-{{ $dv }}-alpine-amd64">Alpine build</a>.</p></div>
+      <ol><li>Install <code>wl-clipboard</code> on Wayland, or <code>xclip</code> on X11.</li><li>Put the program in your path and start it. A <a href="{{ site.Params.desktopRepo }}#run-as-a-background-service-linux-systemd-user-unit">systemd unit</a> starts it when you log in.
+        <div class="cmds"><pre><code>sudo install plusboard-{{ $dv }}-arch-amd64 /usr/local/bin/plusboard
 plusboard config --init
 plusboard daemon</code></pre><button class="js-only" type="button" data-copy>Copy</button></div></li></ol>
-        <p class="note">Built on Arch. There is also an <a href="{{ $dl }}/plusboard-{{ $dv }}-alpine-amd64">Alpine build</a>, and a <a href="{{ site.Params.desktopRepo }}#run-as-a-background-service-linux-systemd-user-unit">systemd unit</a> to start it when you log in.</p>
-      </article>
-      <article id="android">
-        <h3>Android</h3><p class="note">{{ $av }}, Android 8 or later</p>
-        <p><a class="btn main" href="{{ $al }}/plusboard-{{ $av }}.apk">Download for Android</a></p>
-        <ol><li>Open the APK on the phone and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture, so it can send what you copy in any app.</li></ol>
-        <p class="note">Not on Google Play yet.</p>
-      </article>
-    </div>
+      <a class="btn main" data-name="Install on Linux" aria-label="Download for Linux" href="{{ $dl }}/plusboard-{{ $dv }}-arch-amd64">Download</a>
+    </article>
     <div class="pair">
-      <div><h2>Pair them<span class="dim">once.</span></h2><p>After that, your devices check each other and everything you copy travels encrypted.</p></div>
+      <div><h2>Pair them once</h2><p>After that, your devices check each other and everything you copy travels encrypted.</p></div>
       <div>
         <details name="pair" open><summary>Phone and Windows PC</summary><ol><li>On the PC, open <code>%APPDATA%\plusboard\certs\android-client.png</code>. Anyone with this QR code can connect, so do not share it.</li><li>On the phone, tap Scan client secret and point it at the screen.</li><li>Turn on TLS on the phone. Copy something.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">Full guide</a></p></details>
         <details name="pair"><summary>Phone and Linux PC</summary><ol><li>Make the certificates. The last command shows a QR code in the terminal:<div class="cmds"><pre><code>plusboard cert init
@@ -87,8 +59,8 @@ plusboard cert qr --name phone --type client</code></pre><button class="js-only"
 
 <section class="safe">
   <div class="wrap">
-    <div><h2>Device to device.<span class="dim">No cloud. No account.</span></h2>
-      <p>There is no Plusboard server on the internet. What you copy goes over your own network, or over Wi-Fi Direct when there is no router.</p>
+    <div><h2>Nothing leaves your network</h2>
+      <p>There is no Plusboard server on the internet. What you copy goes from device to device, or over Wi-Fi Direct when there is no router.</p>
       <p>Pair your devices before you use a network you share with others. Without pairing, what you copy is sent as plain text.</p></div>
     <figure><pre><code><span class="dim">$</span> plusboard status
 <span class="dim">device:   desktop

@@ -13,6 +13,11 @@
 .keys{position:absolute;left:var(--keys-left,84px);top:var(--keys,1680px);display:flex;gap:14px}
 .keys kbd{min-width:84px;padding:18px 24px;text-align:center;font:600 34px/1.2 "Inter Variable",sans-serif;border-radius:16px;color:#fff;background:color-mix(in srgb,#2a62c9 calc(var(--d)*100%),#232325);border:1px solid #fbfbfd24;transform:translateY(calc(var(--d)*4px));box-shadow:0 calc(6px - var(--d)*5px) 0 #0f0f10}
 
+.corner .keys{left:auto;right:0;top:-128px;bottom:auto}
+.line{position:absolute;left:var(--line-left,84px);right:var(--line-left,84px);top:var(--line,80px);font-family:"M PLUS 1",sans-serif;font-size:80px;line-height:1.16;font-weight:650;letter-spacing:-.03em}
+.line>div{text-wrap:balance}.line span{display:inline-block}.line .dim{color:#8b8b8d}
+.says{font-family:"M PLUS 1",sans-serif;font-size:54px;line-height:1;font-weight:650;letter-spacing:-.02em;white-space:nowrap}.says span+span{position:absolute;left:0;top:0}
+
 .win,.tel,.chat3{overflow:hidden;background:#151617;border:1.5px solid #fbfbfd1f;box-shadow:0 70px 140px #000000b3,inset 0 1px 0 #fbfbfd1c}
 .win{border-radius:22px}.win.windows{border-radius:16px}
 .win>header{display:flex;align-items:center;height:84px;padding:0 30px;background:#1b1c1d;border-bottom:1.5px solid #fbfbfd12;font-size:29px}.win>header b{font-weight:550;color:#dedee0}
@@ -49,7 +54,7 @@
 .code3 u{text-decoration:underline wavy #ff6b6b 3px;text-underline-offset:9px}
 .lines{font-size:36px;line-height:62px;font-weight:500;white-space:pre}.lines .k{color:#cfe0ff}.lines .c{color:#b3cdfa}
 .tty{padding:38px 40px;font-size:35px;line-height:60px;font-weight:500;white-space:pre;color:#c0c0c2}.tty .ps{color:#89898b}.tty .w{color:#eeeef0}
-.clip3{color:#ffffff;transform-origin:0 0}.clip3>i{position:absolute;inset:-14px -26px;border-radius:18px;background:#2a62c9;border:2px solid #4a86ee;box-shadow:0 60px 120px #000000a6,0 0 90px #2a62c966}.clip3>div{position:relative}.clip3.pic>i{inset:-6px;border-width:4px}
+.clip3{color:#ffffff;transform-origin:0 0}.clip3>i{position:absolute;inset:-14px -26px;border-radius:18px;background:#2a62c9;border:2px solid #4a86ee;box-shadow:0 60px 120px #000000a6}.clip3>div{position:relative}.clip3.pic>i{inset:-6px;border-width:4px}
 
 .chat3{width:1000px;height:1420px;border-radius:44px;background:#0c1419}
 .chat3 header{position:relative;z-index:1;display:flex;align-items:center;gap:26px;height:150px;padding:0 40px;background:#1b252b;font-size:42px;font-weight:600}.chat3 header i{background:#31424b}
