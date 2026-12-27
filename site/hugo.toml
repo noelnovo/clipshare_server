@@ -8,8 +8,8 @@ relativeURLs = true
 disableKinds = ["taxonomy", "term", "RSS"]
 
 [params]
-desktopRepo = "https://github.com/noelnovo/clipshare_server"
-androidRepo = "https://github.com/noelnovo/clipshare_android"
+desktopRepo = "https://github.com/noelnovo/plusboard_server"
+androidRepo = "https://github.com/noelnovo/plusboard_android"
 
 [markup.goldmark.renderHooks.link]
 useEmbedded = "always"

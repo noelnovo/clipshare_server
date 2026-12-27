@@ -24,14 +24,14 @@ func Trust(dir, foreignPath string) error {
 	localPath := filepath.Join(dir, CaCertFile)
 	localData, err := os.ReadFile(localPath)
 	if err != nil {
-		return fmt.Errorf("read local %s: %w (run 'clipshare cert init' first)", CaCertFile, err)
+		return fmt.Errorf("read local %s: %w (run 'plusboard cert init' first)", CaCertFile, err)
 	}
 	localCerts, err := parseAllCerts(localData)
 	if err != nil {
 		return fmt.Errorf("parse local %s: %w", CaCertFile, err)
 	}
 	if len(localCerts) == 0 {
-		return fmt.Errorf("no CA found in %s (run 'clipshare cert init' first)", CaCertFile)
+		return fmt.Errorf("no CA found in %s (run 'plusboard cert init' first)", CaCertFile)
 	}
 
 	foreignData, err := os.ReadFile(foreignPath)

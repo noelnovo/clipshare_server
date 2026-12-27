@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/protocol"
 )
 
 func newEchoTestServer(got *[]string) *Server {

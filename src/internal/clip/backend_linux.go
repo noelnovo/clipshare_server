@@ -8,8 +8,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
 )
 
 // backend abstracts the underlying clipboard mechanism (Wayland or X11).
@@ -208,7 +208,7 @@ func runStdin(name string, args []string, text string) error {
 	cmd.Stdin = strings.NewReader(text)
 
 	var stderrFile *os.File
-	if f, err := os.CreateTemp("", "clipshare-stderr-*"); err == nil {
+	if f, err := os.CreateTemp("", "plusboard-stderr-*"); err == nil {
 		stderrFile = f
 		cmd.Stderr = f
 		defer func() {

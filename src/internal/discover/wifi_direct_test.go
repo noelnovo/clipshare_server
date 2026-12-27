@@ -4,7 +4,7 @@ import (
 	"net"
 	"testing"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 func TestMatchesWiFiDirectInterface(t *testing.T) {
@@ -40,8 +40,8 @@ func TestSanitizeHost(t *testing.T) {
 	if got := sanitizeHost("My Laptop!"); got != "my-laptop" {
 		t.Errorf("sanitizeHost() = %q, want my-laptop", got)
 	}
-	if got := sanitizeHost(" "); got != "clipshare" {
-		t.Errorf("sanitizeHost(blank) = %q, want clipshare", got)
+	if got := sanitizeHost(" "); got != "plusboard" {
+		t.Errorf("sanitizeHost(blank) = %q, want plusboard", got)
 	}
 }
 

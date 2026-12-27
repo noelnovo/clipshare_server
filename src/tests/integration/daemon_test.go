@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/tests/integration/client"
+	"plusboard/src/tests/integration/client"
 )
 
 func TestDaemonNoTLS(t *testing.T) {

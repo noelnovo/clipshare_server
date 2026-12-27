@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 type flags struct {

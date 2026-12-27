@@ -149,7 +149,7 @@ func (n *clipboardNotifier) pump(ready chan<- error) {
 	defer runtime.UnlockOSThread()
 
 	className, err := syscall.UTF16PtrFromString(
-		fmt.Sprintf("clipshare-clip-notify-%d-%d", os.Getpid(), notifierSeq.Add(1)))
+		fmt.Sprintf("plusboard-clip-notify-%d-%d", os.Getpid(), notifierSeq.Add(1)))
 	if err != nil {
 		ready <- err
 		return
@@ -175,8 +175,8 @@ func (n *clipboardNotifier) pump(ready chan<- error) {
 		0,                                  // lpWindowName
 		0,                                  // dwStyle
 		0, 0, 0, 0,                         // X, Y, width, height
-		hwndMessage,                        // hWndParent: message-only window
-		0,                                  // hMenu
+		hwndMessage, // hWndParent: message-only window
+		0,           // hMenu
 		hInstance,
 		0, // lpParam
 	)

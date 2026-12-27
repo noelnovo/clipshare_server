@@ -5,8 +5,8 @@ import (
 
 	"golang.design/x/clipboard"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
 )
 
 type winClip struct {

@@ -9,7 +9,7 @@ import (
 
 	"github.com/testcontainers/testcontainers-go"
 
-	"clipshare/src/tests/integration/client"
+	"plusboard/src/tests/integration/client"
 )
 
 // containerLogs returns the container's combined log output.

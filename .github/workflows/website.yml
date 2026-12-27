@@ -1,6 +1,6 @@
 name: Website
 
-# Builds the site from docs/ in this repository and in clipshare_android.
+# Builds the site from docs/ in this repository and in plusboard_android.
 # Pull requests only build. Changes in the Android repository are picked up by
 # the daily run, or straight away with "Run workflow".
 on:
@@ -35,7 +35,7 @@ jobs:
       - name: Checkout Android docs
         uses: actions/checkout@v4
         with:
-          repository: noelnovo/clipshare_android
+          repository: noelnovo/plusboard_android
           ref: main
           path: site/.android
           sparse-checkout: docs

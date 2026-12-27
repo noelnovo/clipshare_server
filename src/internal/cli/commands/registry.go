@@ -1,14 +1,14 @@
 package commands
 
 import (
-	"clipshare/src/internal/cli/commands/cert"
-	"clipshare/src/internal/cli/commands/configcmd"
-	"clipshare/src/internal/cli/commands/daemon"
-	"clipshare/src/internal/cli/commands/send"
-	"clipshare/src/internal/cli/commands/status"
-	"clipshare/src/internal/cli/commands/watch"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/cli/commands/cert"
+	"plusboard/src/internal/cli/commands/configcmd"
+	"plusboard/src/internal/cli/commands/daemon"
+	"plusboard/src/internal/cli/commands/send"
+	"plusboard/src/internal/cli/commands/status"
+	"plusboard/src/internal/cli/commands/watch"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/log"
 )
 
 // Command is a CLI subcommand that does not need a loaded config.

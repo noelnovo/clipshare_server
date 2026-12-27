@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 func TestInitCreatesCA(t *testing.T) {

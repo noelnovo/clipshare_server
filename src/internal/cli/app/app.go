@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 
-	"clipshare/src/internal/api"
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/discover"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/websocket"
+	"plusboard/src/internal/api"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/discover"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/websocket"
 )
 
 // App wires together the clipboard, WebSocket server, localhost API, peer
@@ -134,7 +134,7 @@ func (a *App) Run(ctx context.Context, opts RunOptions) error {
 	if a.cfg.TLS.Enabled {
 		proto = consts.SchemeWSS
 	}
-	log.Infof("clipshare %s running as %q (%s %s:%d, api %s:%d)",
+	log.Infof("plusboard %s running as %q (%s %s:%d, api %s:%d)",
 		a.version, a.cfg.DeviceName, proto,
 		a.cfg.Server.Bind, a.cfg.Server.Port,
 		a.cfg.API.Bind, a.cfg.API.Port)

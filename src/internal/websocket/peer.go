@@ -13,13 +13,13 @@ import (
 
 	"github.com/coder/websocket"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/protocol"
 )
 
-// PeerClient connects out to a remote clipshare daemon (desktop-to-desktop).
+// PeerClient connects out to a remote plusboard daemon (desktop-to-desktop).
 type PeerClient struct {
 	srv        *Server
 	conn       *websocket.Conn

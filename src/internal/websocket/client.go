@@ -7,7 +7,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 // Client represents a connected peer.

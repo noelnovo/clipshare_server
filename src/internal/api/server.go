@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/log"
 )
 
 // Server serves the localhost control API.

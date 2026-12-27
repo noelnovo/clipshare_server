@@ -60,10 +60,10 @@ exit 3
 }
 
 func TestRunStdinMissingToolFails(t *testing.T) {
-	if _, err := exec.LookPath("definitely-not-installed-clipshare"); err == nil {
+	if _, err := exec.LookPath("definitely-not-installed-plusboard"); err == nil {
 		t.Skip("unexpectedly found fake tool name")
 	}
-	if err := runStdin("definitely-not-installed-clipshare", nil, "x"); err == nil {
+	if err := runStdin("definitely-not-installed-plusboard", nil, "x"); err == nil {
 		t.Fatal("expected error for missing binary")
 	}
 }

@@ -1,12 +1,12 @@
-// Package status implements the `clipshare status` subcommand.
+// Package status implements the `plusboard status` subcommand.
 package status
 
 import (
 	"fmt"
 
-	"clipshare/src/internal/api"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/api"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
 )
 
 // Command shows the running daemon's status and connected clients.

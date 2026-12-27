@@ -13,7 +13,7 @@ func List(dir string) (string, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return "", fmt.Errorf("no certs directory at %s (run 'clipshare cert init')", dir)
+			return "", fmt.Errorf("no certs directory at %s (run 'plusboard cert init')", dir)
 		}
 		return "", err
 	}

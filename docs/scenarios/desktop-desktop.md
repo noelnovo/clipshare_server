@@ -8,8 +8,8 @@ Windows ↔ Windows, Windows ↔ Linux, and Linux ↔ Linux over LAN using stati
 Both daemons share one CA. Each needs a server/client-capable identity:
 
 ```sh
-clipshare cert issue --name desktop-a --type server
-clipshare cert issue --name desktop-b --type server
+plusboard cert issue --name desktop-a --type server
+plusboard cert issue --name desktop-b --type server
 ```
 
 Each config:

@@ -11,9 +11,9 @@
   {{- $path.SetInMap "guides" $k (strings.TrimPrefix "/" (site.GetPage $p).RelPermalink) }}
 {{- end }}
 {{- $files := dict
-  "windows" (dict "name" "Get the installer" "note" (printf "Version %s, 64-bit." $dv) "url" (printf "%s/clipshare-%s-windows-installer.exe" $dl $dv) "more" (dict "name" "Program only" "url" (printf "%s/clipshare-%s-windows-amd64.exe" $dl $dv)))
-  "linux" (dict "name" "Get the program" "note" (printf "Version %s, built for Arch, 64-bit." $dv) "url" (printf "%s/clipshare-%s-arch-amd64" $dl $dv) "more" (dict "name" "Alpine build" "url" (printf "%s/clipshare-%s-alpine-amd64" $dl $dv)))
-  "android" (dict "name" "Get the APK" "note" (printf "Version %s. Not on Google Play yet." $av) "url" (printf "%s/clipshare-%s.apk" $al $av)) }}
+  "windows" (dict "name" "Get the installer" "note" (printf "Version %s, 64-bit." $dv) "url" (printf "%s/plusboard-%s-windows-installer.exe" $dl $dv) "more" (dict "name" "Program only" "url" (printf "%s/plusboard-%s-windows-amd64.exe" $dl $dv)))
+  "linux" (dict "name" "Get the program" "note" (printf "Version %s, built for Arch, 64-bit." $dv) "url" (printf "%s/plusboard-%s-arch-amd64" $dl $dv) "more" (dict "name" "Alpine build" "url" (printf "%s/plusboard-%s-alpine-amd64" $dl $dv)))
+  "android" (dict "name" "Get the APK" "note" (printf "Version %s. Not on Google Play yet." $av) "url" (printf "%s/plusboard-%s.apk" $al $av)) }}
 <section class="hero" id="top" data-room="home">
   <div class="wrap hero-grid">
     <div class="panel home" data-panel="home">
@@ -43,7 +43,7 @@
         <li><div><h3>{{ . | title }}</h3><p>{{ $f.note }}</p></div><a class="btn main" href="{{ $f.url }}">{{ $f.name }}</a></li>{{ end }}
       </ul>
     </div>
-    <p class="fine">Plusboard is a free alpha. It was called ClipShare until now, so the current files and the installed app still have that name. Checksums: <a href="{{ $dl }}/checksums.txt">desktop</a>, <a href="{{ $al }}/checksums.txt">Android</a>.</p>
+    <p class="fine">Plusboard is a free alpha. It was called ClipShare before. Update all your devices: Plusboard does not find ClipShare. Checksums: <a href="{{ $dl }}/checksums.txt">desktop</a>, <a href="{{ $al }}/checksums.txt">Android</a>.</p>
   </div>
 </section>
 

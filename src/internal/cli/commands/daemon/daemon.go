@@ -1,4 +1,4 @@
-// Package daemon implements the `clipshare daemon` subcommand.
+// Package daemon implements the `plusboard daemon` subcommand.
 package daemon
 
 import (
@@ -6,9 +6,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"clipshare/src/internal/cli/app"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/version"
+	"plusboard/src/internal/cli/app"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/version"
 )
 
 // Command runs the persistent server + clipboard watcher.

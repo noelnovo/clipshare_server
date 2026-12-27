@@ -1,20 +1,20 @@
 # Desktop configuration
 
-This document is the reference for every configuration option in the ClipShare
+This document is the reference for every configuration option in the Plusboard
 server. There is only one config file; it lives at:
 
 On Linux and other Unix systems:
 
 ```text
-$HOME/.config/clipshare/config.toml
+$HOME/.config/plusboard/config.toml
 ```
 
-On Windows, the default is `%APPDATA%\clipshare\config.toml`. The
-`CLIPSHARE_CONFIG` environment variable can still override the default on any
+On Windows, the default is `%APPDATA%\plusboard\config.toml`. The
+`PLUSBOARD_CONFIG` environment variable can still override the default on any
 platform.
 
-- Generate the default file with `clipshare config --init`.
-- Re-save the current effective config with `clipshare config`.
+- Generate the default file with `plusboard config --init`.
+- Re-save the current effective config with `plusboard config`.
 - A missing file silently falls back to defaults; the file and its directory
   are created with `0700` permissions.
 
@@ -51,7 +51,7 @@ It only has effect when `connection.mode = "discover"`.
 
 | key | type | default | description |
 |-----|------|---------|-------------|
-| `discovery.mdns` | bool | `true` | Advertise via mDNS as `_clipshare._tcp`. |
+| `discovery.mdns` | bool | `true` | Advertise via mDNS as `_plusboard._tcp`. |
 | `discovery.beacon` | bool | `true` | Send UDP broadcast beacons. |
 | `discovery.beacon_port` | int | `40404` | UDP beacon destination port. Must match the Android client's "Beacon port" setting if changed. |
 | `discovery.beacon_addr` | string | `"255.255.255.255"` | UDP beacon destination address. |
@@ -61,7 +61,7 @@ It only has effect when `connection.mode = "discover"`.
 On Windows, the daemon advertises as a Wi-Fi Direct peer and autonomous group
 owner using the Windows Wi-Fi Direct API. An Android client can discover the
 Windows computer by its Windows computer name, form a P2P group, and connect to
-the daemon's WebSocket listener on TCP `40403`. The ordinary `_clipshare._tcp`
+the daemon's WebSocket listener on TCP `40403`. The ordinary `_plusboard._tcp`
 mDNS advertisement also starts on the P2P interface after the group is formed.
 
 On Linux, the daemon still advertises only on a Wi-Fi Direct interface that
@@ -73,7 +73,7 @@ name instead of that service-record exchange.
 
 #### Require mTLS for Wi-Fi Direct
 
-ClipShare's TLS setting applies to the daemon's WebSocket endpoint on **all**
+Plusboard's TLS setting applies to the daemon's WebSocket endpoint on **all**
 transports (LAN and Wi-Fi Direct); there is not a separate P2P port or TLS
 setting. Enable it on the server before connecting an Android client:
 
@@ -92,38 +92,38 @@ verify_hostname = false
 
 The Windows installer configures the P2P firewall rule. On a fresh Windows
 installation it also creates the private CA, server identity, and a client
-certificate QR at `%APPDATA%\clipshare\certs\android-client.png`; scan that QR
+certificate QR at `%APPDATA%\plusboard\certs\android-client.png`; scan that QR
 from the Android client's **Scan client secret** setting. Existing Windows
 configurations are preserved during upgrades, so enable TLS explicitly if the
 existing config has it off.
 
 Windows classifies the Wi-Fi Direct interface as a Public network. If a previous
-firewall prompt for `clipshare.exe` was declined, Windows may have created a
+firewall prompt for `plusboard.exe` was declined, Windows may have created a
 **Block** rule for the Public profile, which takes precedence over the allow
 rules and makes TCP `40403` time out even though the P2P group is formed. The
-installer removes that block rule and adds a `ClipShare daemon` allow rule. For
+installer removes that block rule and adds a `Plusboard daemon` allow rule. For
 an existing install, check and remove it manually:
 
 ```powershell
-netsh advfirewall firewall show rule name="clipshare.exe" verbose
-netsh advfirewall firewall delete rule name="clipshare.exe" dir=in action=block program="$env:LOCALAPPDATA\ClipShare\clipshare.exe"
-netsh advfirewall firewall add rule name="ClipShare daemon" dir=in action=allow program="$env:LOCALAPPDATA\ClipShare\clipshare.exe" profile=any
+netsh advfirewall firewall show rule name="plusboard.exe" verbose
+netsh advfirewall firewall delete rule name="plusboard.exe" dir=in action=block program="$env:LOCALAPPDATA\Plusboard\plusboard.exe"
+netsh advfirewall firewall add rule name="Plusboard daemon" dir=in action=allow program="$env:LOCALAPPDATA\Plusboard\plusboard.exe" profile=any
 ```
 
 For an existing Windows or Linux server, create one CA and issue the server and
 Android client certificates from that server's config directory:
 
 ```sh
-clipshare cert init                                  # only if this server has no CA yet
-clipshare cert issue --name desktop --type server
-clipshare cert issue --name pixel-9 --type client
-clipshare cert qr --name pixel-9 --type client --out pixel-9-client.png
+plusboard cert init                                  # only if this server has no CA yet
+plusboard cert issue --name desktop --type server
+plusboard cert issue --name pixel-9 --type client
+plusboard cert qr --name pixel-9 --type client --out pixel-9-client.png
 ```
 
 Do not run `cert init` again if you already have certificates; existing clients
 trust the current CA. Enable `tls.enabled = true` in the daemon config and
 restart it. Import `pixel-9-client.png` with **Scan client secret** (or export
-the `.p12` with `clipshare cert export` and select it in the app). The Android
+the `.p12` with `plusboard cert export` and select it in the app). The Android
 client's TLS switch must also be on. The imported bundle contains the client's
 private key, its CA-signed client certificate, and the server CA; the server
 rejects clients without a certificate signed by that CA.
@@ -155,7 +155,7 @@ enabled = true
 interfaces = ["my-p2p-interface"]
 ```
 
-Wi-Fi Direct link encryption does not replace ClipShare authentication. The
+Wi-Fi Direct link encryption does not replace Plusboard authentication. The
 Android app requires mTLS for its Wi-Fi Direct WebSocket connections; enable
 `tls.enabled` on the server and issue/import a client identity. Set
 `tls.verify_hostname = false` when the P2P address is dynamically assigned.
@@ -173,9 +173,9 @@ previous hardcoded values; change only if you know you need to.
 | `timing.peer_backoff_initial` | duration | `"1s"` | Initial reconnect delay for outbound peers. |
 | `timing.peer_backoff_max` | duration | `"30s"` | Max reconnect delay for outbound peers. |
 | `timing.echo_window` | duration | `"30s"` | How long loop-protection remembers the last local broadcast. |
-| `timing.one_shot_timeout` | duration | `"120s"` | How long `clipshare send` (one-shot) waits for a client. |
+| `timing.one_shot_timeout` | duration | `"120s"` | How long `plusboard send` (one-shot) waits for a client. |
 | `timing.one_shot_grace` | duration | `"5s"` | How long a one-shot server stays up after delivering. |
-| `timing.watch_remote_timeout` | duration | `"120s"` | Default timeout for `clipshare watch`. |
+| `timing.watch_remote_timeout` | duration | `"120s"` | Default timeout for `plusboard watch`. |
 
 ### Clipboard (Linux only)
 
@@ -240,7 +240,7 @@ backend = "xclip"
 
 ### Fixed values
 
-- Service type `_clipshare._tcp` and WebSocket path `/ws` are not configurable.
+- Service type `_plusboard._tcp` and WebSocket path `/ws` are not configurable.
 - The beacon advertises `name`, `port`, and `tls` only — the shared token is
   deliberately **not** broadcast (plaintext leak on the LAN).
 
@@ -292,18 +292,18 @@ When `tls.enabled = true`:
   still runs — only a certificate signed by the shared CA is accepted.
 - The UDP beacon advertises `tls=true` so clients automatically use `wss://`.
 
-Generate the CA and certificates with the `clipshare cert` subcommands:
+Generate the CA and certificates with the `plusboard cert` subcommands:
 
 ```sh
-clipshare cert init                                   # create the private CA
-clipshare cert issue --name desktop --type server     # server cert (auto SAN IPs)
-clipshare cert issue --name phone1  --type client     # phone client cert
-clipshare cert export --name phone1 --type client     # -> phone1-client.p12
-clipshare cert qr --name phone1 --type client         # print a QR the app can scan
+plusboard cert init                                   # create the private CA
+plusboard cert issue --name desktop --type server     # server cert (auto SAN IPs)
+plusboard cert issue --name phone1  --type client     # phone client cert
+plusboard cert export --name phone1 --type client     # -> phone1-client.p12
+plusboard cert qr --name phone1 --type client         # print a QR the app can scan
 ```
 
 Import the `.p12` (or scan the QR) on the phone. Set the same values for
-`tls.ca`/`tls.cert`/`tls.key` here. The `.p12` password is `clipshare`
+`tls.ca`/`tls.cert`/`tls.key` here. The `.p12` password is `plusboard`
 (exported in the legacy 3DES PKCS#12 format for Android compatibility — treat
 the file like a secret).
 
@@ -312,7 +312,7 @@ Each daemon can keep its own CA so already-paired Android clients stay valid,
 and additionally trust a peer's CA for the daemon-to-daemon link:
 
 ```sh
-clipshare cert trust /path/to/peer/certs/ca.pem   # append peer's CA to local ca.pem
+plusboard cert trust /path/to/peer/certs/ca.pem   # append peer's CA to local ca.pem
 ```
 
 The foreign CA is appended to the local `ca.pem` (kept as the first
@@ -338,7 +338,7 @@ hostname matching.)
 
 | variable | description |
 |----------|-------------|
-| `CLIPSHARE_CONFIG` | Full path to the config file, overriding the default location. |
+| `PLUSBOARD_CONFIG` | Full path to the config file, overriding the default location. |
 
 ## Example config
 
@@ -390,9 +390,9 @@ watch_remote_timeout = "120s"
 
 [tls]
 enabled = false
-ca = "/home/you/.config/clipshare/certs/ca.pem"
-cert = "/home/you/.config/clipshare/certs/server.pem"
-key = "/home/you/.config/clipshare/certs/server.key"
+ca = "/home/you/.config/plusboard/certs/ca.pem"
+cert = "/home/you/.config/plusboard/certs/server.pem"
+key = "/home/you/.config/plusboard/certs/server.key"
 verify_hostname = true
 ```
 
@@ -400,7 +400,7 @@ verify_hostname = true
 
 - **Loop protection:** the daemon never rebroadcasts content it wrote to the
   clipboard itself (received images/text are not echoed back).
-- `clipshare daemon --no-watch` disables the outgoing clipboard watcher: the
+- `plusboard daemon --no-watch` disables the outgoing clipboard watcher: the
   daemon still receives and writes remote content, but never broadcasts local
   changes.
 - The clipboard backend requires `wl-copy`/`wl-paste` (Wayland) or

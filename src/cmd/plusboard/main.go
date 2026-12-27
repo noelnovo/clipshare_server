@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"clipshare/src/internal/cli"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/cli"
+	"plusboard/src/internal/log"
 )
 
 func main() {

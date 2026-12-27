@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/log"
 )
 
 // eventSettleDelay lets a burst of clipboard-change notifications die down

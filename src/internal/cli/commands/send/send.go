@@ -1,4 +1,4 @@
-// Package send implements the `clipshare send` subcommand.
+// Package send implements the `plusboard send` subcommand.
 package send
 
 import (
@@ -11,14 +11,14 @@ import (
 	"syscall"
 	"time"
 
-	"clipshare/src/internal/api"
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/discover"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/version"
-	"clipshare/src/internal/websocket"
+	"plusboard/src/internal/api"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/discover"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/version"
+	"plusboard/src/internal/websocket"
 )
 
 // Command pushes text (or the current clipboard) to peers. It sends via the

@@ -5,7 +5,7 @@ package discover
 import (
 	"context"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 func startPlatformWiFiDirect(context.Context, *config.Config) error {

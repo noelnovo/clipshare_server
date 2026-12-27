@@ -1,4 +1,4 @@
-# ClipShare Documentation
+# Plusboard Documentation
 
 - [Configuration](configuration.md) — full reference for the server config
   (`config.toml`), connection modes, and mutual TLS.
@@ -17,12 +17,12 @@
 ## Website and release notes
 
 The website in [`site/`](../site) is built from this directory and from `docs/`
-in `clipshare_android`. To add release notes, create `docs/releases/<version>.md`
+in `plusboard_android`. To add release notes, create `docs/releases/<version>.md`
 in the repository being released, with `version`, `date` and `summary` in the
 front matter. The release workflow stops if that file is missing and uses it as
 the text of the GitHub release.
 
-To see the site locally, clone `clipshare_android` into `site/.android`, then run
+To see the site locally, clone `plusboard_android` into `site/.android`, then run
 `npm ci --ignore-scripts` and `hugo server` in `site/`. The rooms on the home
 page are listed in `site/data/rooms.toml`. The promo videos are in `promo/`: run
 `./render.sh` there. `audio.sh` downloads the music, which is not in this repository.

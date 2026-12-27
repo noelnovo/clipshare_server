@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/tests/integration/client"
+	"plusboard/src/tests/integration/client"
 )
 
 func TestSendOneShot(t *testing.T) {

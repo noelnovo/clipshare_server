@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/protocol"
 )
 
 // Broadcast sends clipboard content to every connected client except the

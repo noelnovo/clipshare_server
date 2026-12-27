@@ -6,8 +6,8 @@ import (
 	"hash/fnv"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/consts"
 )
 
 // ContentMsg converts clip.Content into a wire ClipboardMsg.
