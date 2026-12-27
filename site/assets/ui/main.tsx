@@ -4,16 +4,16 @@ import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { CaseScene, Keys, SCENES, WIDE_HEIGHT, wideWidth, type CaseId, type Times } from "./scene"
 
-const HOLD = 70, PLAIN: Times = { copy: 120, land: 225, hit: 258, end: 440 }, TIMES: Record<CaseId, Times> = { login: PLAIN, command: PLAIN, screenshot: { shot: 100, copy: 440, land: 545, hit: 580, end: 790 } }
+const HOLD = 70, PLAIN: Times = { copy: 90, land: 195, hit: 228, end: 410 }, TIMES: Record<CaseId, Times> = { login: PLAIN, command: PLAIN, screenshot: { shot: 80, copy: 420, land: 525, hit: 560, end: 770 } }
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
 type Item = { box: HTMLElement; id: CaseId }
 const items: Item[] = [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((box) => ({ box, id: box.dataset.scene as CaseId }))
 
-function Stage({ item: { box, id }, playing, start, onEnd, onSeen, onPress }: { item: Item; playing: boolean; start: number; onEnd: () => void; onSeen: (seen: boolean) => void; onPress: () => void }) {
+function Stage({ item: { box, id }, playing, start, onEnd, onSeen, onPress }: { item: Item; playing: boolean; start: number; onEnd: () => void; onSeen: (part: number) => void; onPress: () => void }) {
   const [size, setSize] = useState({ w: 0, h: 0 }), both = size.w > 700, t = TIMES[id], last = t.end, keys = SCENES[id].keys
-  const [f, setF] = useState(calm ? 1e4 : 0), clock = useRef(f)
+  const [f, setF] = useState(0), clock = useRef(f)
   useEffect(() => {
-    const r = new ResizeObserver(() => setSize({ w: box.clientWidth, h: box.clientHeight })), i = new IntersectionObserver(([e]) => onSeen(e.isIntersecting), { threshold: 0.55 })
+    const r = new ResizeObserver(() => setSize({ w: box.clientWidth, h: box.clientHeight })), i = new IntersectionObserver(([e]) => onSeen(e.intersectionRatio), { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] })
     r.observe(box); i.observe(box)
     return () => { r.disconnect(); i.disconnect() }
   }, [])
@@ -30,7 +30,7 @@ function Stage({ item: { box, id }, playing, start, onEnd, onSeen, onPress }: { 
   const at = Math.min(f, last), scale = both ? size.w / (wideWidth(id) + 200) : Math.min(size.w / 1080, size.h / 1200), h = size.h / scale
   return <>
     <div className={both ? "scene both" : "scene"} aria-hidden="true" style={{ right: "auto", bottom: "auto", width: size.w / scale, height: h, transform: `scale(${scale})`, transformOrigin: "0 0", "--mid": `${both ? WIDE_HEIGHT / 2 + 20 : h / 2}px` } as CSSProperties}>
-      <CaseScene id={id} f={at} t={t} view={both ? "wide" : "run"} />
+      <CaseScene id={id} f={at} t={t} view={both ? "wide" : "run"} calm={calm} />
       {!both && <>{keys[0] && <Keys names={keys[0]} f={at} at={t.copy} />}{keys[1] && <Keys names={keys[1]} f={at} at={t.hit} />}</>}
     </div>
     <button className="play" type="button" onClick={onPress} aria-label={`${playing ? "Pause" : "Play"}: ${box.dataset.name}`}>{playing ? "Pause" : "Play"}</button>
@@ -38,13 +38,15 @@ function Stage({ item: { box, id }, playing, start, onEnd, onSeen, onPress }: { 
 }
 
 function App() {
-  const [now, setNow] = useState(-1), [seen, setSeen] = useState<boolean[]>([]), [starts, setStarts] = useState<number[]>([]), [stopped, setStopped] = useState(calm)
+  const [now, setNow] = useState(-1), [seen, setSeen] = useState<number[]>(items.map(() => 0)), [starts, setStarts] = useState<number[]>([]), [stopped, setStopped] = useState(false)
   const play = (i: number) => { setNow(i); setStarts((s) => { const n = [...s]; n[i] = (n[i] || 0) + 1; return n }) }
-  /* The next one in sight, or the same one again. */
-  const next = (i: number) => { if (calm) return setStopped(true); for (let k = 1; k <= items.length; k++) { const n = (i + k) % items.length; if (seen[n]) return play(n) } setNow(-1) }
-  useEffect(() => { if (!stopped && !seen[now]) { const n = seen.indexOf(true); if (n < 0) setNow(-1); else play(n) } }, [seen, stopped])
-  return <>{items.map((item, i) => createPortal(<Stage item={item} playing={i === now && !stopped} start={starts[i] || 0} onEnd={() => next(i)} onSeen={(v) => setSeen((s) => { const n = [...s]; n[i] = v; return n })}
-    onPress={() => { if (i === now && !stopped) setStopped(true); else { setStopped(false); if (i !== now || calm) play(i) } }} />, item.box, item.id))}</>
+  const best = seen.indexOf(Math.max(...seen))
+  /* The one that shows most of itself plays, and it keeps playing while most of it is in sight. */
+  useEffect(() => { if (!stopped && best !== now && seen[best] >= 0.1 && !(seen[now] >= 0.6)) play(best) }, [seen, stopped])
+  /* At the end, the next one in sight, or the same one again. */
+  const next = (i: number) => { for (let k = 1; k <= items.length; k++) { const n = (i + k) % items.length; if (seen[n] >= 0.6 || n === i) return play(n) } }
+  return <>{items.map((item, i) => createPortal(<Stage item={item} playing={i === now && !stopped && seen[i] > 0} start={starts[i] || 0} onEnd={() => next(i)} onSeen={(v) => setSeen((s) => { const n = [...s]; n[i] = v; return n })}
+    onPress={() => { if (i === now && !stopped) setStopped(true); else { setStopped(false); if (i !== now) play(i) } }} />, item.box, item.id))}</>
 }
 document.documentElement.classList.add("js")
 createRoot(document.createElement("div")).render(<App />)

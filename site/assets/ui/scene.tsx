@@ -27,7 +27,7 @@ export function tween(f: number, xs: number[], ys: number[], ease = linear) {
 
 /* ---- camera: where it looks (x, y on the plane), how close it is (z), and the tilt ---- */
 export type Cam = { x: number; y: number; z: number; rx: number; ry: number; rz: number }
-export const fly = (f: number, keys: [number, Cam][]) => Object.fromEntries((["x", "y", "z", "rx", "ry", "rz"] as const).map((k) => [k, tween(f, keys.map((c) => c[0]), keys.map((c) => c[1][k]), soft)])) as Cam
+export const fly = (f: number, keys: [number, Cam][], ease = soft) => Object.fromEntries((["x", "y", "z", "rx", "ry", "rz"] as const).map((k) => [k, tween(f, keys.map((c) => c[0]), keys.map((c) => c[1][k]), ease)])) as Cam
 export function World({ cam, children, focus = [34, 74], blur }: { cam: Cam; children: ReactNode; focus?: [number, number]; blur?: boolean }) {
   const edge = (px: number, grow: number): CSSProperties => ({ backdropFilter: `blur(${px}px)`, maskImage: `linear-gradient(#000 ${focus[0] - 18 - grow}%,#0000 ${focus[0] - grow}%,#0000 ${focus[1] + grow}%,#000 ${focus[1] + 20 + grow}%)` })
   return <>
@@ -147,20 +147,22 @@ export const SCENES: Record<CaseId, Case> = {
 }
 type Lines = { at: string; need: string; done: string }
 /* "a" and "b" show one device at rest. "run" follows the clip from the first device to the second.
-   "wide" keeps the camera still with both devices in the picture. */
-export function CaseScene({ id, f, t, lang = "en", view = "run", blur, talk }: { id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run" | "wide"; blur?: boolean; talk?: [string, string] }) {
+   "wide" keeps the camera still with both devices in the picture.
+   "calm" is for people who turned animations off: things change place at once instead of flying there. */
+export function CaseScene({ id, f, t, lang = "en", view = "run", blur, talk, calm }: { calm?: boolean;  id: CaseId; f: number; t: Times; lang?: Lang; view?: "a" | "b" | "run" | "wide"; blur?: boolean; talk?: [string, string] }) {
   const c = SCENES[id], s: State = { talk, f, t, lang, blink: f % 60 < 34, copied: f >= t.copy, pasted: f >= t.hit, after: f - t.hit }, wide = view === "wide", moves = wide || view === "run", shot = t.shot
   const A = wide ? { x: 0, y: c.wide.y[0] } : { x: 0, y: 0 }, B = wide ? { x: c.wide.a[0] + GAP, y: c.wide.y[1] } : { x: shot === undefined ? 3000 : 1900, y: 320 } // where the devices stand
   const far = (cam: Cam, z: number, x = 0): Cam => ({ ...cam, z: cam.z + z, x: cam.x + x }), camB = { ...c.camB, x: c.camB.x + B.x, y: c.camB.y + B.y }
-  const lift = t.copy + 8, go = ramp(f, lift + 12, t.land, soft)
+  const move: Ease = calm ? (x) => (x < 0.5 ? 0 : 1) : soft
+  const lift = t.copy + 8, go = ramp(f, lift + 12, t.land, move)
   const before: [number, Cam][] = shot === undefined ? [[t.copy - 110, far(c.camA, -90, -40)]] : [[0, far(c.camA, -60)], [shot + 20, c.camA], [shot + 84, camB], [t.copy - 130, far(camB, 30)], [t.copy - 70, far(c.camA, -40)]]
-  const cam = wide ? { x: wideWidth(id) / 2, y: WIDE_HEIGHT / 2 - 90, z: 0, rx: 7, ry: tween(f, [t.copy, t.land], [-5, 5], soft), rz: 0 } : view === "run" ? fly(f, [...before, [t.copy, c.camA], [lift + 12, far(c.camA, -60)], [t.land, far(camB, -50, -30)], [t.hit, camB], [t.end, far(camB, 70, 20)]]) : (() => { const p = f / 300, k = view === "a" ? c.camA : camB; return far(k, -60 + 90 * p, view === "a" ? -40 + 40 * p : 30 - 30 * p) })()
-  const up = ramp(f, lift, lift + 30) * (1 - ramp(f, t.land - 20, t.hit + 6, soft)), size = mix(1, c.clip.scale, go)
+  const cam = wide ? { x: wideWidth(id) / 2, y: WIDE_HEIGHT / 2 - 90, z: 0, rx: 7, ry: calm ? 0 : tween(f, [t.copy, t.land], [-5, 5], soft), rz: 0 } : view === "run" ? fly(f, [...before, [t.copy, c.camA], [lift + 12, far(c.camA, -60)], [t.land, far(camB, -50, -30)], [t.hit, camB], [t.end, calm ? camB : far(camB, 70, 20)]], move) : (() => { const p = f / 300, k = view === "a" ? c.camA : camB; return far(k, -60 + 90 * p, view === "a" ? -40 + 40 * p : 30 - 30 * p) })()
+  const up = calm ? 0 : ramp(f, lift, lift + 30) * (1 - ramp(f, t.land - 20, t.hit + 6, soft)), size = mix(1, c.clip.scale, go)
   const top = (i: number) => { const at = i ? B : A; return blur && <div className="host" style={{ left: at.x + 6, top: at.y - 56 - (c.rise?.[i] ?? 0) }}><b>{c.hosts[i][0]}</b> · {c.hosts[i][1]}</div> }
   const keys = (i: number, at: number) => wide && c.keys[i] && <div className="corner" style={{ top: -(c.rise?.[i] ?? 0), width: c.wide[i ? "b" : "a"][0], height: c.wide[i ? "b" : "a"][1] }}><Keys names={c.keys[i]!} f={f} at={at} stay={50} /></div>
   const both = wide || shot !== undefined, away = both ? 1 : view === "run" ? 1 - ramp(f, t.land - 6, t.land + 10, linear) : view === "a" ? 1 : 0, near = both ? 1 : view === "a" ? 0 : view === "b" ? 1 : f > lift ? 1 : 0
   /* The phone that takes the photo is held in front of the laptop, on its side, and then goes to its place. */
-  const held = shot === undefined ? 0 : 1 - ramp(f, shot + 26, shot + 84, soft), shake = shot === undefined ? 0 : handShake(Math.min(f, shot))
+  const held = shot === undefined ? 0 : 1 - ramp(f, shot + 26, shot + 84, move), shake = calm || shot === undefined ? 0 : handShake(Math.min(f, shot))
   const hold = held ? `translate3d(${(A.x + 690 - B.x - 380) * held + shake * 7 * held}px,${(A.y + 560 - B.y - 680) * held - shake * 5 * held}px,${230 * held}px) rotate(${(-94 + shake * 0.4) * held}deg) scale(${1 - 0.36 * held})` : undefined
   return <World cam={cam} blur={blur}>
     {away > 0 && <>{top(0)}<div className="spot" style={{ left: A.x, top: A.y }}>{c.a(s)}{keys(0, t.copy)}</div></>}
