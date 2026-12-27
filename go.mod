@@ -1,4 +1,4 @@
-module clipshare
+module plusboard
 
 go 1.26.5
 

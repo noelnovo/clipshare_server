@@ -52,7 +52,7 @@ func Setup(level Level, file string) error {
 	}
 	stdlog.SetOutput(w)
 	stdlog.SetFlags(stdlog.LstdFlags | stdlog.Lmsgprefix)
-	stdlog.SetPrefix("[clipshare] ")
+	stdlog.SetPrefix("[plusboard] ")
 	current = level
 	return nil
 }

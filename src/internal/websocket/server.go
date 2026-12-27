@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/protocol"
 )
 
 // Server accepts WebSocket peers and brokers clipboard messages.

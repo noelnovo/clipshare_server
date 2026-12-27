@@ -1,5 +1,5 @@
-# Default ClipShare server configuration for the container image.
-# Mount your own config at /app/config.toml (or set CLIPSHARE_CONFIG) to
+# Default Plusboard server configuration for the container image.
+# Mount your own config at /app/config.toml (or set PLUSBOARD_CONFIG) to
 # override. Omitted keys fall back to the compiled-in defaults, e.g. device_name
 # defaults to the container hostname.
 
@@ -20,7 +20,7 @@ port = 40403
 bind = "0.0.0.0"
 
 # The control API is unauthenticated. It is bound to all interfaces here so
-# `clipshare send`/`status` work from the host against a published port. For a
+# `plusboard send`/`status` work from the host against a published port. For a
 # lock-down, bind it back to 127.0.0.1 or require a token on the WebSocket port.
 [api]
 port = 40405

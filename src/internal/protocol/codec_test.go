@@ -4,9 +4,9 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/protocol"
 )
 
 func TestContentMsgTextRoundTrip(t *testing.T) {

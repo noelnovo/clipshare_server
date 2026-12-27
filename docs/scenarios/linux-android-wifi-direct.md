@@ -20,10 +20,10 @@ verify_hostname = false
 ```
 
 ```sh
-clipshare cert init                                # once per CA
-clipshare cert issue --name "$(hostname)" --type server
-clipshare cert issue --name pixel-9 --type client
-clipshare cert qr --name pixel-9 --type client --out pixel-9-client.png
+plusboard cert init                                # once per CA
+plusboard cert issue --name "$(hostname)" --type server
+plusboard cert issue --name pixel-9 --type client
+plusboard cert qr --name pixel-9 --type client --out pixel-9-client.png
 ```
 
 Android imports the QR/`.p12`, enables **Wi-Fi Direct** + **TLS (wss)**,

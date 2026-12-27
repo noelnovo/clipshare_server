@@ -9,7 +9,7 @@ const (
 )
 
 const (
-	ServiceType = "_clipshare._tcp"
+	ServiceType = "_plusboard._tcp"
 )
 
 const (
@@ -28,5 +28,5 @@ const (
 
 const (
 	CertsDir    = "certs"
-	P12Password = "clipshare"
+	P12Password = "plusboard"
 )

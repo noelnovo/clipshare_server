@@ -8,7 +8,7 @@ import (
 )
 
 // QrBytes returns a compact QR payload body for importing a device identity
-// into the ClipShare app: the PKCS#8 key, leaf certificate and CA certificate
+// into the Plusboard app: the PKCS#8 key, leaf certificate and CA certificate
 // in DER, gzipped. The app decompresses this, rebuilds the PKCS#12 bundle
 // locally and auto-trusts the CA, so a single scan installs the private key
 // for mutual TLS and trusts the server.
@@ -40,14 +40,14 @@ func QrBytes(dir, name, kind string) ([]byte, error) {
 }
 
 // QrContent returns the QR payload for importing a device identity into the
-// ClipShare app: the "clipshare-p12:" prefix plus unpadded base64 of the
+// Plusboard app: the "plusboard-p12:" prefix plus unpadded base64 of the
 // compact gzipped envelope from QrBytes.
 func QrContent(dir, name, kind string) (string, error) {
 	qr, err := QrBytes(dir, name, kind)
 	if err != nil {
 		return "", err
 	}
-	return "clipshare-p12:" + base64.RawStdEncoding.EncodeToString(qr), nil
+	return "plusboard-p12:" + base64.RawStdEncoding.EncodeToString(qr), nil
 }
 
 // appendSeg appends data to dst with a big-endian u16 length prefix.

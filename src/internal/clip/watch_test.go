@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/internal/clip"
+	"plusboard/src/internal/clip"
 )
 
 type fakeClipboard struct {

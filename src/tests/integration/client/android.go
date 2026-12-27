@@ -13,12 +13,12 @@ import (
 
 	"github.com/coder/websocket"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/protocol"
 )
 
-// Android simulates the Android ClipShare client.
+// Android simulates the Android Plusboard client.
 type Android struct {
 	conn      *websocket.Conn
 	msgs      chan protocol.ClipboardMsg
@@ -26,7 +26,7 @@ type Android struct {
 	closeErr  error
 }
 
-// Dial connects to a clipshare daemon at the given host:port address.
+// Dial connects to a plusboard daemon at the given host:port address.
 // If tlsCfg is nil the connection is ws://, otherwise wss:// with the given config.
 func Dial(ctx context.Context, addr string, tlsCfg *tls.Config, token string) (*Android, error) {
 	scheme := "ws"

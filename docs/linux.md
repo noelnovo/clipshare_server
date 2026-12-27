@@ -39,10 +39,10 @@ Generate a CA once, then issue the Linux server identity and a separate client
 identity for the Android phone:
 
 ```sh
-clipshare cert init                                  # omit if this config already has a CA
-clipshare cert issue --name "$(hostname)" --type server
-clipshare cert issue --name pixel-9 --type client
-clipshare cert qr --name pixel-9 --type client --out pixel-9-client.png
+plusboard cert init                                  # omit if this config already has a CA
+plusboard cert issue --name "$(hostname)" --type server
+plusboard cert issue --name pixel-9 --type client
+plusboard cert qr --name pixel-9 --type client --out pixel-9-client.png
 ```
 
 Set `tls.enabled = true` and `tls.verify_hostname = false` in the Linux config
@@ -53,5 +53,5 @@ needed to verify the Linux server. Keep `ca.key` on the server and distribute
 only the client QR or `.p12` bundle.
 
 Without TLS, the link uses WebSocket plaintext. Wi-Fi Direct's WPA2 link
-encryption protects the radio link but does not give ClipShare a TLS client
+encryption protects the radio link but does not give Plusboard a TLS client
 identity.

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/tests/integration/client"
+	"plusboard/src/tests/integration/client"
 )
 
 // TestPeerRelay verifies that two daemon containers can connect as peers and

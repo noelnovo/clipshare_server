@@ -3,7 +3,7 @@ package cert
 import (
 	"fmt"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 func runList(dir string) error {

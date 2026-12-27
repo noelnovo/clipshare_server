@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"strings"
 
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/consts"
 )
 
-// Client talks to a clipshare daemon's localhost control API.
+// Client talks to a plusboard daemon's localhost control API.
 type Client struct {
 	baseURL string
 }

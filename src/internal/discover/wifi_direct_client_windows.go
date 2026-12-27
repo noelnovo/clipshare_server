@@ -14,7 +14,7 @@ import (
 	"github.com/deploymenttheory/go-bindings-winrt/bindings/winrt/devices/enumeration"
 	"github.com/deploymenttheory/go-bindings-winrt/bindings/winrt/devices/wifidirect"
 
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/log"
 )
 
 const (

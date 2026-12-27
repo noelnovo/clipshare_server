@@ -1,4 +1,4 @@
-// Package certs manages the ClipShare private CA and per-device certificates
+// Package certs manages the Plusboard private CA and per-device certificates
 // used for mutual TLS.
 package certs
 
@@ -61,7 +61,7 @@ func Init(dir string) error {
 	now := time.Now()
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "clipshare-ca"},
+		Subject:               pkix.Name{CommonName: "plusboard-ca"},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              now.AddDate(10, 0, 0),
 		IsCA:                  true,

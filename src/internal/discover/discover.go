@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/log"
 )
 
 // RunWiFiDirectClient joins the phone group owner named by

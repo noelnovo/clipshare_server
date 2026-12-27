@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 // tlsConfig builds the server-side TLS config: this device's cert plus a

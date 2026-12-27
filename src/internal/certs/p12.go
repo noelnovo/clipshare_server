@@ -7,7 +7,7 @@ import (
 
 	pkcs12 "software.sslmate.com/src/go-pkcs12"
 
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/consts"
 )
 
 // ExportP12 writes a PKCS#12 bundle (key + leaf + CA chain) that the Android

@@ -1,10 +1,10 @@
-// Package configcmd implements the `clipshare config` subcommand.
+// Package configcmd implements the `plusboard config` subcommand.
 package configcmd
 
 import (
 	"fmt"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 // Command writes or re-saves the config file.

@@ -179,12 +179,12 @@ func Default() *Config {
 }
 
 func Path() string {
-	if cfg := os.Getenv("CLIPSHARE_CONFIG"); cfg != "" {
+	if cfg := os.Getenv("PLUSBOARD_CONFIG"); cfg != "" {
 		return cfg
 	}
 	if runtime.GOOS == "windows" {
 		if appData := os.Getenv("APPDATA"); appData != "" {
-			return filepath.Join(appData, "clipshare", "config.toml")
+			return filepath.Join(appData, "plusboard", "config.toml")
 		}
 	}
 
@@ -196,9 +196,9 @@ func Path() string {
 		home = os.Getenv("HOMEDRIVE") + os.Getenv("HOMEPATH")
 	}
 	if home == "" {
-		return filepath.Join(".config", "clipshare", "config.toml")
+		return filepath.Join(".config", "plusboard", "config.toml")
 	}
-	return filepath.Join(home, ".config", "clipshare", "config.toml")
+	return filepath.Join(home, ".config", "plusboard", "config.toml")
 }
 
 func Load() (*Config, error) {

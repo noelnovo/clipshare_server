@@ -1,16 +1,16 @@
-# ClipShare connection scenarios
+# Plusboard connection scenarios
 
-This guide distinguishes the **ClipShare role** (which endpoint listens for the
+This guide distinguishes the **Plusboard role** (which endpoint listens for the
 WebSocket) from the **Wi-Fi Direct role** (which device owns or joins the radio
-group). A WebSocket is full-duplex after it connects: a ClipShare client can
+group). A WebSocket is full-duplex after it connects: a Plusboard client can
 send clipboard data to the server, and the server can send clipboard data back.
 
 ## Scenario matrix
 
-| Devices | ClipShare roles | Wi-Fi Direct setup | Status |
+| Devices | Plusboard roles | Wi-Fi Direct setup | Status |
 |---|---|---|---|
 | Windows daemon ↔ Android phone | Windows server, Android Client | Windows advertises a group-owner peer; Android discovers and joins | Group formation verified (Android gets a P2P IP, Windows logs peer connected). IP/TCP data path is under diagnosis: `wss://192.168.137.1:40403` currently times out despite the daemon listening and both firewall rules present. |
-| Android phone ↔ Android phone | One Android Server, one Android Client | Android Server creates the group and advertises the ClipShare P2P service; Client discovers and joins | Supported by the Android P2P service path. |
+| Android phone ↔ Android phone | One Android Server, one Android Client | Android Server creates the group and advertises the Plusboard P2P service; Client discovers and joins | Supported by the Android P2P service path. |
 | Linux daemon ↔ Android phone | Linux server, Android Client | Linux must create/join a P2P group outside the daemon; daemon advertises on its P2P interface | Server/WebSocket path is supported after the OS has formed the group. Group creation is not built into the Linux daemon. |
 | Windows daemon ↔ Windows daemon (LAN) | Both daemons; configure outbound `peers` | Ordinary LAN | Supported. Configure each daemon's `peers` with the other daemon's address for bidirectional relay. |
 | Windows daemon ↔ Linux daemon (LAN) | Both daemons; configure outbound `peers` | Ordinary LAN | Supported with the same static-peer configuration. |
@@ -31,10 +31,10 @@ P2P service discovery and Windows' Wi-Fi Direct Services protocol differ.
 
 ## No-TLS setup (LAN testing only)
 
-No TLS means the ClipShare WebSocket payload is not encrypted or authenticated.
+No TLS means the Plusboard WebSocket payload is not encrypted or authenticated.
 The Wi-Fi Direct group has its own link encryption, but that does not authenticate
-ClipShare clients. Use this only for an isolated LAN test. Android 1.1.6 and
-later refuses to form or use a Wi-Fi Direct ClipShare connection without TLS
+Plusboard clients. Use this only for an isolated LAN test. Android 1.1.6 and
+later refuses to form or use a Wi-Fi Direct Plusboard connection without TLS
 and an imported client certificate.
 
 ### Windows daemon ↔ Android Client on a LAN
@@ -69,7 +69,7 @@ test; the Android app requires mTLS for Wi-Fi Direct.
 
 ## mTLS setup
 
-With server TLS enabled, ClipShare uses mutual TLS: the server presents its
+With server TLS enabled, Plusboard uses mutual TLS: the server presents its
 server identity and **requires a client certificate signed by its CA**. The
 client verifies the server certificate chain and presents its own client
 identity. A CA certificate alone is not a client identity.
@@ -87,14 +87,14 @@ On the desktop server, initialize the CA only once, then issue a server identity
 and a separate Android client identity:
 
 ```powershell
-clipshare cert init                                  # omit if this CA already exists
-clipshare cert issue --name $env:COMPUTERNAME --type server
-clipshare cert issue --name pixel-9 --type client
-clipshare cert qr --name pixel-9 --type client --out "$env:APPDATA\clipshare\certs\pixel-9-client.png"
+plusboard cert init                                  # omit if this CA already exists
+plusboard cert issue --name $env:COMPUTERNAME --type server
+plusboard cert issue --name pixel-9 --type client
+plusboard cert qr --name pixel-9 --type client --out "$env:APPDATA\plusboard\certs\pixel-9-client.png"
 ```
 
 Linux uses the same commands (replace `$env:COMPUTERNAME` with `$(hostname)` and
-use `~/.config/clipshare/certs` for the generated files). Enable TLS in the
+use `~/.config/plusboard/certs` for the generated files). Enable TLS in the
 server config:
 
 ```toml
@@ -110,7 +110,7 @@ exported `.p12`). The QR/.p12 contains the client's private key, client
 certificate, and CA certificate. Never copy `ca.key` to the phone.
 
 The Windows installer automates CA/server/client certificate creation and
-produces `%APPDATA%\clipshare\certs\android-client.png` on a fresh installation.
+produces `%APPDATA%\plusboard\certs\android-client.png` on a fresh installation.
 It enables TLS for that new installation. Upgrades preserve an existing config;
 they do not silently change an existing TLS setting.
 
@@ -139,7 +139,7 @@ CA for the daemon-to-daemon link:
 ```sh
 # On daemon A, after daemon B sends you its ca.pem (or any client/server cert
 # issued by B's CA):
-clipshare cert trust /path/to/daemon-B/certs/ca.pem
+plusboard cert trust /path/to/daemon-B/certs/ca.pem
 ```
 
 `cert trust` appends the foreign CA to this daemon's `certs/ca.pem` (kept as
@@ -162,7 +162,7 @@ client-certificate checks and should not be used over untrusted networks.
 3. **TCP/firewall:** allow inbound TCP `40403` from the P2P subnet. The Windows
    installer installs a Wi-Fi Direct rule for `192.168.137.0/24` (and a local
    subnet rule for other P2P ranges) on both fresh installs and upgrades.
-   Verify with `netsh advfirewall firewall show rule name="ClipShare WiFi Direct P2P TCP 40403" verbose`.
+   Verify with `netsh advfirewall firewall show rule name="Plusboard WiFi Direct P2P TCP 40403" verbose`.
    Local `Test-NetConnection 192.168.137.1 -Port 40403` should succeed; if the
    phone still times out while the group is up, capture the firewall drop log
    before changing rules.

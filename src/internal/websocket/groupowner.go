@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strconv"
 
-	"clipshare/src/internal/certs"
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/certs"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
 )
 
 // GroupOwnerTLSConfig builds the mTLS client configuration used to dial a phone

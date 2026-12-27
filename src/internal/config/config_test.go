@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/internal/config"
+	"plusboard/src/internal/config"
 )
 
 func TestDefaults(t *testing.T) {
@@ -49,31 +49,31 @@ func TestDefaults(t *testing.T) {
 }
 
 func TestPathUsesEnvVar(t *testing.T) {
-	want := "/tmp/clipshare-test-config.toml"
-	t.Setenv("CLIPSHARE_CONFIG", want)
+	want := "/tmp/plusboard-test-config.toml"
+	t.Setenv("PLUSBOARD_CONFIG", want)
 	if got := config.Path(); got != want {
 		t.Errorf("Path() = %q, want %q", got, want)
 	}
 }
 
 func TestPathFallsBackToHome(t *testing.T) {
-	t.Setenv("CLIPSHARE_CONFIG", "")
+	t.Setenv("PLUSBOARD_CONFIG", "")
 	t.Setenv("APPDATA", "")
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	want := filepath.Join(home, ".config", "clipshare", "config.toml")
+	want := filepath.Join(home, ".config", "plusboard", "config.toml")
 	if got := config.Path(); got != want {
 		t.Errorf("Path() = %q, want %q", got, want)
 	}
 }
 
 func TestPathFallsBackToWindowsUserProfile(t *testing.T) {
-	t.Setenv("CLIPSHARE_CONFIG", "")
+	t.Setenv("PLUSBOARD_CONFIG", "")
 	t.Setenv("HOME", "")
 	t.Setenv("APPDATA", "")
 	home := t.TempDir()
 	t.Setenv("USERPROFILE", home)
-	want := filepath.Join(home, ".config", "clipshare", "config.toml")
+	want := filepath.Join(home, ".config", "plusboard", "config.toml")
 	if got := config.Path(); got != want {
 		t.Errorf("Path() = %q, want %q", got, want)
 	}
@@ -83,9 +83,9 @@ func TestPathUsesAppDataOnWindows(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("Windows-specific config location")
 	}
-	t.Setenv("CLIPSHARE_CONFIG", "")
+	t.Setenv("PLUSBOARD_CONFIG", "")
 	t.Setenv("APPDATA", `C:\Users\test\AppData\Roaming`)
-	want := filepath.Join(`C:\Users\test\AppData\Roaming`, "clipshare", "config.toml")
+	want := filepath.Join(`C:\Users\test\AppData\Roaming`, "plusboard", "config.toml")
 	if got := config.Path(); got != want {
 		t.Errorf("Path() = %q, want %q", got, want)
 	}
@@ -93,7 +93,7 @@ func TestPathUsesAppDataOnWindows(t *testing.T) {
 
 func TestLoadMissingFileReturnsDefaults(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("CLIPSHARE_CONFIG", filepath.Join(dir, "missing.toml"))
+	t.Setenv("PLUSBOARD_CONFIG", filepath.Join(dir, "missing.toml"))
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -145,7 +145,7 @@ interfaces = ["p2p0"]
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
-	t.Setenv("CLIPSHARE_CONFIG", path)
+	t.Setenv("PLUSBOARD_CONFIG", path)
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -195,7 +195,7 @@ interfaces = ["p2p0"]
 
 func TestSaveAndLoadRoundtrip(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("CLIPSHARE_CONFIG", filepath.Join(dir, "config.toml"))
+	t.Setenv("PLUSBOARD_CONFIG", filepath.Join(dir, "config.toml"))
 
 	cfg := config.Default()
 	cfg.DeviceName = "roundtrip"
@@ -247,7 +247,7 @@ watch = 1000
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
-	t.Setenv("CLIPSHARE_CONFIG", path)
+	t.Setenv("PLUSBOARD_CONFIG", path)
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -325,7 +325,7 @@ level = "unknown"
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
-	t.Setenv("CLIPSHARE_CONFIG", path)
+	t.Setenv("PLUSBOARD_CONFIG", path)
 
 	cfg, err := config.Load()
 	if err != nil {

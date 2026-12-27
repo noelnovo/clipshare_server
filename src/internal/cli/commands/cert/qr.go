@@ -5,7 +5,7 @@ import (
 
 	qrcode "github.com/skip2/go-qrcode"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 func runQr(dir string, args []string) error {
@@ -29,7 +29,7 @@ func runQr(dir string, args []string) error {
 		return nil
 	}
 	fmt.Println(q.ToSmallString(false))
-	fmt.Println("scan this QR in the ClipShare app " + qrHint(f.kind, f.name))
+	fmt.Println("scan this QR in the Plusboard app " + qrHint(f.kind, f.name))
 	return nil
 }
 

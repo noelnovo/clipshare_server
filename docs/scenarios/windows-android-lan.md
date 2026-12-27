@@ -20,9 +20,9 @@ Issue/import exactly as in
 `windows-android-wifi-direct-mtls.md`:
 
 ```powershell
-clipshare cert issue --name pixel-9 --type client
-clipshare cert export --name pixel-9 --type client --out "$env:APPDATA\clipshare\certs\pixel-9-client.p12"
-clipshare cert qr --name pixel-9 --type client --out "$env:APPDATA\clipshare\certs\pixel-9-client.png"
+plusboard cert issue --name pixel-9 --type client
+plusboard cert export --name pixel-9 --type client --out "$env:APPDATA\plusboard\certs\pixel-9-client.p12"
+plusboard cert qr --name pixel-9 --type client --out "$env:APPDATA\plusboard\certs\pixel-9-client.png"
 ```
 
 Android: Client mode, discovery on, **TLS (wss)** on, imported client cert,

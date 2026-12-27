@@ -9,9 +9,9 @@ import (
 
 	"github.com/grandcat/zeroconf"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/log"
 )
 
 // Advertise announces the daemon over mDNS on all interfaces. tls reports

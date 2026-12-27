@@ -1,8 +1,8 @@
 package clip
 
 import (
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
 )
 
 // linuxClip is the Linux clipboard wrapper. It delegates all work to a

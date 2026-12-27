@@ -6,8 +6,8 @@ import (
 	"net"
 	"time"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/log"
 )
 
 // BeaconMsg is the JSON broadcast sent over UDP to announce the daemon.

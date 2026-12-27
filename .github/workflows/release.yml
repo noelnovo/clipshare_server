@@ -57,8 +57,8 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: clipshare-windows-installer-${{ steps.version.outputs.version }}
-          path: dist/clipshare-${{ steps.version.outputs.version }}-windows-installer.exe
+          name: plusboard-windows-installer-${{ steps.version.outputs.version }}
+          path: dist/plusboard-${{ steps.version.outputs.version }}-windows-installer.exe
           if-no-files-found: error
 
   release:
@@ -98,7 +98,7 @@ jobs:
       - name: Download Windows installer
         uses: actions/download-artifact@v4
         with:
-          name: clipshare-windows-installer-${{ steps.version.outputs.version }}
+          name: plusboard-windows-installer-${{ steps.version.outputs.version }}
           path: dist
 
       - name: Create GitHub Release
@@ -108,10 +108,10 @@ jobs:
           name: ${{ steps.version.outputs.tag }}
           prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease == 'true' || contains(steps.version.outputs.version, '-') }}
           files: |
-            dist/clipshare-${{ steps.version.outputs.version }}-alpine-amd64
-            dist/clipshare-${{ steps.version.outputs.version }}-arch-amd64
-            dist/clipshare-${{ steps.version.outputs.version }}-windows-amd64.exe
-            dist/clipshare-${{ steps.version.outputs.version }}-windows-installer.exe
+            dist/plusboard-${{ steps.version.outputs.version }}-alpine-amd64
+            dist/plusboard-${{ steps.version.outputs.version }}-arch-amd64
+            dist/plusboard-${{ steps.version.outputs.version }}-windows-amd64.exe
+            dist/plusboard-${{ steps.version.outputs.version }}-windows-installer.exe
             dist/checksums.txt
           generate_release_notes: true
         env:

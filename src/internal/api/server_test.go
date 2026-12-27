@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/internal/api"
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/api"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/protocol"
 )
 
 type fakeStatusSource struct {

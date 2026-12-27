@@ -16,11 +16,11 @@ import (
 	"github.com/testcontainers/testcontainers-go/network"
 	"github.com/testcontainers/testcontainers-go/wait"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 const (
-	daemonImage     = "clipshare:integration"
+	daemonImage     = "plusboard:integration"
 	listenerContext = "src/tests/integration/listener"
 )
 
@@ -28,7 +28,7 @@ const (
 // container users and is cleaned up when the test ends.
 func tempDir(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("/tmp", "clipshare-int-*")
+	dir, err := os.MkdirTemp("/tmp", "plusboard-int-*")
 	if err != nil {
 		t.Fatalf("mkdir temp: %v", err)
 	}
@@ -107,9 +107,7 @@ func startNetwork(ctx context.Context, t *testing.T) *testcontainers.DockerNetwo
 	return net
 }
 
-
-
-// startDaemon starts the clipshare daemon container on the given network.
+// startDaemon starts the plusboard daemon container on the given network.
 // If certDir is non-empty, the CA/server certificate files are copied into
 // /app/certs.
 func startDaemon(ctx context.Context, t *testing.T, net *testcontainers.DockerNetwork, cfgPath, certDir string) testcontainers.Container {
@@ -144,7 +142,7 @@ func startDaemonWithAlias(ctx context.Context, t *testing.T, net *testcontainers
 		Networks:       []string{net.Name},
 		NetworkAliases: map[string][]string{net.Name: {alias}},
 		ExposedPorts:   []string{"40403/tcp", "40405/tcp", "40404/udp"},
-		Cmd:            []string{"./clipshare", "daemon", "--no-watch"},
+		Cmd:            []string{"./plusboard", "daemon", "--no-watch"},
 		WaitingFor:     wait.ForLog(daemonReadyLog(certDir != "")).WithStartupTimeout(30 * time.Second),
 	}
 
@@ -286,11 +284,11 @@ func readContainerFile(ctx context.Context, t *testing.T, c testcontainers.Conta
 	return strings.TrimSpace(string(data))
 }
 
-// execSend runs `clipshare send <text>` inside the daemon container via the
+// execSend runs `plusboard send <text>` inside the daemon container via the
 // local API.
 func execSend(ctx context.Context, t *testing.T, c testcontainers.Container, text string) {
 	t.Helper()
-	code, reader, err := c.Exec(ctx, []string{"./clipshare", "send", text})
+	code, reader, err := c.Exec(ctx, []string{"./plusboard", "send", text})
 	if err != nil {
 		t.Fatalf("exec send: %v", err)
 	}
@@ -300,7 +298,7 @@ func execSend(ctx context.Context, t *testing.T, c testcontainers.Container, tex
 	}
 }
 
-// startOneShot starts a transient `clipshare send --oneshot <text>` container
+// startOneShot starts a transient `plusboard send --oneshot <text>` container
 // on the given network and exposes its WebSocket port to the host.
 func startOneShot(ctx context.Context, t *testing.T, net *testcontainers.DockerNetwork, cfgPath, text string) testcontainers.Container {
 	t.Helper()
@@ -315,7 +313,7 @@ func startOneShot(ctx context.Context, t *testing.T, net *testcontainers.DockerN
 		},
 		Networks:     []string{net.Name},
 		ExposedPorts: []string{"40403/tcp"},
-		Cmd:          []string{"./clipshare", "send", "--oneshot", text},
+		Cmd:          []string{"./plusboard", "send", "--oneshot", text},
 		WaitingFor:   wait.ForLog("one-shot: waiting for a client").WithStartupTimeout(30 * time.Second),
 	}
 	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
@@ -352,7 +350,7 @@ func waitForContainerExit(ctx context.Context, t *testing.T, c testcontainers.Co
 	return -1
 }
 
-// startWatch starts a `clipshare watch --timeout <dur>` container on the given
+// startWatch starts a `plusboard watch --timeout <dur>` container on the given
 // network and exposes its WebSocket port to the host.
 func startWatch(ctx context.Context, t *testing.T, net *testcontainers.DockerNetwork, cfgPath string, timeout time.Duration) testcontainers.Container {
 	t.Helper()
@@ -369,7 +367,7 @@ func startWatch(ctx context.Context, t *testing.T, net *testcontainers.DockerNet
 		ExposedPorts: []string{"40403/tcp"},
 		Cmd: []string{
 			"sh", "-c",
-			fmt.Sprintf("./clipshare watch --timeout %s && xclip -selection clipboard -t UTF8_STRING -o > /tmp/watch-clipboard.txt && sleep 1", timeout.String()),
+			fmt.Sprintf("./plusboard watch --timeout %s && xclip -selection clipboard -t UTF8_STRING -o > /tmp/watch-clipboard.txt && sleep 1", timeout.String()),
 		},
 		WaitingFor: wait.ForLog("watch: listening").WithStartupTimeout(30 * time.Second),
 	}

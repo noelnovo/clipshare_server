@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"clipshare/src/internal/certs"
-	"clipshare/src/internal/consts"
+	"plusboard/src/internal/certs"
+	"plusboard/src/internal/consts"
 )
 
 func runExport(dir string, args []string) error {

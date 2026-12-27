@@ -1,7 +1,7 @@
 # Binaries and build artifacts
-clipshare
-clipshare.exe
-clipshare-linux-amd64
+plusboard
+plusboard.exe
+plusboard-linux-amd64
 dist/
 
 # Git

@@ -10,9 +10,9 @@ import (
 
 	"github.com/grandcat/zeroconf"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/consts"
-	"clipshare/src/internal/log"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/consts"
+	"plusboard/src/internal/log"
 )
 
 const wifiDirectPollInterval = 3 * time.Second
@@ -217,7 +217,7 @@ func sanitizeHost(name string) string {
 	}
 	host := strings.Trim(b.String(), "-")
 	if host == "" {
-		return "clipshare"
+		return "plusboard"
 	}
 	return host
 }

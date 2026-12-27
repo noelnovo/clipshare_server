@@ -8,9 +8,9 @@ import (
 
 	"github.com/coder/websocket"
 
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/protocol"
 )
 
 const remoteDedupWindow = 2 * time.Second

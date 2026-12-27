@@ -4,8 +4,8 @@ package api
 import (
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/protocol"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/protocol"
 )
 
 // SendRequest is the body of POST /send.

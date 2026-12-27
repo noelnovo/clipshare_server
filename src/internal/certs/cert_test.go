@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"clipshare/src/internal/certs"
+	"plusboard/src/internal/certs"
 )
 
 // TestQrContent locks the QR payload format shared with the Android app: a
-// "clipshare-p12:" prefix followed by unpadded base64 of a gzipped envelope of
+// "plusboard-p12:" prefix followed by unpadded base64 of a gzipped envelope of
 // three u16-length-prefixed DER segments (key, leaf, CA), small enough to fit
 // in a scannable QR code. The CA is bundled so a single scan installs the
 // private key for mutual TLS and trusts the server.
@@ -30,11 +30,11 @@ func TestQrContent(t *testing.T) {
 		t.Fatalf("QrContent: %v", err)
 	}
 
-	if !strings.HasPrefix(content, "clipshare-p12:") {
-		t.Fatalf("content %q missing clipshare-p12: prefix", content)
+	if !strings.HasPrefix(content, "plusboard-p12:") {
+		t.Fatalf("content %q missing plusboard-p12: prefix", content)
 	}
 
-	raw := strings.TrimPrefix(content, "clipshare-p12:")
+	raw := strings.TrimPrefix(content, "plusboard-p12:")
 	if strings.Contains(raw, "=") {
 		t.Error("QR payload must use unpadded base64")
 	}

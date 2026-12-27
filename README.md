@@ -1,17 +1,17 @@
-# ClipShare Server
+# Plusboard Server
 
 A LAN clipboard-sharing daemon written in Go. It runs on a desktop (Linux or
 Windows), watches the clipboard, and pushes changes to connected clients over
 WebSocket — so a copy on your desktop appears on your phone (and vice versa).
 
 The Android companion app lives in the separate repo
-[`clipshare_android`](../clipshare_android) and auto-discovers the daemon, so no
+[`plusboard_android`](../plusboard_android) and auto-discovers the daemon, so no
 IP configuration is needed.
 
 That Android app can also run in **server mode**, letting two Android devices
 share a clipboard directly without a desktop daemon. In server mode the phone
 advertises itself via mDNS/UDP and accepts inbound WebSocket connections from
-other ClipShare clients. TLS is supported using a CA + server certificate
+other Plusboard clients. TLS is supported using a CA + server certificate
 generated on the phone itself; the CA certificate is exported and imported on
 the peer device.
 
@@ -20,7 +20,7 @@ the peer device.
 - **WebSocket server** on port `40403` with a **localhost control API** on `40405`
 - Watches the desktop clipboard and broadcasts changes to every connected client
 - **Loop protection** — never rebroadcasts content it wrote itself
-- **Zero-config discovery** — mDNS (`_clipshare._tcp`) + UDP beacons on `40404`
+- **Zero-config discovery** — mDNS (`_plusboard._tcp`) + UDP beacons on `40404`
   so the phone connects automatically
 - **Wi-Fi Direct advertisement** — publishes the WebSocket endpoint on an
   already-formed P2P interface, so Android devices can share without a router
@@ -39,17 +39,17 @@ the peer device.
 ## Build
 
 ```sh
-make build                # -> ./clipshare (current platform)
-make build-linux          # -> ./clipshare-linux-amd64 (static, works on Alpine/Arch/other)
-make build-alpine         # -> ./clipshare-alpine-amd64
-make build-arch           # -> ./clipshare-arch-amd64
-make build-windows        # -> ./clipshare.exe
+make build                # -> ./plusboard (current platform)
+make build-linux          # -> ./plusboard-linux-amd64 (static, works on Alpine/Arch/other)
+make build-alpine         # -> ./plusboard-alpine-amd64
+make build-arch           # -> ./plusboard-arch-amd64
+make build-windows        # -> ./plusboard.exe
 make build-all            # all release binaries into ./dist
 make installer            # Windows NSIS installer (requires makensis)
 
 # or with Go directly
-go build -o clipshare ./src/cmd/clipshare           # current platform
-GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -o clipshare.exe ./src/cmd/clipshare
+go build -o plusboard ./src/cmd/plusboard           # current platform
+GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -o plusboard.exe ./src/cmd/plusboard
 ```
 
 ## Install to your PATH
@@ -57,7 +57,7 @@ GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -o clipshare.exe ./src/cmd/c
 ### Linux
 
 ```sh
-make install              # symlinks ~/.local/bin/clipshare -> repo binary
+make install              # symlinks ~/.local/bin/plusboard -> repo binary
 ```
 
 Make sure `~/.local/bin` is on your PATH (add to `~/.zshrc` / `~/.bashrc`):
@@ -71,17 +71,17 @@ Alternatively use `go install` (puts the binary in `GOBIN`, or in the `bin`
 directory of `GOPATH`, usually `~/go/bin`):
 
 ```sh
-go install ./src/cmd/clipshare
+go install ./src/cmd/plusboard
 ```
 
 ### Windows
 
 For normal users, download the Windows installer from the project release page.
-It installs ClipShare for the current user, asks for administrator permission
+It installs Plusboard for the current user, asks for administrator permission
 to configure LAN and Wi-Fi Direct firewall rules, creates the config in
-`%APPDATA%\clipshare`, and starts a Task Scheduler logon task in the same
+`%APPDATA%\plusboard`, and starts a Task Scheduler logon task in the same
 interactive desktop session as the clipboard. This is the recommended setup;
-ClipShare should not run as a Windows service when clipboard capture is needed.
+Plusboard should not run as a Windows service when clipboard capture is needed.
 
 See [Windows installation](docs/windows.md) for manual installation, firewall
 rules, task management, upgrades, and troubleshooting.
@@ -92,20 +92,20 @@ to `GOBIN`, or otherwise to the `bin` directory of `GOPATH`.
 ```powershell
 # from the repository root
 # build a native Windows binary
-GOOS=windows GOARCH=amd64 go build -o clipshare.exe .\src\cmd\clipshare
+GOOS=windows GOARCH=amd64 go build -o plusboard.exe .\src\cmd\plusboard
 
 # install it from source into GOBIN or GOPATH\bin
-go install .\src\cmd\clipshare
+go install .\src\cmd\plusboard
 
 # show the directories Go uses for installed binaries
 go env GOBIN
 go env GOPATH
 
 # verify the command is on PATH
-clipshare --help
+plusboard --help
 ```
 
-If `clipshare` is not found, add the Go binary directory to `PATH`. When
+If `plusboard` is not found, add the Go binary directory to `PATH`. When
 `GOBIN` is empty, that directory is `Join-Path (go env GOPATH) "bin"`.
 
 > On Windows, the clipboard watcher must run in the same user desktop
@@ -115,17 +115,17 @@ If `clipshare` is not found, add the Go binary directory to `PATH`. When
 ## Usage
 
 ```
-clipshare daemon [--no-watch]   run server + clipboard watcher (foreground)
-clipshare send [<text>]         push text (or your clipboard) to peers.
+plusboard daemon [--no-watch]   run server + clipboard watcher (foreground)
+plusboard send [<text>]         push text (or your clipboard) to peers.
                                 Sends via a running daemon, or starts a
                                 transient one-shot server if none is running.
                                 Use --oneshot to force the transient server.
-clipshare watch [--timeout d]   temporarily listen (max 120s) and write the
+plusboard watch [--timeout d]   temporarily listen (max 120s) and write the
                                 first incoming push to the local clipboard,
                                 then exit
-clipshare status                show daemon status + connected clients
- clipshare config --init         write default config to the platform config path
-clipshare cert                  manage mTLS certificates (init/issue/export/qr/trust/list)
+plusboard status                show daemon status + connected clients
+ plusboard config --init         write default config to the platform config path
+plusboard cert                  manage mTLS certificates (init/issue/export/qr/trust/list)
 ```
 
 ### Sending text
@@ -133,9 +133,9 @@ clipshare cert                  manage mTLS certificates (init/issue/export/qr/t
 **One-shot (no daemon left running)** — the recommended way:
 
 ```sh
-clipshare send "hello from the laptop"   # explicit text
-clipshare send                           # sends your current clipboard
-clipshare send --oneshot "hello"         # force the transient server
+plusboard send "hello from the laptop"   # explicit text
+plusboard send                           # sends your current clipboard
+plusboard send --oneshot "hello"         # force the transient server
 ```
 
 `send` checks for a running daemon; if none exists it starts a transient
@@ -146,9 +146,9 @@ stays running.
 **Persistent daemon** — for always-on sync (clipboard watching + receiving):
 
 ```sh
-clipshare daemon &          # or a systemd user unit, see below
-clipshare send "hello"      # push from a second terminal / keybinding
-clipshare status            # verify the daemon is up and who is connected
+plusboard daemon &          # or a systemd user unit, see below
+plusboard send "hello"      # push from a second terminal / keybinding
+plusboard status            # verify the daemon is up and who is connected
 ```
 
 `send` pushes via the running daemon when present and falls back to the
@@ -156,26 +156,26 @@ transient one-shot server otherwise; `--oneshot` forces the transient server.
 
 ### Receiving on the laptop
 
-- **Always-on:** run `clipshare daemon` — it watches for remote content and
+- **Always-on:** run `plusboard daemon` — it watches for remote content and
   writes it straight to the local clipboard (no extra command needed).
-- **On demand:** run `clipshare watch` to temporarily listen (max 120s,
+- **On demand:** run `plusboard watch` to temporarily listen (max 120s,
   `--timeout` to change). The first push from your phone is written to
   the local clipboard and printed, then it exits.
-- Copying on the phone pushes while the ClipShare app is open on the phone
+- Copying on the phone pushes while the Plusboard app is open on the phone
   (Android 10+ blocks background clipboard reads; enable background capture in
   the app's settings to sync from other apps).
 
 ## Config
 
-The platform config path, generated with `clipshare config --init`:
+The platform config path, generated with `plusboard config --init`:
 
-- Linux: `~/.config/clipshare/config.toml`
-- Windows: `%APPDATA%\clipshare\config.toml`
+- Linux: `~/.config/plusboard/config.toml`
+- Windows: `%APPDATA%\plusboard\config.toml`
 
 | key          | default    | meaning                                        |
 |--------------|------------|------------------------------------------------|
 | `device_name`| hostname   | name shown to clients                          |
-| `mdns`       | `true`     | advertise via mDNS `_clipshare._tcp`           |
+| `mdns`       | `true`     | advertise via mDNS `_plusboard._tcp`           |
 | `broadcast`  | `5`        | UDP beacon interval in seconds                 |
 | `watch`      | `300`      | fallback clipboard poll interval in ms (used only when change events are unavailable, e.g. headless) |
 | `token`      | `""`       | shared secret; if set, clients must send it    |
@@ -198,23 +198,23 @@ the operating system. See [Wi-Fi Direct configuration](docs/configuration.md#wif
 
 > **Full configuration reference:** [docs/configuration.md](docs/configuration.md) —
 > every key, both connection modes, and how to set up mutual TLS with
-> `clipshare cert`.
+> `plusboard cert`.
 >
 > **Device combinations:** [docs/connectivity-scenarios.md](docs/connectivity-scenarios.md) —
 > Windows/Linux/Android LAN, Wi-Fi Direct, and mTLS setup paths.
 
 ## Run as a background service (Linux, systemd user unit)
 
-`~/.config/systemd/user/clipshare.service`:
+`~/.config/systemd/user/plusboard.service`:
 
 ```ini
 [Unit]
-Description=ClipShare clipboard daemon
+Description=Plusboard clipboard daemon
 After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/home/YOU/.local/bin/clipshare daemon
+ExecStart=/home/YOU/.local/bin/plusboard daemon
 Restart=on-failure
 
 [Install]
@@ -223,11 +223,11 @@ WantedBy=default.target
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user enable --now clipshare
-systemctl --user status clipshare
+systemctl --user enable --now plusboard
+systemctl --user status plusboard
 ```
 
-## Run ClipShare automatically on Windows
+## Run Plusboard automatically on Windows
 
 The Windows clipboard notification path depends on the interactive user
 session. Use the [Windows installation guide](docs/windows.md), which covers
@@ -238,10 +238,10 @@ watching, `daemon --no-watch` can be used instead.
 
 ## Security
 
-- **Mutual TLS (mTLS):** optional but recommended. `clipshare cert init`
-  creates a private CA; `clipshare cert issue` signs a server cert and client
-  certs; `clipshare cert export` produces a `.p12` to import on the phone, or
-  `clipshare cert qr` prints a QR code the ClipShare app can scan to import it
+- **Mutual TLS (mTLS):** optional but recommended. `plusboard cert init`
+  creates a private CA; `plusboard cert issue` signs a server cert and client
+  certs; `plusboard cert export` produces a `.p12` to import on the phone, or
+  `plusboard cert qr` prints a QR code the Plusboard app can scan to import it
   (the QR bundles the key, certificate and CA, so a single scan enables mTLS
   and trusts the server). When
   `tls.enabled = true` the server requires a CA-signed client certificate and
@@ -251,7 +251,7 @@ watching, `daemon --no-watch` can be used instead.
   (see [docs/configuration.md](docs/configuration.md)).
 - **Multi-daemon TLS without re-pairing:** each daemon can keep its own CA (so
   already-paired Android clients stay valid) and additionally trust a peer's CA
-  with `clipshare cert trust <foreign-ca.pem>`. The foreign CA is appended to
+  with `plusboard cert trust <foreign-ca.pem>`. The foreign CA is appended to
   the local `ca.pem` (kept first, so issuing still uses the local CA); the
   daemon must be restarted afterwards. See
   [docs/connectivity-scenarios.md](docs/connectivity-scenarios.md).
@@ -263,11 +263,11 @@ watching, `daemon --no-watch` can be used instead.
 
 ## Android server mode
 
-The [`clipshare_android`](../clipshare_android) app can switch from **Client**
+The [`plusboard_android`](../plusboard_android) app can switch from **Client**
 to **Server** mode in Settings. When server mode is active:
 
 - The phone listens for WebSocket connections on port `40403`.
-- It advertises itself via mDNS `_clipshare._tcp` and UDP beacons on `40404`.
+- It advertises itself via mDNS `_plusboard._tcp` and UDP beacons on `40404`.
 - Other Android (or desktop) clients can discover and connect to it.
 - Clipboard changes are relayed between all connected clients.
 
@@ -301,15 +301,25 @@ JSON over WebSocket (port `40403`):
 ## Releases
 
 Pre-built binaries are published on the
-[GitHub Releases](https://github.com/noelnovo/clipshare_server/releases) page:
+[GitHub Releases](https://github.com/noelnovo/plusboard_server/releases) page:
 
-- `clipshare-<version>-alpine-amd64`
-- `clipshare-<version>-arch-amd64`
-- `clipshare-<version>-windows-amd64.exe`
-- `clipshare-<version>-windows-installer.exe`
+- `plusboard-<version>-alpine-amd64`
+- `plusboard-<version>-arch-amd64`
+- `plusboard-<version>-windows-amd64.exe`
+- `plusboard-<version>-windows-installer.exe`
 - `checksums.txt`
 
 Alpha/beta versions are marked as **pre-releases**.
+
+### Upgrading from ClipShare
+
+Plusboard was called ClipShare up to 2.2.7-alpha. The first time it runs, it moves the old
+`clipshare` configuration directory, including the certificates, to `plusboard`. The Windows
+installer also removes the old program, its logon task and its firewall rules. On Linux, stop and
+disable `clipshare.service`, then install the new binary and unit.
+
+Upgrade every device: Plusboard and ClipShare do not find each other. `CLIPSHARE_CONFIG` is now
+`PLUSBOARD_CONFIG`. Export `.p12` files and QR codes again before importing them on a phone.
 
 ### Release process
 
@@ -318,8 +328,8 @@ Releases are cut by **pushing a git tag** (the professional, standard flow):
 ```sh
 # 1. bump src/internal/version/version.go
 # 2. commit
-git tag -a v2.2.7-alpha -m "Alpha release 2.2.7-alpha"
-git push origin v2.2.7-alpha
+git tag -a v2.3.0-alpha -m "Alpha release 2.3.0-alpha"
+git push origin v2.3.0-alpha
 ```
 
 Pushing the tag triggers the `Release` GitHub Actions workflow, which:
@@ -335,11 +345,11 @@ manually from the Actions tab (`workflow_dispatch`).
 ## Project layout
 
 ```
-src/cmd/clipshare/        entry point (thin main)
+src/cmd/plusboard/        entry point (thin main)
 src/internal/cli/         command dispatch + App lifecycle (daemon, send, ...)
 src/internal/clip/        clipboard backends (Linux/Wayland, Windows) + watcher
 src/internal/config/      TOML config loading/saving
-src/internal/certs/       private CA + certificate issuance (clipshare cert)
+src/internal/certs/       private CA + certificate issuance (plusboard cert)
 src/internal/consts/      non-configurable application constants
 src/internal/discover/    mDNS advertising + UDP beacon broadcasting
 src/internal/log/         leveled logging (level + file from config)

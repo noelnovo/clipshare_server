@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"clipshare/src/tests/integration/client"
+	"plusboard/src/tests/integration/client"
 )
 
 // TestTwoAndroidClients verifies that two Android simulator clients connected to

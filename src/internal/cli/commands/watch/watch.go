@@ -1,4 +1,4 @@
-// Package watch implements the `clipshare watch` subcommand.
+// Package watch implements the `plusboard watch` subcommand.
 package watch
 
 import (
@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"clipshare/src/internal/clip"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/discover"
-	"clipshare/src/internal/log"
-	"clipshare/src/internal/version"
-	"clipshare/src/internal/websocket"
+	"plusboard/src/internal/clip"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/discover"
+	"plusboard/src/internal/log"
+	"plusboard/src/internal/version"
+	"plusboard/src/internal/websocket"
 )
 
 // Command waits for a single remote push and writes it to the local clipboard.
@@ -30,7 +30,7 @@ func (Command) Run(cfg *config.Config, args []string) error {
 			}
 			timeout = s
 		} else {
-			return fmt.Errorf("usage: clipshare watch [--timeout <dur>]")
+			return fmt.Errorf("usage: plusboard watch [--timeout <dur>]")
 		}
 	}
 	return run(cfg, timeout)

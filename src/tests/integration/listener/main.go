@@ -20,7 +20,7 @@ type event struct {
 }
 
 func main() {
-	service := flag.String("service", "_clipshare._tcp", "mDNS service type")
+	service := flag.String("service", "_plusboard._tcp", "mDNS service type")
 	beaconPort := flag.Int("beacon-port", 40404, "UDP beacon port")
 	timeout := flag.Duration("timeout", 10*time.Second, "how long to listen")
 	flag.Parse()

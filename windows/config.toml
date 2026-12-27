@@ -1,4 +1,4 @@
-# Default ClipShare configuration for a Windows install.
+# Default Plusboard configuration for a Windows install.
 # The installer appends [log] and [tls] on a fresh install.
 # Omitted keys fall back to the compiled-in defaults.
 

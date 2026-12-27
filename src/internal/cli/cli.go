@@ -4,16 +4,21 @@ import (
 	"fmt"
 	"os"
 
-	"clipshare/src/internal/cli/commands"
-	"clipshare/src/internal/config"
-	"clipshare/src/internal/version"
+	"plusboard/src/internal/cli/commands"
+	"plusboard/src/internal/config"
+	"plusboard/src/internal/version"
 )
 
-// Main dispatches the clipshare command line and returns the process exit code.
+// Main dispatches the plusboard command line and returns the process exit code.
 func Main(args []string) int {
 	if len(args) < 1 {
 		usage()
 		return 0
+	}
+
+	if err := config.MigrateLegacy(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		return 1
 	}
 
 	if args[0] == "--version" || args[0] == "-v" || args[0] == "version" {
@@ -39,24 +44,24 @@ func printVersion() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `clipshare %s - LAN clipboard sharing daemon
+	fmt.Fprintf(os.Stderr, `plusboard %s - LAN clipboard sharing daemon
 
 Usage:
-  clipshare version              print the current version
-  clipshare --version, -v        print the current version
-  clipshare daemon [--no-watch]  run server + clipboard watcher (foreground).
+  plusboard version              print the current version
+  plusboard --version, -v        print the current version
+  plusboard daemon [--no-watch]  run server + clipboard watcher (foreground).
                                  --no-watch: never broadcast the local clipboard;
                                  only receive and write remote content.
-  clipshare send [<text>]        push text (or your clipboard) to peers.
+  plusboard send [<text>]        push text (or your clipboard) to peers.
                                  [--oneshot]: run as transient one-shot server,
                                  independent from daemon
-	clipshare watch [--timeout <dur>]  temporarily listen (max 120s) and write
+	plusboard watch [--timeout <dur>]  temporarily listen (max 120s) and write
                                  the first incoming push to the local
                                  clipboard, then exit
   
-  clipshare status               show daemon status + connected clients
-  clipshare config --init        write default config to %s
-  clipshare cert                 manage the mTLS private CA and certificates
+  plusboard status               show daemon status + connected clients
+  plusboard config --init        write default config to %s
+  plusboard cert                 manage the mTLS private CA and certificates
                                  (init / issue / export / qr / list)
 `, version.Version, config.Path())
 }
