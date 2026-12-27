@@ -1,7 +1,7 @@
 /* The video about everything, for anybody. It starts with the chat that everybody has with themselves, and then shows the
    three ways: PC to PC, phone to PC, PC to phone. The cuts are on the beat of a song at 93.7 beats a minute. */
 import type { ReactNode } from "react"
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion"
+import { AbsoluteFill, useCurrentFrame } from "remotion"
 import { At, CaseScene, Caret, Keys, Laptop, SHOP, Taskbar, Tel, Topic, Url, Win, Words, World, fly, mix, out, ramp, soft, tween, type Cam, type CaseId, type Times } from "../../site/assets/ui/scene"
 import { Grain, film } from "./film"
 
@@ -9,9 +9,7 @@ import { Grain, film } from "./film"
 const AT = { said: [-3, -2, -1, 0.5, 1, 2, 2.5, 3], me: 4, gather: 7, pc: 8, login: 16, shot: 22, end: 28, stop: 40 }
 const PC = { copy: 1.75, land: 4, paste: 5 } // counted from AT.pc
 const CASE = { copy: 1.5, land: 2.7, hit: 3.5, end: 6 }
-/* The end, counted from AT.end: the home page comes up, the address is pasted, and the rest of the time is to read it. */
-const SITE = { paste: 2, more: 3 }
-const { b, Sound, Music, Press } = film("duel", AT.stop)
+const { b, Sound, Music, Press, End } = film("duel", AT.stop)
 export const allLength = b(AT.stop)
 
 const SAID: [string, number, boolean?][] = [["test", 0], ["42 Olive Street", 0], ["wifi: sunflower42", 0], ["481920", 0], ["final_v3_REAL.pdf", 0, true], ["asdf", 0], ["milk, eggs, batteries", 0], ["maps.example.com/olive-street", 0]]
@@ -56,18 +54,6 @@ function Computers({ f }: { f: number }) {
   </World>
 }
 
-const ADDRESS = "plusboard.noelnovo.dev"
-function Visit({ f }: { f: number }) {
-  const paste = b(SITE.paste), up = ramp(f, 0, 30), open = ramp(f, b(SITE.more), b(SITE.more) + 28) * 430, come = ramp(f, 14, 42), go = ramp(f, paste - 24, paste, soft), hit = f >= paste ? Math.exp(-(f - paste) / 9) : 0
-  const pulse = [6, 9].reduce((s, n) => s + tween(f, [b(n), b(n) + 8, b(n) + 34], [0, 1, 0], soft), 0)
-  return <AbsoluteFill className="visit" style={{ transform: `translateY(${(1 - up) * 1920}px)` }}>
-    <Img src={staticFile("site.jpg")} style={{ position: "absolute", left: 0, top: 440 + open, width: 1080 }} />
-    <div className="band" style={{ height: open }}><b>Copy here.<br />Paste there.</b><span>Free for Windows, Linux and Android</span></div>
-    <div className="bar"><div className="address" style={{ transform: `scale(${1 + hit * 0.035 + pulse * 0.03})` }}><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10" rx="1.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>{f >= paste ? ADDRESS : <i style={{ opacity: f % 60 < 34 ? 1 : 0 }} />}</div></div>
-    {f >= 14 && f < paste + 22 && <div className="drop" style={{ opacity: Math.min(1, come * 2) * (1 - ramp(f, paste + 4, paste + 22)), transform: `translate(${mix(0, 26, go)}px,${mix(980 + (1 - come) * 300, 348, go)}px) translate(-50%,-50%) rotate(${mix(-4, 0, go)}deg) scale(${mix(1.12, 1, go)})` }}>{ADDRESS}</div>}
-  </AbsoluteFill>
-}
-
 export function AllFilm({ music }: { music: boolean }) {
   const f = useCurrentFrame(), line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
   const t: Times = { copy: b(CASE.copy), land: b(CASE.land), hit: b(CASE.hit), end: b(CASE.end) }
@@ -84,5 +70,5 @@ export function AllFilm({ music }: { music: boolean }) {
     {AT.said.filter((n) => n > 0).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[4, 4.5, 5, 5.5, 6, 6.25, 6.5, 6.75].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
     <Sound at={b(AT.pc) - 180} file="impact" volume={0.55} /><Sound at={b(AT.pc + PC.copy) + 12} file="whoosh" volume={0.35} />
     <Press at={b(AT.pc + PC.copy)} /><Press at={b(AT.pc + PC.paste)} /><Sound at={b(AT.login) + t.copy} file="tap" volume={0.8} /><Press at={b(AT.login) + t.hit} /><Sound at={b(AT.shot) + t.copy} file="shutter" volume={0.5} /><Sound at={b(AT.shot) + t.hit} file="tap" volume={0.8} />
-    <Sound at={b(AT.end) - 28} file="whoosh" volume={0.45} /><Press at={b(AT.end + SITE.paste)} /><Sound at={b(AT.end + SITE.more) - 36} file="whoosh" volume={0.3} /><Grain />{f >= b(AT.end) && <Visit f={f - b(AT.end)} />}</AbsoluteFill></Topic.Provider>
+    <Grain /><End from={AT.end} paste={2} more={3} /></AbsoluteFill></Topic.Provider>
 }
