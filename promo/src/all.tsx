@@ -1,15 +1,15 @@
-/* The video about everything, for anybody. It starts with the chat that everybody has with themselves, and then shows the
-   three ways: PC to PC, phone to PC, PC to phone. The cuts are on the beat of a song at 93.7 beats a minute. */
+/* The video about everything, for anybody. It starts with a question, one word on each beat, and the answer on
+   the drop of the song. Then the three ways: PC to PC, phone to PC, PC to phone. The cuts are for 129.2 beats a minute. */
 import type { ReactNode } from "react"
 import { AbsoluteFill, useCurrentFrame } from "remotion"
-import { At, CaseScene, Caret, Keys, Laptop, SHOP, Taskbar, Tel, Topic, Url, Win, Words, World, fly, mix, out, ramp, soft, tween, type Cam, type CaseId, type Times } from "../../site/assets/ui/scene"
+import { At, CaseScene, Caret, Keys, Laptop, SHOP, Taskbar, Tel, Topic, Url, Win, World, fly, mix, out, ramp, soft, tween, type Cam, type Times } from "../../site/assets/ui/scene"
 import { Grain, film } from "./film"
 
-/* In beats. "said" are the messages of the first four beats. */
-const AT = { said: [-3, -2, -1, 0.5, 1, 2, 2.5, 3], me: 4, gather: 7, pc: 8, login: 16, shot: 22, end: 28, stop: 40 }
-const PC = { copy: 1.75, land: 4, paste: 5 } // counted from AT.pc
-const CASE = { copy: 1.5, land: 2.7, hit: 3.5, end: 6 }
-const { b, Sound, Music, Press, End } = film("duel", AT.stop)
+/* In beats. "ask" is the question word by word, "chat" the chat that nobody has a name for yet, and "drop" the answer. "said" are the messages. */
+const AT = { ask: [0, 1, 1.5, 2, 3, 3.5], all: 4, chat: 5.5, said: [3, 3.5, 4, 5, 6, 6.5, 7, 7.5], drop: 8, me: 8.7, gather: 11.2, pc: 12, login: 20, shot: 26, end: 34, stop: 48 }
+const PC = { copy: 1.5, land: 4, paste: 5 } // counted from AT.pc
+const CASE = { login: { copy: 1, land: 2.4, hit: 3, end: 6 }, screenshot: { copy: 1.75, land: 3.1, hit: 3.6, end: 8 } }
+const { b, Sound, Music, Press, End } = film("drop", AT.stop)
 export const allLength = b(AT.stop)
 
 const SAID: [string, number, boolean?][] = [["test", 0], ["42 Olive Street", 0], ["wifi: sunflower42", 0], ["481920", 0], ["final_v3_REAL.pdf", 0, true], ["asdf", 0], ["milk, eggs, batteries", 0], ["maps.example.com/olive-street", 0]]
@@ -22,8 +22,8 @@ const dice = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
 
 function Hook({ f }: { f: number }) {
   const N = 44, born = (i: number) => b(AT.me) + (b(AT.gather) - b(AT.me)) * (1 - (1 - i / N) ** 1.7) // more and more of them
-  const back = ramp(f, b(AT.me) - 5, b(AT.me) + 26), p = f / b(AT.me), hits = [...AT.said, AT.me]
-  const near: Cam = { x: 440, y: 985, z: mix(420, 600, p), rx: 14, ry: -11, rz: 4 }, whole: Cam = { x: 385, y: 560 - 20 * back, z: mix(-60, -330, ramp(f, b(AT.me), b(AT.gather), soft)), rx: 10, ry: 9, rz: -3 }
+  const back = ramp(f, b(AT.me) - 5, b(AT.me) + 26), p = ramp(f, b(AT.chat), b(AT.drop), (x) => x), hits = [...AT.said, AT.me]
+  const near: Cam = { x: 440, y: 985, z: mix(400, 760, p), rx: 14, ry: -11, rz: 4 }, whole: Cam = { x: 385, y: 560 - 20 * back, z: mix(-60, -330, ramp(f, b(AT.me), b(AT.gather), soft)), rx: 10, ry: 9, rz: -3 }
   const cam = Object.fromEntries(Object.entries(near).map(([k, v]) => [k, mix(v, whole[k as keyof Cam], back)])) as Cam
   const all = AT.said.map((at) => ramp(f, b(at), b(at) + 11)), gone = ramp(f, b(AT.gather), b(AT.pc) - 3, (x) => x ** 3)
   cam.z += 70 * kick(f, hits)
@@ -54,21 +54,35 @@ function Computers({ f }: { f: number }) {
   </World>
 }
 
+/* Words as big as the screen. Each one lands hard, and the colours change with the beat. */
+const ASK = [["WHO", 390], ["DO", 580], ["YOU", 410], ["TEXT", 370], ["THE", 450], ["MOST?", 268]] as const
+const LOOK = ["dark", "light", "light", "dark", "blue", "blue"]
+const land = (f: number) => { const p = ramp(f, 0, 7), s = Math.exp(-f / 5); return { opacity: Math.min(1, (f + 1) / 2), transform: `translate(${Math.sin(f * 2.3) * 16 * s}px,${Math.cos(f * 2.9) * 12 * s}px) scale(${mix(1.55, 1, p) + f * 0.0012}) rotate(${-2.5 * s}deg)` } }
+function Ask({ f }: { f: number }) {
+  if (f >= b(AT.drop)) return <div className="full huge blue"><p style={{ fontSize: 166, ...land(f - b(AT.drop)) }}>YOURSELF.</p></div>
+  if (f >= b(AT.all)) return <div className="full huge dark"><p style={{ fontSize: 184, ...land(f - b(AT.all)) }}>WHO DO<br />YOU TEXT<br />THE<br /><u>MOST?</u></p></div>
+  const i = AT.ask.filter((n) => f >= b(n)).length - 1
+  return <div className={`full huge ${LOOK[i]}`}><p key={i} style={{ fontSize: ASK[i][1], ...(i ? land(f - b(AT.ask[i])) : land(f + 3)) }}>{ASK[i][0]}</p></div>
+}
+/* The title of a use case, and a jolt of the picture when it starts. */
+const Title = ({ f, text }: { f: number; text: string }) => { const p = ramp(f, 0, 9); return f < 0 ? null : <div className="title3" style={{ opacity: Math.min(1, (f + 1) / 3), transform: `scale(${mix(1.5, 1, p)})` }}>{text}</div> }
+const Jolt = ({ f, children }: { f: number; children: ReactNode }) => { const s = Math.exp(-f / 6); return <div className="full" style={{ transform: `scale(${1 + 0.16 * s})`, transformOrigin: "50% 45%", filter: s > 0.05 ? `blur(${s * 9}px)` : undefined }}>{children}</div> }
+
 export function AllFilm({ music }: { music: boolean }) {
-  const f = useCurrentFrame(), line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
-  const t: Times = { copy: b(CASE.copy), land: b(CASE.land), hit: b(CASE.hit), end: b(CASE.end) }
-  const one = (id: CaseId, from: number, keys: ReactNode) => <><CaseScene blur id={id} f={f - b(from)} t={t} talk={["how are sales this week?", "wow, look at that!", "Team"]} />{keys}</>
-  const press = (names: string[], from: number, at: number) => <Keys names={names} f={f - b(from)} at={at} stay={26} />
-  return <Topic.Provider value={SHOP}><AbsoluteFill className="dark">{music && <Music />}
-    {f < b(AT.end) + 30 && <div className="scene">
-      {f < b(AT.pc) ? <Hook f={f} /> : f < b(AT.login) ? <Computers f={f - b(AT.pc)} /> : f < b(AT.shot) ? one("login", AT.login, press(["Ctrl", "V"], AT.login, t.hit)) : one("screenshot", AT.shot, press(["Win", "Shift", "S"], AT.shot, t.copy))}
+  const f = useCurrentFrame(), since = (n: number) => f - b(n), at = (n: number, m: number) => b(n + m)
+  const one = (id: "login" | "screenshot", from: number) => { const c = CASE[id], t: Times = { copy: at(from, c.copy) - b(from), land: at(from, c.land) - b(from), hit: at(from, c.hit) - b(from), end: at(from, c.end) - b(from) }; return <CaseScene blur id={id} f={since(from)} t={t} talk={["how are sales this week?", "wow, look at that!", "Team"]} /> }
+  const press = (names: string[], n: number) => <Keys names={names} f={f} at={b(n)} stay={22} />
+  const start = f < b(AT.login) ? AT.pc : f < b(AT.shot) ? AT.login : AT.shot, words = f < b(AT.chat) || (f >= b(AT.drop) && f < b(AT.drop + 1.25))
+  return <Topic.Provider value={SHOP}><AbsoluteFill className="dark all3">{music && <Music />}
+    {f < b(AT.end) + 30 && !words && <div className="scene">
+      {f < b(AT.pc) ? <Hook f={f} /> : <Jolt f={since(start)}>{start === AT.pc ? <Computers f={since(AT.pc)} /> : start === AT.login ? one("login", AT.login) : one("screenshot", AT.shot)}</Jolt>}
       <div className="full shade" />
-      {f >= b(AT.pc) && f < b(AT.login) && <>{press(["Ctrl", "C"], AT.pc, b(PC.copy))}{press(["Ctrl", "V"], AT.pc, b(PC.paste))}</>}
-      {line(0, AT.me, "Who do you text the most?", true)}{line(AT.me, AT.gather + 0.6, "Yourself.")}{line(AT.pc, AT.login, "PC to PC.", true)}{line(AT.login, AT.shot, "Phone to PC.", true)}{line(AT.shot, AT.end, "PC to phone.", true)}
-      <div className="full flash" style={{ opacity: tween(f, [b(AT.pc) - 1, b(AT.pc), b(AT.pc) + 14], [0, 0.55, 0]) }} />
+      {press(["Ctrl", "C"], AT.pc + PC.copy)}{press(["Ctrl", "V"], AT.pc + PC.paste)}{press(["Ctrl", "V"], AT.login + CASE.login.hit)}{press(["Win", "Shift", "S"], AT.shot + CASE.screenshot.copy)}
+      {f < b(AT.drop) ? <Title f={99} text="Who?" /> : f < b(AT.gather) ? <Title f={99} text="Yourself." /> : f < b(AT.pc) || f >= b(AT.end) ? null : <Title f={since(start)} text={start === AT.pc ? "PC to PC" : start === AT.login ? "Phone to PC" : "PC to phone"} />}
     </div>}
-    {AT.said.filter((n) => n > 0).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[4, 4.5, 5, 5.5, 6, 6.25, 6.5, 6.75].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
-    <Sound at={b(AT.pc) - 180} file="impact" volume={0.55} /><Sound at={b(AT.pc + PC.copy) + 12} file="whoosh" volume={0.35} />
-    <Press at={b(AT.pc + PC.copy)} /><Press at={b(AT.pc + PC.paste)} /><Sound at={b(AT.login) + t.copy} file="tap" volume={0.8} /><Press at={b(AT.login) + t.hit} /><Sound at={b(AT.shot) + t.copy} file="shutter" volume={0.5} /><Sound at={b(AT.shot) + t.hit} file="tap" volume={0.8} />
-    <Grain /><End from={AT.end} paste={2} more={3} /></AbsoluteFill></Topic.Provider>
+    {words && <Ask f={f} />}
+    {[...AT.ask, AT.all, AT.pc, AT.login, AT.shot].map((n) => <Sound key={n} at={b(n)} file="punch" volume={0.6} />)}<Sound at={b(AT.drop) - 180} file="impact" volume={0.6} />
+    {AT.said.filter((n) => n > AT.chat).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[9.5, 10, 10.5, 10.75, 11].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
+    <Sound at={b(AT.pc + PC.copy) + 6} file="whoosh" volume={0.35} /><Press at={b(AT.pc + PC.copy)} /><Press at={b(AT.pc + PC.paste)} /><Sound at={b(AT.login + CASE.login.copy)} file="tap" volume={0.8} /><Press at={b(AT.login + CASE.login.hit)} /><Sound at={b(AT.shot + CASE.screenshot.copy)} file="shutter" volume={0.5} /><Sound at={b(AT.shot + CASE.screenshot.hit)} file="tap" volume={0.8} />
+    <Grain /><End from={AT.end} paste={3} more={4} /></AbsoluteFill></Topic.Provider>
 }
