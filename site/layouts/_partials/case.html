@@ -1,6 +1,4 @@
-{{- $t := .c.en -}}
-<article class="use{{ if .wide }} wide{{ end }}" id="{{ .c.id }}">
-  <h2>{{ $t.name }}, {{ $t.way | lower | replaceRE "pc" "PC" }}</h2>
-  <p>{{ .c.text }} <a href="{{ (site.GetPage .c.guide).RelPermalink }}">{{ .c.guideText }}</a></p>
-  <div class="stage" data-scene="{{ .c.id }}"{{ if .wide }} data-wide{{ end }} data-name="{{ $t.name }}" data-at="{{ $t.at }}" data-need="{{ $t.need }}" data-done="{{ $t.done }}"></div>
+<article class="use" id="{{ .id }}">
+  <h2>{{ .title }}</h2>
+  <div class="stage" data-scene="{{ .id }}" data-name="{{ .title }}"></div>
 </article>

@@ -33,20 +33,16 @@ html:not(.js) .js-only{display:none}
 .top .get{min-block-size:2.5rem;padding:.3rem 1rem;color:#0f0f10!important;border-radius:.6rem}
 .buttons{display:flex;flex-wrap:wrap;gap:.8rem;margin-block:1.8rem 0}
 
-/* The use cases: a wide one shows both devices, the others are the videos. */
-.hero{padding-block:clamp(2.5rem,5vw,4.5rem) clamp(2rem,3vw,3rem)}
-.hero p{font-size:1.25rem;line-height:1.5;max-width:46ch}.hero .buttons{margin-top:1.6rem;align-items:center;gap:1.4rem;font-size:1.0625rem}
-.uses,.pairof{display:grid;gap:clamp(3.5rem,7vw,6.5rem) 1.25rem}
-.uses{width:min(100% - 2.5rem,78rem);margin-inline:auto;padding-bottom:clamp(4rem,8vw,7rem)}
-.pairof{grid-template-columns:1fr 1fr}
-.use{display:flex;flex-direction:column;scroll-margin-top:6rem}.use h2{font-size:clamp(1.6rem,1.2rem + 1.4vw,2.35rem);margin-bottom:.35em}.use p{margin-bottom:1.5rem}
-.stage{position:relative;overflow:hidden;margin-top:auto;border-radius:1rem;background:#111112;aspect-ratio:4/4.6}
-.wide .stage{aspect-ratio:2/1.02}
+/* The use cases */
+.hero{padding-block:clamp(2.5rem,5vw,4.5rem) clamp(2.5rem,4vw,3.5rem)}
+.hero p{font-size:1.25rem;line-height:1.5}.hero .buttons{margin-top:1.4rem;align-items:center;gap:1.4rem;font-size:1.0625rem}
+.uses{display:grid;gap:clamp(4rem,8vw,7.5rem);width:min(100% - 2.5rem,78rem);margin-inline:auto;padding-bottom:clamp(4rem,8vw,7rem)}
+.use{scroll-margin-top:6rem}.use h2{font-size:clamp(1.8rem,1.3rem + 1.8vw,2.8rem);margin-bottom:.6em}
+.stage{position:relative;overflow:hidden;border-radius:1rem;background:#111112;aspect-ratio:2/1.02}
 html:not(.js) .stage{display:none}
 .stage .lens{perspective:2300px}.both .lens{perspective:7000px}
-.stage .shade{background:linear-gradient(#111112 12%,#111112e0 20%,#11111200 33%)}
-.stage .scene{--line:70px;--keys:200px}
-.play{position:absolute;right:.9rem;bottom:.9rem;min-block-size:2.75rem;padding:0 1.1rem;border:0;border-radius:.6rem;background:#2b2b2d;font-size:.95rem;font-weight:600}.play:hover{background:#3a3a3c}#yourself .play{right:auto;left:.9rem}
+.stage .scene{--keys:60px;--keys-left:60px}
+.play{position:absolute;right:.9rem;bottom:.9rem;min-block-size:2.75rem;padding:0 1.1rem;border:0;border-radius:.6rem;background:#2b2b2d;font-size:.95rem;font-weight:600}.play:hover{background:#3a3a3c}
 
 /* Install */
 .install{background:#111112}
@@ -63,9 +59,8 @@ li code,.pair code{color:var(--ink);overflow-wrap:anywhere}
 
 .safe>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
 .safe figure{margin:0}.safe pre{margin:0;padding:clamp(1.2rem,2.5vw,2rem);border-radius:1rem;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font-size:clamp(.8rem,.6rem + .5vw,1rem);line-height:1.8}
-figcaption{margin-top:.9rem;color:var(--dim);font-size:.95rem}
 
-/* Questions and news */
+/* Questions */
 .ask>.wrap{display:grid;grid-template-columns:1fr 1.7fr;gap:1.5rem clamp(2rem,6vw,6rem);border-top:1px solid #fbfbfd14}
 .ask h2{font-size:clamp(1.8rem,1.4rem + 1.4vw,2.6rem)}
 details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
@@ -73,7 +68,6 @@ summary{padding-block:1.2rem;font-weight:600;font-size:1.15rem;cursor:pointer;di
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:1rem;height:1rem;background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat;color:var(--dim)}
 [open]>summary::after{background-size:100% 2px,0 0}summary:hover::after{color:var(--ink)}
-.news article{margin-bottom:1.8rem}.news article p{margin:0}.news h3{font-size:1.2rem}
 footer{border-top:1px solid #fbfbfd14}
 footer .wrap{display:flex;flex-wrap:wrap;gap:.4rem 2.5rem;align-items:center;padding-block:2.2rem}footer p{margin:0;font-size:.95rem}footer .logo{margin-inline-end:auto}
 
@@ -91,10 +85,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.4rem 2.5rem;align-items:center;pad
 .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem 3rem}
 
 @media (max-width:60rem){
-  .safe>.wrap,.ask>.wrap,.pair,.pairof,.install article{grid-template-columns:minmax(0,1fr)}
+  .safe>.wrap,.ask>.wrap,.pair,.install article{grid-template-columns:minmax(0,1fr)}
   .install article .btn{justify-self:start}
   .doc{grid-template-columns:1fr;gap:0}.side{order:2;border-top:1px solid var(--line)}.doc .prose{padding-bottom:2rem}
 }
-@media (max-width:48rem){.wide .stage{aspect-ratio:4/4.6}.uses{width:100%}.use>:not(.stage){margin-inline:1.25rem}.stage{border-radius:0}}
+@media (max-width:48rem){.stage{aspect-ratio:4/4.6}.uses{width:100%}.use>:not(.stage){margin-inline:1.25rem}.stage{border-radius:0}}
 @media (max-width:40rem){.two{grid-template-columns:1fr}.top nav a:nth-child(3){display:none}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

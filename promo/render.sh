@@ -1,7 +1,7 @@
 #!/bin/sh
-# Renders the promo videos into out/: one for each use case, and one that shows them all. English only; LANGS="en es" adds Spanish.
+# Renders the promo videos into out/: one for each use case. English only; LANGS="en es" adds Spanish.
 # The screenshot video has swear words. screenshot-clean is the same without them, for paid ads.
-# Needs Node 22 or later and FFmpeg. The scenes and the texts come from the home page: site/assets/ui/scene.tsx and site/data/cases.json.
+# Needs Node 22 or later and FFmpeg. The scenes and the texts come from the home page: site/assets/ui/scene.tsx and promo/src/text.ts.
 set -eu
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm ci
@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 rm -rf out; mkdir out
 npx remotion bundle src/index.tsx --out-dir out/bundle --log error
 for l in ${LANGS:-en}; do
-  for v in everything login command screenshot screenshot-clean code address; do
+  for v in login command screenshot screenshot-clean; do
     [ "$v-$l" = screenshot-clean-es ] && continue
     f="out/plusboard-$v-$l.mp4"
     npx remotion render out/bundle "$v-$l" out/raw.mp4 --log error

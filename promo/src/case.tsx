@@ -1,4 +1,4 @@
-/* One use case. The story is the one on the home page; this adds the music, the sounds and the end card.
+/* One use case. The devices are the ones on the home page; this adds the music, the sounds and the end card.
    The screenshot and login videos start with how people do it today instead of the first two pictures: see photo.tsx and hand.tsx. */
 import { AbsoluteFill, useCurrentFrame } from "remotion"
 import { SCENES, STORY, Story, type CaseId, type Lang } from "../../site/assets/ui/scene"
@@ -7,7 +7,7 @@ import { FPS, Grain, SONGS, film } from "./film"
 import { HAND, HandIntro } from "./hand"
 import { LEO, PHOTO, PhotoIntro } from "./photo"
 
-const SONG: Record<CaseId, keyof typeof SONGS> = { login: "tech", command: "house", screenshot: "groove", code: "house", address: "groove" }
+const SONG: Record<CaseId, keyof typeof SONGS> = { login: "tech", command: "house", screenshot: "groove" }
 const early = (id: CaseId) => (id === "screenshot" ? PHOTO.end - STORY.run : id === "login" ? HAND.end - STORY.run : 0) // beats added before the story
 const beats = (id: CaseId) => 27 + early(id)
 const kits = Object.fromEntries(Object.entries(SONG).map(([id, song]) => [id, film(song, beats(id as CaseId))])) as Record<CaseId, ReturnType<typeof film>>

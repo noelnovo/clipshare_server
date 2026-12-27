@@ -5,33 +5,29 @@
 {{- $dv := (index $d 0).Params.version }}{{ $av := (index $a 0).Params.version }}
 {{- $dl := printf "%s/releases/download/v%s" site.Params.desktopRepo $dv }}
 {{- $al := printf "%s/releases/download/v%s" site.Params.androidRepo $av }}
-{{- $c := dict }}{{ range hugo.Data.cases }}{{ $c = merge $c (dict .id .) }}{{ end }}
 <section class="wrap hero">
   <h1>Copy on one device, paste on another</h1>
-  <p>One clipboard for Windows, Linux and Android. What you copy goes straight from one to the other, without a cloud or an account.</p>
+  <p>One clipboard for Windows, Linux and Android.</p>
   <p class="buttons"><a class="btn main" id="first" href="#install">Download</a> <a href="#install">All systems</a></p>
 </section>
 
 <section class="uses" aria-label="What you can use it for">
-  {{ partial "case.html" (dict "c" $c.login "wide" true) }}
-  <div class="pairof">{{ partial "case.html" (dict "c" $c.command) }}{{ partial "case.html" (dict "c" $c.screenshot) }}</div>
-  {{ partial "case.html" (dict "c" $c.code "wide" true) }}
-  <div class="pairof">{{ partial "case.html" (dict "c" $c.address) }}
-    <article class="use" id="yourself"><h2>Still messaging yourself?</h2><p>Set Plusboard up once and you can stop using a chat as a clipboard.</p><div class="stage" data-scene="chat" data-name="Messages to yourself"></div></article>
-  </div>
+  {{- range slice (dict "id" "login" "title" "Login codes land on your laptop") (dict "id" "command" "title" "Commands go straight to the terminal") (dict "id" "screenshot" "title" "No more photos of your screen") }}
+  {{ partial "case.html" . }}
+  {{- end }}
 </section>
 
 <section class="install" id="install">
   <div class="wrap">
-    <h2>Install it on every device you copy from</h2>
+    <h2>Install it on your devices</h2>
     <article id="windows">
       <div><h3>Windows</h3><p>{{ $dv }}, 64-bit. <a href="{{ $dl }}/plusboard-{{ $dv }}-windows-amd64.exe">Program without the installer</a></p></div>
-      <ol><li>Run the installer and approve the administrator prompt. It needs it to open the firewall.</li><li>Plusboard starts now and every time you log in. It has already made a QR code for your phone.</li></ol>
+      <ol><li>Run the installer and approve the administrator prompt.</li><li>It starts by itself and has a QR code ready for your phone.</li></ol>
       <a class="btn main" data-name="Download for Windows" aria-label="Download for Windows" href="{{ $dl }}/plusboard-{{ $dv }}-windows-installer.exe">Download</a>
     </article>
     <article id="android">
       <div><h3>Android</h3><p>{{ $av }}, Android 8 or later. Not on Google Play yet.</p></div>
-      <ol><li>Open the APK on the phone and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture, so it can send what you copy in any app.</li></ol>
+      <ol><li>Open the APK and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture.</li></ol>
       <a class="btn main" data-name="Download for Android" aria-label="Download for Android" href="{{ $al }}/plusboard-{{ $av }}.apk">Download</a>
     </article>
     <article id="linux">
@@ -43,7 +39,7 @@ plusboard daemon</code></pre><button class="js-only" type="button" data-copy>Cop
       <a class="btn main" data-name="Install on Linux" aria-label="Download for Linux" href="{{ $dl }}/plusboard-{{ $dv }}-arch-amd64">Download</a>
     </article>
     <div class="pair">
-      <div><h2>Pair them once</h2><p>After that, your devices check each other and everything you copy travels encrypted.</p></div>
+      <div><h2>Pair them once</h2><p>From then on, everything you copy travels encrypted.</p></div>
       <div>
         <details name="pair" open><summary>Phone and Windows PC</summary><ol><li>On the PC, open <code>%APPDATA%\plusboard\certs\android-client.png</code>. Anyone with this QR code can connect, so do not share it.</li><li>On the phone, tap Scan client secret and point it at the screen.</li><li>Turn on TLS on the phone. Copy something.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">Full guide</a></p></details>
         <details name="pair"><summary>Phone and Linux PC</summary><ol><li>Make the certificates. The last command shows a QR code in the terminal:<div class="cmds"><pre><code>plusboard cert init
@@ -60,8 +56,8 @@ plusboard cert qr --name phone --type client</code></pre><button class="js-only"
 <section class="safe">
   <div class="wrap">
     <div><h2>Nothing leaves your network</h2>
-      <p>There is no Plusboard server on the internet. What you copy goes from device to device, or over Wi-Fi Direct when there is no router.</p>
-      <p>Pair your devices before you use a network you share with others. Without pairing, what you copy is sent as plain text.</p></div>
+      <p>What you copy goes from device to device. There is no cloud and no account.</p>
+      <p>Pair them first on a shared network. Without pairing, what you copy is sent as plain text.</p></div>
     <figure><pre><code><span class="dim">$</span> plusboard status
 <span class="dim">device:   desktop
 version:  {{ $dv }}
@@ -69,7 +65,7 @@ uptime:   6h12m40s</span>
 tls:      true
 <span class="dim">mode:     discover</span>
 peers:    1 connected
-<span class="dim">  - laptop (desktop v{{ $dv }}) 192.168.1.20</span></code></pre><figcaption>See who is connected, at any time.</figcaption></figure>
+<span class="dim">  - laptop (desktop v{{ $dv }}) 192.168.1.20</span></code></pre></figure>
   </div>
 </section>
 
@@ -86,17 +82,6 @@ peers:    1 connected
   </div>
 </section>
 
-<section class="ask news">
-  <div class="wrap">
-    <div><h2>What changed</h2><p><a href="{{ (site.GetPage "/releases").RelPermalink }}">All release notes</a></p></div>
-    <div>
-    {{- range slice (dict "n" "Android" "p" (index $a 0)) (dict "n" "Windows and Linux" "p" (index $d 0)) }}
-      <article><h3><a href="{{ .p.RelPermalink }}">{{ .n }} {{ .p.Params.version }}</a></h3><p>{{ .p.Params.summary }}</p></article>
-    {{- end }}
-      <article><h3>Something wrong or missing?</h3><p><a href="{{ site.Params.desktopRepo }}/issues">Report it on GitHub</a>.</p></article>
-    </div>
-  </div>
-</section>
 {{- $js := resources.Get "ui/main.tsx" | js.Build (dict "targetPath" "app.js" "jsx" "automatic" "minify" true "target" "es2022" "defines" (dict "process.env.NODE_ENV" "\"production\"")) | fingerprint }}
 <script type="module" src="{{ $js.RelPermalink }}"></script>
 {{ end }}

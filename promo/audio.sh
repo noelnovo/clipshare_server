@@ -4,8 +4,8 @@
 # Not covered: music on TV, radio, CD, DVD or in video games, and sharing the files on their own.
 # Licence: https://mixkit.co/license/
 #   login                      music "Tech House vibes" by Alejandro Magaña (A. M.)
-#   everything, command, code  music "House 02" by Lily J
-#   screenshot, address        music "Gimme that Groove!" by Michael Ramir C.
+#   command  music "House 02" by Lily J
+#   screenshot        music "Gimme that Groove!" by Michael Ramir C.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p public/audio; cd public/audio

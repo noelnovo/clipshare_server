@@ -24,6 +24,6 @@ the text of the GitHub release.
 
 To see the site locally, clone `plusboard_android` into `site/.android`, then run
 `npm ci --ignore-scripts` and `hugo server` in `site/`. The use cases on
-the home page are listed in `site/data/cases.json` and drawn in
+the home page are listed in `site/layouts/home.html` and drawn in
 `site/assets/ui/scene.tsx`. The promo videos in `promo/` use the same two files: run
-`./render.sh` there to make one video for each use case and one that shows them all. `audio.sh` downloads the music, which is not in this repository.
+`./render.sh` there to make one video for each use case; their words are in `promo/src/text.ts`. `audio.sh` downloads the music, which is not in this repository.

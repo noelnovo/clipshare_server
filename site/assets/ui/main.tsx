@@ -1,16 +1,16 @@
-/* Plays the use cases on the home page, one at a time. They are the stories of the videos (scene.tsx). */
+/* Plays the use cases on the home page, one at a time. The devices are the ones of the videos (scene.tsx). */
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
-import { CaseScene, ChatScene, STORY, Story, WIDE_HEIGHT, wideWidth, type CaseId } from "./scene"
+import { CaseScene, Keys, SCENES, WIDE_HEIGHT, wideWidth, type CaseId, type Times } from "./scene"
 
-const BEAT = 29.3, HOLD = 70, WIDE = { copy: 130, land: 235, hit: 268, end: 460 }, CHAT = { beat: 42, length: 430 }
+const HOLD = 70, PLAIN: Times = { copy: 120, land: 225, hit: 258, end: 440 }, TIMES: Record<CaseId, Times> = { login: PLAIN, command: PLAIN, screenshot: { shot: 100, copy: 440, land: 545, hit: 580, end: 790 } }
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-type Item = { box: HTMLElement; id: string; wide: boolean; lines: { at: string; need: string; done: string } }
-const items: Item[] = [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((box) => ({ box, id: box.dataset.scene!, wide: "wide" in box.dataset, lines: { at: box.dataset.at!, need: box.dataset.need!, done: box.dataset.done! } }))
+type Item = { box: HTMLElement; id: CaseId }
+const items: Item[] = [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((box) => ({ box, id: box.dataset.scene as CaseId }))
 
-function Stage({ item: { box, id, wide, lines }, playing, start, onEnd, onSeen, onPress }: { item: Item; playing: boolean; start: number; onEnd: () => void; onSeen: (seen: boolean) => void; onPress: () => void }) {
-  const [size, setSize] = useState({ w: 0, h: 0 }), both = wide && size.w > 700, last = id === "chat" ? CHAT.length : both ? WIDE.end : Math.round(STORY.end * BEAT) - 12
+function Stage({ item: { box, id }, playing, start, onEnd, onSeen, onPress }: { item: Item; playing: boolean; start: number; onEnd: () => void; onSeen: (seen: boolean) => void; onPress: () => void }) {
+  const [size, setSize] = useState({ w: 0, h: 0 }), both = size.w > 700, t = TIMES[id], last = t.end, keys = SCENES[id].keys
   const [f, setF] = useState(calm ? 1e4 : 0), clock = useRef(f)
   useEffect(() => {
     const r = new ResizeObserver(() => setSize({ w: box.clientWidth, h: box.clientHeight })), i = new IntersectionObserver(([e]) => onSeen(e.isIntersecting), { threshold: 0.55 })
@@ -27,10 +27,11 @@ function Stage({ item: { box, id, wide, lines }, playing, start, onEnd, onSeen, 
     return () => cancelAnimationFrame(id)
   }, [playing, start, last])
   if (!size.w) return null
-  const at = Math.min(f, last), unit = both ? wideWidth(id as CaseId) + 200 : 1080, scale = Math.min(size.w / unit, both ? 9 : size.h / 1200), h = size.h / scale
+  const at = Math.min(f, last), scale = both ? size.w / (wideWidth(id) + 200) : Math.min(size.w / 1080, size.h / 1200), h = size.h / scale
   return <>
-    <div className={both ? "scene both" : "scene"} aria-hidden="true" style={{ right: "auto", bottom: "auto", width: size.w / scale, height: h, transform: `scale(${scale})`, transformOrigin: "0 0", "--mid": `${both ? (WIDE_HEIGHT / 2) + 20 : id === "chat" ? h * 0.5 : h * 0.5 + 100}px` } as CSSProperties}>
-      {id === "chat" ? <ChatScene f={at} {...CHAT} /> : both ? <CaseScene id={id as CaseId} f={at} t={WIDE} view="wide" lines={lines} /> : <Story id={id as CaseId} f={at} beat={BEAT} lines={lines} />}
+    <div className={both ? "scene both" : "scene"} aria-hidden="true" style={{ right: "auto", bottom: "auto", width: size.w / scale, height: h, transform: `scale(${scale})`, transformOrigin: "0 0", "--mid": `${both ? WIDE_HEIGHT / 2 + 20 : h / 2}px` } as CSSProperties}>
+      <CaseScene id={id} f={at} t={t} view={both ? "wide" : "run"} />
+      {!both && <>{keys[0] && <Keys names={keys[0]} f={at} at={t.copy} />}{keys[1] && <Keys names={keys[1]} f={at} at={t.hit} />}</>}
     </div>
     <button className="play" type="button" onClick={onPress} aria-label={`${playing ? "Pause" : "Play"}: ${box.dataset.name}`}>{playing ? "Pause" : "Play"}</button>
   </>

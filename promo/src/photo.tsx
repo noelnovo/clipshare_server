@@ -1,6 +1,6 @@
 /* How the screenshot video starts: somebody takes a photo of the screen, sends it, and Leo says what he thinks of it. */
 import type { ReactNode } from "react"
-import { At, CaseScene, Checkout, Tel, Words, World, mix, ramp, soft, tween, type Lang, type Times } from "../../site/assets/ui/scene"
+import { At, CaseScene, Checkout, Lens, Photo, Tel, Words, World, handShake, mix, ramp, soft, type Lang, type Times } from "../../site/assets/ui/scene"
 
 /* Instagram and TikTok turn down paid ads with swear words, so there is also a clean version. */
 export const LEO = {
@@ -13,17 +13,13 @@ const T = { en: ["Stop taking photos of your screen.", "This is what they get.",
 export const PHOTO = { shot: 2.4, chat: 4, sent: 4.2, said: [5.6, 7, 8.5], instead: 11, end: 13.5 }
 const NEVER: Times = { copy: 1e6, land: 2e6, hit: 3e6, end: 4e6 }
 
-/* The screen as a phone sees it: crooked, washed out, with stripes and the lamp in it. "w" is its width. */
-const Photo = ({ w, h, shake = 0, sent }: { w: number; h: number; shake?: number; sent?: boolean }) => <div className={sent ? "photo3 sent" : "photo3"} style={{ width: w, height: h }}>
-  <div style={{ transform: `scale(${w / 1080}) translate(${-150 + shake * 9}px,${-150 - shake * 6}px) rotate(${-7 + shake * 0.5}deg) skewX(-7deg)` }}><Checkout /></div><i className="stripes" /><i className="lamp" /></div>
-
 export function PhotoIntro({ f, b, lang, talk }: { f: number; b: (n: number) => number; lang: Lang; talk: string[] }) {
   const t = T[lang], shot = b(PHOTO.shot), g = f - b(PHOTO.chat), line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
-  const hand = Math.min(f, shot), shake = Math.sin(hand / 11) + Math.sin(hand / 6.3) * 0.4, press = tween(f, [shot - 8, shot, shot + 10], [0, 1, 0]), flash = tween(f, [shot, shot + 2, shot + 20], [0, 1, 0]), p = f / b(PHOTO.chat)
+  const shake = handShake(Math.min(f, shot)), p = f / b(PHOTO.chat)
   let scene: ReactNode
   if (g < 0) scene = <World blur cam={{ x: 665, y: 560, z: mix(-330, -270, p), rx: 13, ry: -10, rz: 3 }}>
     <div style={{ filter: "brightness(.85)" }}><Checkout /></div>
-    <div className="cam3" style={{ transform: `translateZ(230px) translate(${shake * 7}px,${shake * -5}px) rotate(${-4 + shake * 0.4}deg) scale(.8)` }}><Photo w={1010} h={600} shake={shake} /><b className="focus" style={{ opacity: f > shot - 50 ? 1 : 0.45 }} /><i className="shut" style={{ transform: `scale(${1 - press * 0.2})` }} /><div className="full" style={{ background: "#fff", opacity: flash }} /></div>
+    <div className="cam3" style={{ transform: `translateZ(230px) translate(${shake * 7}px,${shake * -5}px) rotate(${-4 + shake * 0.4}deg) scale(.8)` }}><Photo w={1010} h={600} shake={shake} /><Lens f={f} shot={shot} /></div>
   </World>
   else if (f < b(PHOTO.instead)) scene = <World blur cam={{ x: 385, y: 700 + 30 * ramp(g, 0, b(7), soft), z: mix(-40, 30, g / b(7)), rx: 16, ry: 12, rz: -4 }}><Tel title={lang === "es" ? "Guardia" : "On-call"} letter="O" sub={lang === "es" ? "Ana, Leo, tú" : "Ana, Leo, you"}>
     {(() => { const o = ramp(f, b(PHOTO.sent), b(PHOTO.sent) + 24); return <At x={134} y={262} className="bubble me" style={{ padding: 12, opacity: o, transform: `translateY(${(1 - o) * 60}px)` }}><Photo sent w={566} h={330} /></At> })()}
