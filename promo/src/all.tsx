@@ -1,15 +1,15 @@
 /* The video about everything, for anybody. It starts with a question, one word on each beat, and the answer on
-   the drop of the song. Then the three ways: PC to PC, phone to PC, PC to phone. The cuts are for 129.2 beats a minute. */
+   the drop of the song. Then the three ways: PC to PC, phone to PC, PC to phone. The cuts are for 94 beats a minute, the speed of "Back In Black". */
 import type { ReactNode } from "react"
 import { AbsoluteFill, useCurrentFrame } from "remotion"
 import { At, CaseScene, Caret, Keys, Laptop, SHOP, Taskbar, Tel, Topic, Url, Win, World, fly, mix, out, ramp, soft, tween, type Cam, type Times } from "../../site/assets/ui/scene"
 import { Grain, film } from "./film"
 
 /* In beats. "ask" is the question word by word, "chat" the chat that nobody has a name for yet, and "drop" the answer. "said" are the messages. */
-const AT = { ask: [0, 1, 1.5, 2, 3, 3.5], all: 4, chat: 5.5, said: [3, 3.5, 4, 5, 6, 6.5, 7, 7.5], drop: 8, me: 8.7, gather: 11.2, pc: 12, login: 20, shot: 26, end: 34, stop: 48 }
-const PC = { copy: 1.5, land: 4, paste: 5 } // counted from AT.pc
-const CASE = { login: { copy: 1, land: 2.4, hit: 3, end: 6 }, screenshot: { copy: 1.75, land: 3.1, hit: 3.6, end: 8 } }
-const { b, Sound, Music, Press, End } = film("drop", AT.stop)
+const AT = { ask: [0, 0.5, 1, 1.5, 2, 2.5], all: 3, chat: 4, said: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5], drop: 6, me: 6.5, gather: 8.25, pc: 9, login: 15, shot: 20, end: 26, stop: 37 }
+const PC = { copy: 1, land: 3, paste: 4 } // counted from AT.pc
+const CASE = { login: { copy: 1, land: 2.25, hit: 3, end: 5 }, screenshot: { copy: 1, land: 2.4, hit: 3, end: 6 } }
+const { b, Sound, Music, Press, End } = film("rock", AT.stop)
 export const allLength = b(AT.stop)
 
 const SAID: [string, number, boolean?][] = [["test", 0], ["42 Olive Street", 0], ["wifi: sunflower42", 0], ["481920", 0], ["final_v3_REAL.pdf", 0, true], ["asdf", 0], ["milk, eggs, batteries", 0], ["maps.example.com/olive-street", 0]]
@@ -72,7 +72,7 @@ export function AllFilm({ music, play }: { music: boolean; play?: boolean }) {
   const f = useCurrentFrame(), since = (n: number) => f - b(n), at = (n: number, m: number) => b(n + m)
   const one = (id: "login" | "screenshot", from: number) => { const c = CASE[id], t: Times = { copy: at(from, c.copy) - b(from), land: at(from, c.land) - b(from), hit: at(from, c.hit) - b(from), end: at(from, c.end) - b(from) }; return <CaseScene blur id={id} f={since(from)} t={t} talk={["how are sales this week?", "wow, look at that!", "Team"]} /> }
   const press = (names: string[], n: number) => <Keys names={names} f={f} at={b(n)} stay={22} />
-  const start = f < b(AT.login) ? AT.pc : f < b(AT.shot) ? AT.login : AT.shot, words = f < b(AT.chat) || (f >= b(AT.drop) && f < b(AT.drop + 1.25))
+  const start = f < b(AT.login) ? AT.pc : f < b(AT.shot) ? AT.login : AT.shot, words = f < b(AT.chat) || (f >= b(AT.drop) && f < b(AT.drop + 1))
   return <Topic.Provider value={SHOP}><AbsoluteFill className="dark all3">{music && <Music />}
     {f < b(AT.end) + 30 && !words && <div className="scene">
       {f < b(AT.pc) ? <Hook f={f} /> : <Jolt f={since(start)}>{start === AT.pc ? <Computers f={since(AT.pc)} /> : start === AT.login ? one("login", AT.login) : one("screenshot", AT.shot)}</Jolt>}
@@ -82,7 +82,7 @@ export function AllFilm({ music, play }: { music: boolean; play?: boolean }) {
     </div>}
     {words && <Ask f={f} />}
     {[...AT.ask, AT.all, AT.pc, AT.login, AT.shot].map((n) => <Sound key={n} at={b(n)} file="punch" volume={0.6} />)}<Sound at={b(AT.drop) - 180} file="impact" volume={0.6} />
-    {AT.said.filter((n) => n > AT.chat).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[9.5, 10, 10.5, 10.75, 11].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
+    {AT.said.filter((n) => n > AT.chat).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[7, 7.5, 7.75, 8].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
     <Sound at={b(AT.pc + PC.copy) + 6} file="whoosh" volume={0.35} /><Press at={b(AT.pc + PC.copy)} /><Press at={b(AT.pc + PC.paste)} /><Sound at={b(AT.login + CASE.login.copy)} file="tap" volume={0.8} /><Press at={b(AT.login + CASE.login.hit)} /><Sound at={b(AT.shot + CASE.screenshot.copy)} file="shutter" volume={0.5} /><Sound at={b(AT.shot + CASE.screenshot.hit)} file="tap" volume={0.8} />
-    <Grain /><End from={AT.end} paste={3} more={4} play={play} /></AbsoluteFill></Topic.Provider>
+    <Grain /><End from={AT.end} play={play} /></AbsoluteFill></Topic.Provider>
 }

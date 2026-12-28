@@ -2,7 +2,7 @@
 # Renders the promo videos into out/: one for each use case. English only; LANGS="en es" adds Spanish.
 # The screenshot video has swear words. screenshot-clean is the same without them, for paid ads.
 # PLAY=1 also makes all-play, login-play and screenshot-play, with the Google Play badge. Use them only when the app is on Google Play.
-# "all" is the general video. all-nomusic has only the sounds, to add "VOGUE" by Don Toliver in Instagram or TikTok, starting on a strong beat.
+# "all" is the general video. all-nomusic has only the sounds, to add "Back In Black" by AC/DC in Instagram or TikTok, with its first chord at 3.83 seconds.
 # Needs Node 22 or later and FFmpeg. The scenes and the texts come from the home page: site/assets/ui/scene.tsx and promo/src/text.ts.
 set -eu
 cd "$(dirname "$0")"
