@@ -27,11 +27,11 @@ const (
 
 // Error codes returned in ErrorMsg.Code.
 const (
-	ErrBadHello     = "bad_hello"
+	ErrBadHello       = "bad_hello"
 	ErrNotWhitelisted = "not_whitelisted"
-	ErrBadJSON      = "bad_json"
-	ErrBadClipboard = "bad_clipboard"
-	ErrUnknownType  = "unknown_type"
+	ErrBadJSON        = "bad_json"
+	ErrBadClipboard   = "bad_clipboard"
+	ErrUnknownType    = "unknown_type"
 )
 
 type Hello struct {

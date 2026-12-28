@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - dev
 
 permissions:
   contents: read
@@ -25,8 +26,38 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Formatting
+        run: |
+          files=$(gofmt -l src)
+          if [ -n "$files" ]; then echo "Run gofmt -w on:"; echo "$files"; exit 1; fi
+
       - name: Run unit tests and vet
         run: make test
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run unit tests
+        run: go test ./src/cmd/... ./src/internal/...
+
+      - name: Build
+        run: go build -o plusboard.exe ./src/cmd/plusboard
+
+      - name: Keep the program, to try the change
+        uses: actions/upload-artifact@v4
+        with:
+          name: plusboard-windows
+          path: plusboard.exe
+          retention-days: 7
 
   version-check:
     name: Release version check
