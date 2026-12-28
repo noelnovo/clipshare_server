@@ -185,17 +185,18 @@ export function Words({ f, length, text, more, still }: { f: number; length: num
   return <div className="line" style={{ opacity: 1 - ramp(f, length - 10, length, linear) }}><div>{a.map((w, i) => word(w, i))}</div>{more && <div>{more.split(" ").map((w, i) => word(w, a.length + i, true))}</div>}</div>
 }
 
-/* One use case as a story: where the thing is, where you need it, copy, paste, done. "beat" is the length of a beat in frames. */
-export const STORY = { need: 3.5, run: 6.5, copy: 3, land: 7, hit: 8.5, end: 21 }
+/* One use case as a story: where the thing is, where you need it, copy, paste, done. "beat" is the length of a beat in frames.
+   "say" is when the words come and go: copy, paste, done. Everything between "run" and "end" counts from "run". */
+export const STORY = { need: 3.5, run: 6.5, copy: 3, land: 7, hit: 8.5, end: 21, say: [0.6, 6, 7, 10.4, 10.5] }
 const DO = { en: ["Copy.", "Paste."], es: ["Copia.", "Pega."] }, NEVER: Times = { copy: 1e6, land: 2e6, hit: 3e6, end: 4e6 }
-export const storyTimes = (beat: number): Times => { const b = (n: number) => Math.round(n * beat); return { copy: b(STORY.copy), land: b(STORY.land), hit: b(STORY.hit), end: b(STORY.end - STORY.run) } }
-export function Story({ id, f, beat, lang = "en", lines, blur, talk }: { talk?: [string, string]; id: CaseId; f: number; beat: number; lang?: Lang; lines: Lines; blur?: boolean }) {
-  const b = (n: number) => Math.round(n * beat), run = b(STORY.run), g = f - run, t = storyTimes(beat), keys = SCENES[id].keys
+export const storyTimes = (beat: number, pace = STORY): Times => { const b = (n: number) => Math.round(n * beat); return { copy: b(pace.copy), land: b(pace.land), hit: b(pace.hit), end: b(pace.end - pace.run) } }
+export function Story({ id, f, beat, lang = "en", lines, blur, talk, pace = STORY }: { pace?: typeof STORY; talk?: [string, string]; id: CaseId; f: number; beat: number; lang?: Lang; lines: Lines; blur?: boolean }) {
+  const b = (n: number) => Math.round(n * beat), run0 = pace.run, run = b(run0), g = f - run, t = storyTimes(beat, pace), say = (i: number) => run0 + pace.say[i], keys = SCENES[id].keys
   const line = (from: number, to: number, text: string, still?: boolean) => <Words f={f - b(from)} length={b(to) - b(from)} text={text} still={still} />
   return <>
     {f < b(STORY.need) ? <CaseScene blur={blur} id={id} f={f} t={NEVER} lang={lang} view="a" /> : g < 0 ? <CaseScene blur={blur} id={id} f={f - b(STORY.need)} t={NEVER} lang={lang} view="b" /> : <CaseScene blur={blur} id={id} f={g} t={t} lang={lang} talk={talk} />}
     <div className="full shade" />
-    {line(0, STORY.need, lines.at, true)}{line(STORY.need, STORY.run, lines.need)}{line(STORY.run + 0.6, STORY.run + 6, DO[lang][0])}{line(STORY.run + 7, STORY.run + 10.4, DO[lang][1])}{line(STORY.run + 10.5, STORY.end, lines.done)}
+    {line(0, STORY.need, lines.at, true)}{line(STORY.need, STORY.run, lines.need)}{line(say(0), say(1), DO[lang][0])}{line(say(2), say(3), DO[lang][1])}{line(say(4), pace.end, lines.done)}
     {keys[0] && <Keys names={keys[0]} f={g} at={t.copy} />}{keys[1] && <Keys names={keys[1]} f={g} at={t.hit} />}
   </>
 }

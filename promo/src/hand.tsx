@@ -1,12 +1,14 @@
 /* How the login video starts: the code arrives by SMS, somebody types it by hand, and gets it wrong. */
-import { At, CaseScene, Login, Tel, Words, World, mix, ramp, soft, tween, type Cam, type Lang, type Times } from "../../site/assets/ui/scene"
+import { At, CaseScene, Login, STORY, Tel, Words, World, mix, ramp, soft, tween, type Cam, type Lang, type Times } from "../../site/assets/ui/scene"
 
 const T = {
   en: { lines: ["Stop typing codes by hand.", "Wrong one. Again.", "Do this instead."], app: "Messages", now: "now", sms: ["Your Example code is ", ". It expires in 10 minutes."] },
   es: { lines: ["Deja de copiar códigos a mano.", "Mal. Otra vez.", "Haz esto."], app: "Mensajes", now: "ahora", sms: ["Tu código de Example es ", ". Caduca en 10 minutos."] },
 }
 /* In beats of the music: the SMS, the camera moving back to the laptop, each key, the answer, and where the story of the other videos goes on. */
-export const HAND = { sms: 0.5, back: 2.6, keys: [4, 4.6, 5.2, 6, 6.7, 7.2], wrong: 8, instead: 11, end: 13.5 }
+export const HAND = { sms: 0.5, back: 2.6, keys: [4, 4.6, 5.2, 6, 6.7, 7.2], wrong: 8, instead: 11, end: 13 }
+/* After the mistake everything goes quickly, on the beat: copy, paste, signed in. */
+export const QUICK: typeof STORY = { ...STORY, copy: 1, land: 3, hit: 4, end: STORY.run + 9, say: [0, 2.4, 3, 5.2, 5.3] }
 const TYPED = "481902"
 
 export function HandIntro({ f, b, lang, then }: { then: Times; f: number; b: (n: number) => number; lang: Lang }) {
