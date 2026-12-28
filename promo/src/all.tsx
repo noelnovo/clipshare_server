@@ -54,13 +54,13 @@ function Computers({ f }: { f: number }) {
   </World>
 }
 
-/* Words as big as the screen. Each one lands hard, and the colours change with the beat. */
-const ASK = [["WHO", 390], ["DO", 580], ["YOU", 410], ["TEXT", 370], ["THE", 450], ["MOST?", 268]] as const
+/* Words almost as big as the screen, high enough to stay clear of the buttons that TikTok and Instagram put on the right. Each one lands hard, and the colours change with the beat. */
+const ASK = [["WHO", 360], ["DO", 470], ["YOU", 375], ["TEXT", 340], ["THE", 410], ["MOST?", 245]] as const
 const LOOK = ["dark", "light", "light", "dark", "blue", "blue"]
 const land = (f: number) => { const p = ramp(f, 0, 7), s = Math.exp(-f / 5); return { opacity: Math.min(1, (f + 1) / 2), transform: `translate(${Math.sin(f * 2.3) * 16 * s}px,${Math.cos(f * 2.9) * 12 * s}px) scale(${mix(1.55, 1, p) + f * 0.0012}) rotate(${-2.5 * s}deg)` } }
 function Ask({ f }: { f: number }) {
-  if (f >= b(AT.drop)) return <div className="full huge blue"><p style={{ fontSize: 166, ...land(f - b(AT.drop)) }}>YOURSELF.</p></div>
-  if (f >= b(AT.all)) return <div className="full huge dark"><p style={{ fontSize: 184, ...land(f - b(AT.all)) }}>WHO DO<br />YOU TEXT<br />THE<br /><u>MOST?</u></p></div>
+  if (f >= b(AT.drop)) return <div className="full huge blue"><p style={{ fontSize: 154, ...land(f - b(AT.drop)) }}>YOURSELF.</p></div>
+  if (f >= b(AT.all)) return <div className="full huge dark"><p style={{ fontSize: 158, ...land(f - b(AT.all)) }}>WHO DO<br />YOU TEXT<br />THE<br /><u>MOST?</u></p></div>
   const i = AT.ask.filter((n) => f >= b(n)).length - 1
   return <div className={`full huge ${LOOK[i]}`}><p key={i} style={{ fontSize: ASK[i][1], ...(i ? land(f - b(AT.ask[i])) : land(f + 3)) }}>{ASK[i][0]}</p></div>
 }
