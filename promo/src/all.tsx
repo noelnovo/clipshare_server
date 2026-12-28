@@ -68,7 +68,7 @@ function Ask({ f }: { f: number }) {
 const Title = ({ f, text }: { f: number; text: string }) => { const p = ramp(f, 0, 9); return f < 0 ? null : <div className="title3" style={{ opacity: Math.min(1, (f + 1) / 3), transform: `scale(${mix(1.5, 1, p)})` }}>{text}</div> }
 const Jolt = ({ f, children }: { f: number; children: ReactNode }) => { const s = Math.exp(-f / 6); return <div className="full" style={{ transform: `scale(${1 + 0.16 * s})`, transformOrigin: "50% 45%", filter: s > 0.05 ? `blur(${s * 9}px)` : undefined }}>{children}</div> }
 
-export function AllFilm({ music }: { music: boolean }) {
+export function AllFilm({ music, play }: { music: boolean; play?: boolean }) {
   const f = useCurrentFrame(), since = (n: number) => f - b(n), at = (n: number, m: number) => b(n + m)
   const one = (id: "login" | "screenshot", from: number) => { const c = CASE[id], t: Times = { copy: at(from, c.copy) - b(from), land: at(from, c.land) - b(from), hit: at(from, c.hit) - b(from), end: at(from, c.end) - b(from) }; return <CaseScene blur id={id} f={since(from)} t={t} talk={["how are sales this week?", "wow, look at that!", "Team"]} /> }
   const press = (names: string[], n: number) => <Keys names={names} f={f} at={b(n)} stay={22} />
@@ -84,5 +84,5 @@ export function AllFilm({ music }: { music: boolean }) {
     {[...AT.ask, AT.all, AT.pc, AT.login, AT.shot].map((n) => <Sound key={n} at={b(n)} file="punch" volume={0.6} />)}<Sound at={b(AT.drop) - 180} file="impact" volume={0.6} />
     {AT.said.filter((n) => n > AT.chat).map((n) => <Sound key={n} at={b(n)} file="message" volume={0.6} />)}{[9.5, 10, 10.5, 10.75, 11].map((n) => <Sound key={n} at={b(n)} file="message" volume={0.35} />)}
     <Sound at={b(AT.pc + PC.copy) + 6} file="whoosh" volume={0.35} /><Press at={b(AT.pc + PC.copy)} /><Press at={b(AT.pc + PC.paste)} /><Sound at={b(AT.login + CASE.login.copy)} file="tap" volume={0.8} /><Press at={b(AT.login + CASE.login.hit)} /><Sound at={b(AT.shot + CASE.screenshot.copy)} file="shutter" volume={0.5} /><Sound at={b(AT.shot + CASE.screenshot.hit)} file="tap" volume={0.8} />
-    <Grain /><End from={AT.end} paste={3} more={4} /></AbsoluteFill></Topic.Provider>
+    <Grain /><End from={AT.end} paste={3} more={4} play={play} /></AbsoluteFill></Topic.Provider>
 }
