@@ -12,10 +12,10 @@ const brand = new FontFace("M PLUS 1", `url(${staticFile("m-plus-1-latin-wght-no
 Promise.all([brand.load().then((f) => (document.fonts as unknown as Set<FontFace>).add(f)), ...["500 20px 'Inter Variable'", "500 20px 'JetBrains Mono Variable'"].map((f) => document.fonts.load(f))]).then(() => continueRender(wait))
 
 export const FPS = 60
-export const SONGS = { house: { file: "music-744", start: 12.068, beat: 0.4884 }, phonk: { file: "phonk", start: 2.117, beat: 60 / 120 }, monkeys: { file: "monkeys", start: 0.05, beat: 75 / 144 }, rock: { file: "rock", start: 4.055, beat: 60 / 94 } }
+export const SONGS = { house: { file: "music-744", start: 12.068, beat: 0.4884 }, phonk: { file: "phonk", start: 2.117, beat: 60 / 120 }, monkeys: { file: "monkeys", start: 0.05, beat: 75 / 144, volume: 0.8 }, rock: { file: "rock", start: 4.055, beat: 60 / 94 } }
 const ADDRESS = "plusboard.noelnovo.dev", BYE = { en: { big: ["Copy here.", "Paste there."], small: "Free for Windows, Linux and Android" }, es: { big: ["Copia aquí.", "Pega allí."], small: "Gratis para Windows, Linux y Android" } }
 export function film(song: keyof typeof SONGS, total: number) {
-  const { file, start, beat } = SONGS[song], b = (n: number) => Math.round(n * beat * FPS)
+  const { file, start, beat, volume = 0.4 } = SONGS[song] as { file: string; start: number; beat: number; volume?: number }, b = (n: number) => Math.round(n * beat * FPS)
   /* A shot. Its content gets the frame number counted from the start of the shot. */
   function Shot({ from, to, children }: { from: number; to: number; children: (f: number) => ReactNode }) {
     const f = useCurrentFrame()
@@ -25,7 +25,7 @@ export function film(song: keyof typeof SONGS, total: number) {
     return <div className="scene"><Words f={useCurrentFrame() - b(at)} length={b(to) - b(at)} text={text} more={more} still={still} /></div>
   }
   const Sound = ({ at, file, volume = 0.5 }: { at: number; file: string; volume?: number }) => <Sequence from={Math.max(0, Math.round(at))} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume * 0.8} /></Sequence>
-  const Music = () => <Audio src={staticFile(`audio/${file}.mp3`)} trimBefore={Math.round(start * FPS)} volume={(n) => tween(n, [0, 8, b(total) - 90, b(total) - 4], [0, 0.4, 0.4, 0])} />
+  const Music = () => <Audio src={staticFile(`audio/${file}.mp3`)} trimBefore={Math.round(start * FPS)} volume={(n) => tween(n, [0, 8, b(total) - 90, b(total) - 4], [0, volume, volume, 0])} />
   /* The sound of the keys, and the keys themselves if "names" is given. */
   function Press({ names, at, stay }: { names?: string[]; at: number; stay?: number }) {
     const f = useCurrentFrame()

@@ -8,7 +8,7 @@
 # Licence: https://pixabay.com/service/license-summary/
 #   all         "Classic Old School Riff" by 331music, at 94 beats a minute instead of 100: https://pixabay.com/music/rock-classic-old-school-riff-652294/
 #   login       "MONTAGEM AH" by djkiwii2, at 120 instead of 126, with a louder start: https://pixabay.com/music/instrumental-montagem-ah-555377/
-#   screenshot  "Monkeys Spinning Monkeys" by Kevin MacLeod, louder and with two pauses. This one needs credit in every post:
+#   screenshot  "Monkeys Spinning Monkeys" by Kevin MacLeod, louder. This one needs credit in every post:
 #     "Monkeys Spinning Monkeys" Kevin MacLeod (incompetech.com), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 set -eu
 cd "$(dirname "$0")"
@@ -23,5 +23,5 @@ get phonk-126.mp3 "https://cdn.pixabay.com/download/audio/2026/06/27/audio_741ce
 ffmpeg -nostdin -v error -y -i rock-100.mp3 -af "aresample=48000,asetrate=48000*0.94,aresample=48000" -b:a 256k rock.mp3
 ffmpeg -nostdin -v error -y -i phonk-126.mp3 -af "aresample=48000,asetrate=48000*120/126,aresample=48000,volume='if(lt(t,7.59),2.8,1)':eval=frame" -b:a 256k phonk.mp3
 curl -fsSL -o monkeys-raw.mp3 "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3"
-ffmpeg -nostdin -v error -y -i monkeys-raw.mp3 -af "aresample=48000,volume=11dB,volume=0:enable='between(t,2.11,3.36)+between(t,6.27,6.69)',alimiter=limit=0.9:level=0" -b:a 256k monkeys.mp3
+ffmpeg -nostdin -v error -y -i monkeys-raw.mp3 -af "aresample=48000,volume=3dB" -b:a 256k monkeys.mp3
 rm rock-100.mp3 phonk-126.mp3 monkeys-raw.mp3
