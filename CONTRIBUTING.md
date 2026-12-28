@@ -30,8 +30,8 @@ Logs and screenshots can show what you copied. Check them before you post them. 
    ```
 
 5. **Make the change**, with a test when you fix a bug or change behaviour, and run the checks below.
-6. **Open a pull request against `dev`**, not `main`, and write `Fixes #12` in it. GitHub then links the two
-   and closes the issue after the merge.
+6. **Push the branch to your fork** with `git push -u origin HEAD`, and **open a pull request against `dev`**,
+   not `main`. Write `Fixes #12` in it: GitHub links the two, and closes the issue after the merge.
 
 Typos, documentation and small, obvious fixes do not need an issue. Start at step 4.
 
