@@ -5,7 +5,7 @@ Windows), watches the clipboard, and pushes changes to connected clients over
 WebSocket — so a copy on your desktop appears on your phone (and vice versa).
 
 The Android companion app lives in the separate repo
-[`plusboard_android`](../plusboard_android) and auto-discovers the daemon, so no
+[`plusboard_android`](https://github.com/noelnovo/plusboard_android) and auto-discovers the daemon, so no
 IP configuration is needed.
 
 That Android app can also run in **server mode**, letting two Android devices
@@ -92,7 +92,7 @@ to `GOBIN`, or otherwise to the `bin` directory of `GOPATH`.
 ```powershell
 # from the repository root
 # build a native Windows binary
-GOOS=windows GOARCH=amd64 go build -o plusboard.exe .\src\cmd\plusboard
+go build -o plusboard.exe .\src\cmd\plusboard
 
 # install it from source into GOBIN or GOPATH\bin
 go install .\src\cmd\plusboard
@@ -263,7 +263,7 @@ watching, `daemon --no-watch` can be used instead.
 
 ## Android server mode
 
-The [`plusboard_android`](../plusboard_android) app can switch from **Client**
+The [`plusboard_android`](https://github.com/noelnovo/plusboard_android) app can switch from **Client**
 to **Server** mode in Settings. When server mode is active:
 
 - The phone listens for WebSocket connections on port `40403`.
@@ -358,3 +358,12 @@ src/internal/websocket/   WebSocket server + outbound peers
 src/internal/api/         localhost HTTP control API + client
 src/internal/version/     release version
 ```
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the
+program and how a change gets in.
+
+## License
+
+[MIT](LICENSE)

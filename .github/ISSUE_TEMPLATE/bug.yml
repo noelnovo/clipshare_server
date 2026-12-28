@@ -1,0 +1,54 @@
+name: Bug
+description: Something does not work
+labels: [bug, needs triage]
+body:
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you start
+      options:
+        - label: I looked through the open and closed issues, and this is not there
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce it
+      placeholder: |
+        1. Copy an image on Windows
+        2. Open the app on the phone
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11 24H2, or Arch with Hyprland on Wayland
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Plusboard version
+      description: Output of `plusboard --version`.
+      placeholder: 2.3.0-alpha
+    validations: { required: true }
+  - type: input
+    id: other
+    attributes:
+      label: The other device
+      description: The system and the Plusboard version on the other side.
+      placeholder: Android 16, Plusboard 1.3.0-alpha
+  - type: input
+    id: network
+    attributes:
+      label: How they connect
+      placeholder: Same Wi-Fi, Wi-Fi Direct, or TLS turned on
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Set `level = "debug"` under `[log]` in the configuration. Remove anything private, such as text that you copied or a token.
+      render: text
