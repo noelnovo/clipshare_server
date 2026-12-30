@@ -20,6 +20,15 @@ function Install {
     Check "the installer succeeds (exit code $($p.ExitCode))" ($p.ExitCode -eq 0)
 }
 
+function WaitForPlusboard {
+    for ($i = 0; $i -lt 60; $i++) {
+        $p = Get-Process plusboardw -ErrorAction SilentlyContinue
+        if ($p) { Check 'one Plusboard is running' (@($p).Count -eq 1); return $p.Id }
+        Start-Sleep -Milliseconds 500
+    }
+    throw 'FAILED: Plusboard was not started'
+}
+
 # What versions up to 2.3.0 leave behind, and a declined firewall prompt.
 New-Item $program -ItemType Directory -Force | Out-Null
 Set-Content "$program\run-plusboard.vbs" "' old"
@@ -38,11 +47,7 @@ Check 'it is listed in the installed apps' ((Get-ItemProperty $key).DisplayName 
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 Check 'it starts at login' ($link.TargetPath -eq "$program\plusboardw.exe" -and $link.Arguments -eq 'daemon')
 
-# Explorer may not run on a CI machine, so do not depend on it to start Plusboard.
-if (-not (Get-Process plusboardw -ErrorAction SilentlyContinue)) {
-    Write-Host 'Explorer did not start Plusboard, starting it here'
-    Start-Process $link.TargetPath $link.Arguments
-}
+$first = WaitForPlusboard
 Start-Sleep 5
 & "$program\plusboard.exe" status
 Check 'the background program answers' ($LASTEXITCODE -eq 0)
@@ -53,6 +58,8 @@ $ca = (Get-FileHash "$data\certs\ca.pem").Hash
 Install
 Check 'installing over a running Plusboard keeps the config' ((Get-FileHash "$data\config.toml").Hash -eq $before)
 Check 'and the certificates' ((Get-FileHash "$data\certs\ca.pem").Hash -eq $ca)
+
+Check 'and starts the new one' ((WaitForPlusboard) -ne $first)
 
 # _? makes the uninstaller run in place, so that it can be waited for.
 Start-Process "$program\uninstall.exe" "/S _?=$program" -Wait

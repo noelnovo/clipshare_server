@@ -80,8 +80,9 @@ Var FreshInstall
 
 ; Stops Plusboard and waits until its files can be replaced.
 !macro StopPlusboard
-  ${Run} '"$SYSDIR\taskkill.exe" /F /IM plusboardw.exe /IM plusboard.exe'
   ${For} $1 1 20
+    ; Each time, in case it was still starting.
+    ${Run} '"$SYSDIR\taskkill.exe" /F /IM plusboardw.exe /IM plusboard.exe'
     ClearErrors
     Delete "$INSTDIR\plusboardw.exe"
     Delete "$INSTDIR\plusboard.exe"
