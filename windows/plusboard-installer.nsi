@@ -1,188 +1,207 @@
+; Installs Plusboard for the current user. Build it with `make installer`, which
+; defines APP_VERSION and APP_VERSION_NUMERIC.
+;
+; Windows' own tools (netsh, taskkill, schtasks) are console programs. Always run
+; them with ${Run}: ExecWait would open a terminal window for each one.
+
+Unicode true
+; The two programs are almost the same file. A dictionary larger than one of them
+; lets the second one take next to no space.
+SetCompressor /SOLID lzma
+SetCompressorDictSize 64
+
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+
 !define APP_NAME "Plusboard"
-!define COMPANY_NAME "Plusboard"
-!define APP_VERSION "__VERSION__"
-!define APP_VERSION_NUMERIC "__VERSION_NUMERIC__"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
+!define DATA_DIR "$APPDATA\plusboard"
+!define QR_IMAGE "${DATA_DIR}\certs\android-client.png"
+!define SHORTCUT "$SMSTARTUP\${APP_NAME}.lnk"
 
 Name "${APP_NAME}"
 OutFile "..\dist\plusboard-${APP_VERSION}-windows-installer.exe"
 InstallDir "$LOCALAPPDATA\Plusboard"
+InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
+; Only the firewall rules need it.
 RequestExecutionLevel admin
-ShowInstDetails show
-ShowUninstDetails show
-
-!include "MUI2.nsh"
 
 VIProductVersion "${APP_VERSION_NUMERIC}"
 VIAddVersionKey /LANG=1033 "ProductName" "${APP_NAME}"
-VIAddVersionKey /LANG=1033 "CompanyName" "${COMPANY_NAME}"
-VIAddVersionKey /LANG=1033 "FileDescription" "Plusboard clipboard sharing daemon"
+VIAddVersionKey /LANG=1033 "CompanyName" "${APP_NAME}"
+VIAddVersionKey /LANG=1033 "FileDescription" "${APP_NAME} installer"
 VIAddVersionKey /LANG=1033 "FileVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "MIT License"
 
+!define MUI_WELCOMEPAGE_TEXT "Copy on one device, paste on the other.$\r$\n$\r$\nPlusboard runs in the background and starts when you log in. Your settings are kept if you already use it.$\r$\n$\r$\n$_CLICK"
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "Plusboard is installed"
+!define MUI_FINISHPAGE_TEXT_LARGE
+!define MUI_FINISHPAGE_TEXT "It is already running. To connect a phone, open Plusboard on it and scan the QR code of this PC.$\r$\n$\r$\nThe code holds a private key, so do not share a picture of it. You can find it later in:$\r$\n%APPDATA%\plusboard\certs\android-client.png"
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Show the QR code"
+!define MUI_FINISHPAGE_RUN_FUNCTION ShowQrCode
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishPageShow
+!insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Install"
-  ; A running daemon would lock the files replaced below.
-  ExecWait '"$SYSDIR\schtasks.exe" /End /TN "Plusboard"'
-  ExecWait '"$SYSDIR\taskkill.exe" /F /IM plusboard.exe'
+; 1 when there was no configuration before.
+Var FreshInstall
 
-  ; Remove ClipShare, the former name of this program. Its configuration is
-  ; moved by plusboard.exe itself, see below.
-  ExecWait '"$SYSDIR\schtasks.exe" /End /TN "ClipShare"'
-  ExecWait '"$SYSDIR\schtasks.exe" /Delete /TN "ClipShare" /F'
-  ExecWait '"$SYSDIR\taskkill.exe" /F /IM clipshare.exe'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="clipshare.exe"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="ClipShare daemon"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="ClipShare WebSocket TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="ClipShare WiFi Direct TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="ClipShare WiFi Direct P2P TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="ClipShare UDP Beacon 40404"'
+; Runs a console program without a window. Failures are ignored: most of these
+; commands remove things that may not exist.
+!macro Run COMMAND
+  nsExec::Exec '${COMMAND}'
+  Pop $0
+!macroend
+!define Run "!insertmacro Run"
+
+!macro DeleteFirewallRule NAME
+  ${Run} '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="${NAME}"'
+!macroend
+!define DeleteFirewallRule "!insertmacro DeleteFirewallRule"
+
+; Also removes the block rule that Windows adds when its own prompt is declined.
+; A block rule wins over any allow rule.
+!macro DeleteProgramRules PROGRAM
+  ${Run} '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name=all dir=in program="$INSTDIR\${PROGRAM}"'
+!macroend
+!define DeleteProgramRules "!insertmacro DeleteProgramRules"
+
+; Every profile, because Windows treats Wi-Fi Direct as a public network.
+!macro AllowProgram PROGRAM
+  ${DeleteProgramRules} "${PROGRAM}"
+  ${Run} '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="${APP_NAME}" dir=in action=allow program="$INSTDIR\${PROGRAM}" profile=any'
+!macroend
+!define AllowProgram "!insertmacro AllowProgram"
+
+; Stops Plusboard and waits until its files can be replaced.
+!macro StopPlusboard
+  ${Run} '"$SYSDIR\taskkill.exe" /F /IM plusboardw.exe /IM plusboard.exe'
+  ${For} $1 1 20
+    ClearErrors
+    Delete "$INSTDIR\plusboardw.exe"
+    Delete "$INSTDIR\plusboard.exe"
+    ${IfNot} ${Errors}
+      ${ExitFor}
+    ${EndIf}
+    Sleep 250
+  ${Next}
+!macroend
+
+; Up to 2.3.0, a task and a script started Plusboard, and there was one firewall
+; rule for each port.
+!macro RemoveOldStartup
+  ${Run} '"$SYSDIR\schtasks.exe" /Delete /TN "Plusboard" /F'
+  Delete "$INSTDIR\run-plusboard.vbs"
+  ${DeleteFirewallRule} "Plusboard WebSocket TCP 40403"
+  ${DeleteFirewallRule} "Plusboard WiFi Direct TCP 40403"
+  ${DeleteFirewallRule} "Plusboard WiFi Direct P2P TCP 40403"
+  ${DeleteFirewallRule} "Plusboard UDP Beacon 40404"
+!macroend
+
+; ClipShare is the former name of Plusboard. `plusboard setup` moves its
+; configuration, which must not be in use.
+Function RemoveClipShare
+  ${Run} '"$SYSDIR\schtasks.exe" /Delete /TN "ClipShare" /F'
+  ${Run} '"$SYSDIR\taskkill.exe" /F /IM clipshare.exe'
+  ${DeleteFirewallRule} "clipshare.exe"
+  ${DeleteFirewallRule} "ClipShare daemon"
+  ${DeleteFirewallRule} "ClipShare WebSocket TCP 40403"
+  ${DeleteFirewallRule} "ClipShare WiFi Direct TCP 40403"
+  ${DeleteFirewallRule} "ClipShare WiFi Direct P2P TCP 40403"
+  ${DeleteFirewallRule} "ClipShare UDP Beacon 40404"
   Sleep 1000
   Delete "$LOCALAPPDATA\ClipShare\clipshare.exe"
   Delete "$LOCALAPPDATA\ClipShare\clipshare-*-windows-amd64.exe"
   Delete "$LOCALAPPDATA\ClipShare\run-clipshare.vbs"
   Delete "$LOCALAPPDATA\ClipShare\uninstall.exe"
   RMDir "$LOCALAPPDATA\ClipShare"
+FunctionEnd
 
+Section "Install"
+  DetailPrint "Installing ${APP_NAME}..."
+  SetDetailsPrint none
+
+  ${If} ${FileExists} "$LOCALAPPDATA\ClipShare\*.*"
+  ${OrIf} ${FileExists} "$APPDATA\clipshare\*.*"
+    Call RemoveClipShare
+  ${EndIf}
+
+  !insertmacro StopPlusboard
   SetOutPath "$INSTDIR"
-  StrCpy $R2 "0"
+  ; plusboard.exe is the command line. plusboardw.exe is the same program without
+  ; a console, for the background.
+  File "/oname=plusboard.exe" "..\dist\plusboard-${APP_VERSION}-windows-amd64.exe"
+  File "..\dist\plusboardw.exe"
 
-  ; Install the Windows release binary next to the launcher.
-  File "..\dist\plusboard-${APP_VERSION}-windows-amd64.exe"
-  ; Rename does not overwrite an existing file.
-  Delete "$INSTDIR\plusboard.exe"
-  Rename "$INSTDIR\plusboard-${APP_VERSION}-windows-amd64.exe" "$INSTDIR\plusboard.exe"
-
-  ; Any command moves an existing ClipShare configuration and its certificates.
-  ; Do this before the new directory is created.
-  ExecWait '"$INSTDIR\plusboard.exe" version' $R1
-  StrCmp $R1 0 config_moved
-    MessageBox MB_ICONSTOP "The ClipShare configuration in $APPDATA\clipshare could not be moved. Close ClipShare and run this installer again."
+  ; Moves the ClipShare configuration, or creates one with its certificates. An
+  ; existing configuration is not touched.
+  ${If} ${FileExists} "${DATA_DIR}\config.toml"
+  ${OrIf} ${FileExists} "$APPDATA\clipshare\config.toml"
+    StrCpy $FreshInstall 0
+  ${Else}
+    StrCpy $FreshInstall 1
+  ${EndIf}
+  nsExec::ExecToStack '"$INSTDIR\plusboard.exe" setup'
+  Pop $0
+  Pop $1
+  ${If} $0 != 0
+    MessageBox MB_ICONSTOP "Plusboard could not create its configuration. Run this installer again.$\r$\n$\r$\n$1" /SD IDOK
+    SetErrorLevel 1
     Abort
-  config_moved:
+  ${EndIf}
 
-  ; Keep the user's config when the installer is run again for an upgrade.
-  CreateDirectory "$APPDATA\plusboard"
-  CreateDirectory "$APPDATA\plusboard\logs"
-  IfFileExists "$APPDATA\plusboard\config.toml" config_exists
-    SetOutPath "$APPDATA\plusboard"
-    File "..\windows\config.toml"
+  !insertmacro RemoveOldStartup
+  ${AllowProgram} "plusboard.exe"
+  ${AllowProgram} "plusboardw.exe"
 
-    ; Fresh Windows installs start with mTLS enabled for Wi-Fi Direct. Keep
-    ; upgrades' existing config untouched so users control their TLS rollout.
-    ReadEnvStr $R0 "COMPUTERNAME"
-    StrCmp $R0 "" 0 +2
-      StrCpy $R0 "desktop"
+  CreateShortcut "${SHORTCUT}" "$INSTDIR\plusboardw.exe" "daemon" "" "" SW_SHOWNORMAL "" "Shares the clipboard with your devices"
 
-    IfFileExists "$APPDATA\plusboard\certs\ca.pem" tls_ca_ready
-      ExecWait '"$INSTDIR\plusboard.exe" cert init' $R1
-      StrCmp $R1 0 tls_ca_ready tls_setup_failed
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\uninstall.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${APP_NAME}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+  SectionGetSize 0 $0
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" $0
 
-    tls_ca_ready:
-      ExecWait '"$INSTDIR\plusboard.exe" cert issue --name "$R0" --type server' $R1
-      StrCmp $R1 0 tls_server_ready tls_setup_failed
-
-    tls_server_ready:
-      ExecWait '"$INSTDIR\plusboard.exe" cert issue --name android-client --type client' $R1
-      StrCmp $R1 0 tls_client_ready tls_setup_failed
-
-    tls_client_ready:
-      ExecWait '"$INSTDIR\plusboard.exe" cert qr --name android-client --type client --out "$APPDATA\plusboard\certs\android-client.png"' $R1
-      StrCmp $R1 0 tls_qr_ready tls_setup_failed
-
-    tls_qr_ready:
-      ExecWait '"$INSTDIR\plusboard.exe" cert export --name android-client --type client --out "$APPDATA\plusboard\certs\android-client.p12"' $R1
-      StrCmp $R1 0 tls_p12_ready tls_setup_failed
-
-    tls_p12_ready:
-      ClearErrors
-      FileOpen $R4 "$APPDATA\plusboard\config.toml" "a"
-      IfErrors tls_setup_failed
-      ; Mode "a" keeps the file but starts writing at its beginning.
-      FileSeek $R4 0 END
-      FileWrite $R4 "$\r$\n[log]$\r$\nlevel = $\"info$\"$\r$\nfile = '$APPDATA\plusboard\logs\plusboard.log'$\r$\n"
-      FileWrite $R4 "$\r$\n[tls]$\r$\nenabled = true$\r$\nverify_hostname = false$\r$\n"
-      FileClose $R4
-      IfErrors tls_setup_failed
-      StrCpy $R2 "1"
-      Goto config_exists
-
-    tls_setup_failed:
-      Delete "$APPDATA\plusboard\config.toml"
-      MessageBox MB_ICONSTOP "Plusboard could not create the first-install mTLS certificates. No daemon was started. Re-run the installer or use the manual certificate setup in the Windows guide."
-      Abort
-  config_exists:
-
-  ; The launcher derives the executable path from its own location, so the
-  ; installer can use any per-user directory safely.
-  SetOutPath "$INSTDIR"
-  File "..\windows\run-plusboard.vbs"
-
-  ; A previous Windows Firewall prompt may have created a Block rule for
-  ; plusboard.exe on the Public profile. Wi-Fi Direct networks are classified
-  ; as Public, and block rules take precedence over the allow rules below.
-  ; Remove the stale block before adding the explicit allowances.
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="plusboard.exe" dir=in action=block program="$INSTDIR\plusboard.exe"'
-
-  ; Allow the daemon itself on every profile (the P2P interface has no normal
-  ; network profile). This matches accepting the Windows Firewall prompt.
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard daemon"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Plusboard daemon" dir=in action=allow program="$INSTDIR\plusboard.exe" profile=any'
-
-  ; LAN access requires administrator rights. Limit these rules to Private
-  ; networks; the daemon should not be exposed on public networks.
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WebSocket TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Plusboard WebSocket TCP 40403" dir=in action=allow protocol=TCP localport=40403 profile=private'
-  ; Wi-Fi Direct networks can be classified as Public. Restrict the additional
-  ; rule to directly connected subnets so P2P peers can connect without
-  ; exposing the listener to arbitrary remote addresses.
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WiFi Direct TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Plusboard WiFi Direct TCP 40403" dir=in action=allow protocol=TCP localport=40403 profile=any remoteip=localsubnet'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WiFi Direct P2P TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Plusboard WiFi Direct P2P TCP 40403" dir=in action=allow protocol=TCP localport=40403 profile=any remoteip=192.168.137.0/24'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard UDP Beacon 40404"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall add rule name="Plusboard UDP Beacon 40404" dir=in action=allow protocol=UDP localport=40404 profile=private'
-
-  ; Omitting /RU makes schtasks use the account running this installer without
-  ; requiring a password. ONLOGON runs in that user's desktop session, and
-  ; /RL LIMITED prevents the elevated installer token becoming the daemon's
-  ; task privilege.
-  ExecWait '"$SYSDIR\schtasks.exe" /Create /TN "Plusboard" /TR "$SYSDIR\wscript.exe $\"$INSTDIR\run-plusboard.vbs$\"" /SC ONLOGON /RL LIMITED /F' $0
-  StrCmp $0 0 task_created
-  Goto task_failed
-
-  task_created:
-  ; Start it now so the user does not need to log out and back in.
-  ExecWait '"$SYSDIR\schtasks.exe" /Run /TN "Plusboard"'
-  Goto install_complete
-
-  task_failed:
-    MessageBox MB_ICONEXCLAMATION "Plusboard was installed, but the automatic login task could not be created. See the Windows installation guide for the manual command."
-  install_complete:
-  StrCmp $R2 "1" 0 install_done
-  MessageBox MB_ICONINFORMATION "Wi-Fi Direct mTLS is enabled. On Android, enable TLS and import the client credential from $APPDATA\plusboard\certs\android-client.png (QR) or android-client.p12."
-  install_done:
+  ; Through Explorer, because this installer is elevated and Plusboard must not be.
+  Exec '"$WINDIR\explorer.exe" "${SHORTCUT}"'
+  SetDetailsPrint both
 SectionEnd
 
+; The QR code is offered, and opened by default only the first time.
+Function FinishPageShow
+  ${IfNot} ${FileExists} "${QR_IMAGE}"
+    SendMessage $mui.FinishPage.Run ${BM_SETCHECK} ${BST_UNCHECKED} 0
+    ShowWindow $mui.FinishPage.Run ${SW_HIDE}
+    SendMessage $mui.FinishPage.Text ${WM_SETTEXT} 0 "STR:It is already running, with the settings that you had."
+  ${ElseIf} $FreshInstall == 0
+    SendMessage $mui.FinishPage.Run ${BM_SETCHECK} ${BST_UNCHECKED} 0
+  ${EndIf}
+FunctionEnd
+
+Function ShowQrCode
+  Exec '"$WINDIR\explorer.exe" "${QR_IMAGE}"'
+FunctionEnd
+
+; The configuration and the certificates belong to the user, and are kept.
 Section "Uninstall"
-  ExecWait '"$SYSDIR\schtasks.exe" /End /TN "Plusboard"'
-  ExecWait '"$SYSDIR\schtasks.exe" /Delete /TN "Plusboard" /F'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WebSocket TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard daemon"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WiFi Direct TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard WiFi Direct P2P TCP 40403"'
-  ExecWait '"$SYSDIR\netsh.exe" advfirewall firewall delete rule name="Plusboard UDP Beacon 40404"'
-  Delete "$INSTDIR\plusboard.exe"
-  Delete "$INSTDIR\run-plusboard.vbs"
+  !insertmacro StopPlusboard
+  !insertmacro RemoveOldStartup
+  ${DeleteProgramRules} "plusboard.exe"
+  ${DeleteProgramRules} "plusboardw.exe"
+  Delete "${SHORTCUT}"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
-  ; Configuration and certificates are user data and are intentionally kept.
+  DeleteRegKey HKCU "${UNINSTALL_KEY}"
 SectionEnd
-
-Function .onInstSuccess
-  WriteUninstaller "$INSTDIR\uninstall.exe"
-FunctionEnd

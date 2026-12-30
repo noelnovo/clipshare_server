@@ -59,6 +59,50 @@ jobs:
           path: plusboard.exe
           retention-days: 7
 
+  build-installer:
+    name: Build the Windows installer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+
+      - name: Build
+        run: make installer
+
+      - name: Keep the installer, to try the change
+        uses: actions/upload-artifact@v4
+        with:
+          name: plusboard-windows-installer
+          path: dist/*-windows-installer.exe
+          retention-days: 7
+          if-no-files-found: error
+
+  test-installer:
+    name: Install and uninstall on Windows
+    runs-on: windows-latest
+    needs: build-installer
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the installer
+        uses: actions/download-artifact@v4
+        with:
+          name: plusboard-windows-installer
+          path: dist
+
+      - name: Test it
+        run: ./windows/test-installer.ps1 (Get-Item dist/*-windows-installer.exe).FullName
+
   version-check:
     name: Release version check
     runs-on: ubuntu-latest
