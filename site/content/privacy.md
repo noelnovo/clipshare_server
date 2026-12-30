@@ -18,7 +18,7 @@ Plusboard server, no ads and no analytics. The developer cannot see what you cop
 | The name of your device | So that your other devices can show it. At first it is the model of your phone. You can change it in the settings. |
 | Network addresses and names of your devices | To find them and connect to them. |
 | Certificates, keys and the optional shared token | To encrypt the connection and to check who connects. |
-| Technical log | To find problems. It has times, device names, network addresses, the size of what was sent, and errors. It does not have the text or images you copied. If you use a shared token, it can appear in the address of a connection. |
+| Technical log | To find problems. It has times, device names, network addresses, the size of what was sent, and errors. It does not have the text or images you copied. In the Android app up to 1.3.0, and in the desktop program, a shared token can appear in the address of a connection. |
 
 ## When it reads the clipboard
 
@@ -36,7 +36,7 @@ To do that, it receives events from the screen. It uses two of them: the text yo
 Android shows when something is copied. The last text you selected stays in memory, not in a file. It is sent only
 if you copy it while a device is connected. Plusboard does not record what you type, and it does not control your phone.
 
-Background capture is off until you turn it on. You can turn it off at any time in Android's accessibility settings.
+Background capture is off until you turn it on. From version 1.4.0, the app also asks you to agree first. You can turn it off at any time in Android's accessibility settings.
 The rest of the app works without it.
 
 ## Other permissions
@@ -53,7 +53,7 @@ on to the other devices connected to it. The developer does not receive, sell or
 
 Two companies can handle data outside Plusboard:
 
-- **Google, for Android backups.** If backup is on in your phone's settings, Android can save the app's data in your Google account. That can include the history, the settings and the certificates. You can turn it off in Android's settings.
+- **Google, for Android backups, only up to version 1.3.0 of the app.** In those versions Android can save the app's data in your Google account, if backup is on in your phone's settings. That can include the history, the settings and the certificates. From version 1.4.0 the app keeps its data out of Android backups.
 - **Google Play, if you install the app from there.** Google can give the developer statistics and crash reports, without what you copied. Google's own [privacy policy](https://policies.google.com/privacy) applies to both.
 
 If you share the log or a certificate with the share button, it goes to the app or person you choose.
@@ -75,7 +75,7 @@ read. They have no extra encryption of their own.
 - **History on the phone:** the last 50 things, unless you choose another number from 5 to 1,000. The oldest are deleted by themselves. Tap **Clear** in the history to delete everything.
 - **Log on the phone:** a file of about 256 KB, unless you change its size. The oldest lines are deleted by themselves. Tap **Clear** in the log to delete it.
 - **Settings and certificates on the phone:** until you delete them.
-- **All of it:** uninstall the app, or clear its storage in Android's settings. Copies in an Android backup are deleted from your Google account.
+- **All of it:** uninstall the app, or clear its storage in Android's settings. Copies in an Android backup, from version 1.3.0 or earlier, are deleted from your Google account.
 - **Windows and Linux:** the program keeps no history. It stores its settings and certificates until you delete them. If you use the command `plusboard send`, the start of that text is written to the program's log.
 
 What you already sent stays on the other device until you delete it there. The developer has no copy to delete.
