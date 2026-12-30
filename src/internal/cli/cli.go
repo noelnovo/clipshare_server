@@ -61,6 +61,8 @@ Usage:
   
   plusboard status               show daemon status + connected clients
   plusboard config --init        write default config to %s
+  plusboard setup                create the first config, with TLS on and a QR
+                                 for a phone. Keeps an existing config
   plusboard cert                 manage the mTLS private CA and certificates
                                  (init / issue / export / qr / list)
 `, version.Version, config.Path())

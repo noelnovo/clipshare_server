@@ -79,12 +79,12 @@ go install ./src/cmd/plusboard
 For normal users, download the Windows installer from the project release page.
 It installs Plusboard for the current user, asks for administrator permission
 to configure LAN and Wi-Fi Direct firewall rules, creates the config in
-`%APPDATA%\plusboard`, and starts a Task Scheduler logon task in the same
-interactive desktop session as the clipboard. This is the recommended setup;
+`%APPDATA%\plusboard`, and starts it in the background, now and at each
+login, in the same interactive desktop session as the clipboard. This is the recommended setup;
 Plusboard should not run as a Windows service when clipboard capture is needed.
 
 See [Windows installation](docs/windows.md) for manual installation, firewall
-rules, task management, upgrades, and troubleshooting.
+rules, upgrades, and troubleshooting.
 
 For developers, install the current Windows build with Go. `go install` writes
 to `GOBIN`, or otherwise to the `bin` directory of `GOPATH`.
@@ -110,7 +110,7 @@ If `plusboard` is not found, add the Go binary directory to `PATH`. When
 
 > On Windows, the clipboard watcher must run in the same user desktop
 > session that owns the interactive clipboard. That means the recommended
-> background shape is a login task, not a Windows service session.
+> background shape is a program that starts at login, not a Windows service.
 
 ## Usage
 
@@ -230,11 +230,9 @@ systemctl --user status plusboard
 ## Run Plusboard automatically on Windows
 
 The Windows clipboard notification path depends on the interactive user
-session. Use the [Windows installation guide](docs/windows.md), which covers
-the installer and the equivalent manual `schtasks` setup. A scheduled logon
-task is required for clipboard capture; a Windows service session is not a
-reliable fit. If you only need a network daemon without local clipboard
-watching, `daemon --no-watch` can be used instead.
+session. The [Windows installer](docs/windows.md) starts Plusboard at login, in
+the background. A Windows service session is not a reliable fit. If you only
+need a network daemon without local clipboard watching, `daemon --no-watch` can be used instead.
 
 ## Security
 
@@ -328,8 +326,8 @@ Releases are cut by **pushing a git tag** (the professional, standard flow):
 ```sh
 # 1. bump src/internal/version/version.go
 # 2. commit
-git tag -a v2.3.0-alpha -m "Alpha release 2.3.0-alpha"
-git push origin v2.3.0-alpha
+git tag -a v2.4.0-alpha -m "Alpha release 2.4.0-alpha"
+git push origin v2.4.0-alpha
 ```
 
 Pushing the tag triggers the `Release` GitHub Actions workflow, which:

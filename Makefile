@@ -40,11 +40,11 @@ build-all: build-alpine build-arch build-windows ## Build release binaries for A
 	cd $(DIST) && sha256sum plusboard-$(VERSION)-alpine-amd64 plusboard-$(VERSION)-arch-amd64 plusboard-$(VERSION)-windows-amd64.exe > checksums.txt
 	@echo "Release artifacts in $(DIST)/"
 
-installer: build-windows ## Build a Windows NSIS installer from the repo template
+installer: build-windows ## Build a Windows NSIS installer (needs makensis)
 	@mkdir -p $(DIST)
 	cp $(BIN_WIN) $(DIST)/plusboard-$(VERSION)-windows-amd64.exe
-	@sed -e "s/__VERSION__/$(VERSION)/g" -e "s/__VERSION_NUMERIC__/$(VERSION_NUMERIC)/g" windows/plusboard-installer.nsi > $(DIST)/plusboard-installer.nsi
-	@makensis -INPUTCHARSET UTF-8 $(DIST)/plusboard-installer.nsi
+	GOOS=windows GOARCH=amd64 go build -ldflags "$(GO_LDFLAGS) -H windowsgui" -o $(DIST)/plusboardw.exe ./src/cmd/plusboard
+	makensis -V2 -WX -INPUTCHARSET UTF8 -DAPP_VERSION=$(VERSION) -DAPP_VERSION_NUMERIC=$(VERSION_NUMERIC) windows/plusboard-installer.nsi
 
 release: build-all installer ## Build all release binaries and the Windows installer
 
