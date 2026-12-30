@@ -44,7 +44,7 @@ installer: build-windows ## Build a Windows NSIS installer (needs makensis)
 	@mkdir -p $(DIST)
 	cp $(BIN_WIN) $(DIST)/plusboard-$(VERSION)-windows-amd64.exe
 	GOOS=windows GOARCH=amd64 go build -ldflags "$(GO_LDFLAGS) -H windowsgui" -o $(DIST)/plusboardw.exe ./src/cmd/plusboard
-	makensis -V2 -WX -INPUTCHARSET UTF-8 -DAPP_VERSION=$(VERSION) -DAPP_VERSION_NUMERIC=$(VERSION_NUMERIC) windows/plusboard-installer.nsi
+	makensis -V2 -WX -INPUTCHARSET UTF8 -DAPP_VERSION=$(VERSION) -DAPP_VERSION_NUMERIC=$(VERSION_NUMERIC) windows/plusboard-installer.nsi
 
 release: build-all installer ## Build all release binaries and the Windows installer
 
