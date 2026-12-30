@@ -2,7 +2,7 @@
 
 - [Configuration](configuration.md) — full reference for the server config
   (`config.toml`), connection modes, and mutual TLS.
-- [Windows installation](windows.md) — installer, current-user scheduled task,
+- [Windows installation](windows.md) — installer, start at login,
   firewall, upgrades, and troubleshooting.
 - [Connectivity scenarios](connectivity-scenarios.md) — Windows/Linux/Android
   role combinations, LAN versus Wi-Fi Direct, plaintext test setup, and mTLS.

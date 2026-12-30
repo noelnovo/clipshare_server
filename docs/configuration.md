@@ -101,13 +101,14 @@ Windows classifies the Wi-Fi Direct interface as a Public network. If a previous
 firewall prompt for `plusboard.exe` was declined, Windows may have created a
 **Block** rule for the Public profile, which takes precedence over the allow
 rules and makes TCP `40403` time out even though the P2P group is formed. The
-installer removes that block rule and adds a `Plusboard daemon` allow rule. For
+installer removes that block rule and allows both of its programs, `plusboard.exe` and
+`plusboardw.exe`. For
 an existing install, check and remove it manually:
 
 ```powershell
 netsh advfirewall firewall show rule name="plusboard.exe" verbose
 netsh advfirewall firewall delete rule name="plusboard.exe" dir=in action=block program="$env:LOCALAPPDATA\Plusboard\plusboard.exe"
-netsh advfirewall firewall add rule name="Plusboard daemon" dir=in action=allow program="$env:LOCALAPPDATA\Plusboard\plusboard.exe" profile=any
+netsh advfirewall firewall add rule name="Plusboard" dir=in action=allow program="$env:LOCALAPPDATA\Plusboard\plusboardw.exe" profile=any
 ```
 
 For an existing Windows or Linux server, create one CA and issue the server and
