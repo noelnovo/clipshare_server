@@ -4,6 +4,7 @@ import (
 	"plusboard/src/internal/cli/commands/cert"
 	"plusboard/src/internal/cli/commands/configcmd"
 	"plusboard/src/internal/cli/commands/daemon"
+	"plusboard/src/internal/cli/commands/pair"
 	"plusboard/src/internal/cli/commands/send"
 	"plusboard/src/internal/cli/commands/setup"
 	"plusboard/src/internal/cli/commands/status"
@@ -55,4 +56,5 @@ var Registry = map[string]Command{
 	"config": withConfig(configcmd.Command{}),
 	"cert":   cert.Command{},
 	"setup":  setup.Command{},
+	"pair":   withConfig(pair.Command{}),
 }

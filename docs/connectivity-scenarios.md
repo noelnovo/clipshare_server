@@ -109,10 +109,10 @@ Client TLS and import the client QR with **Scan client secret** (or import the
 exported `.p12`). The QR/.p12 contains the client's private key, client
 certificate, and CA certificate. Never copy `ca.key` to the phone.
 
-The Windows installer automates CA/server/client certificate creation and
-produces `%APPDATA%\plusboard\certs\android-client.png` on a fresh installation.
-It enables TLS for that new installation. Upgrades preserve an existing config;
-they do not silently change an existing TLS setting.
+The Windows installer creates the CA and the server certificate, and shows the
+QR code of the phone. The image is deleted afterwards. For another device, open
+**Connect to Plusboard** in the Start menu, or run `plusboard pair`. Upgrades
+keep the settings unless you choose to change them.
 
 ### Android Server ↔ Android Client
 

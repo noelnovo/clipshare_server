@@ -43,10 +43,9 @@ func TestSetupMakesAnEncryptedInstall(t *testing.T) {
 	for _, path := range []string{cfg.TLS.CA, cfg.TLS.Cert, cfg.TLS.Key} {
 		read(t, path)
 	}
-	for _, name := range []string{"android-client.png", "android-client.p12"} {
-		if len(read(t, filepath.Join(dir, "certs", name))) == 0 {
-			t.Errorf("%s is empty", name)
-		}
+	files, err := os.ReadDir(filepath.Join(dir, "certs"))
+	if err != nil || len(files) != 4 {
+		t.Errorf("certs has %v (%v), want only the CA and this device", files, err)
 	}
 }
 
@@ -84,5 +83,69 @@ func TestSetupKeepsTheCAOfPairedPhones(t *testing.T) {
 	}
 	if !bytes.Equal(ca, read(t, filepath.Join(dir, "certs", "ca.pem"))) {
 		t.Error("the CA was replaced")
+	}
+}
+
+func setup(t *testing.T, args ...string) *config.Config {
+	t.Helper()
+	if err := (Command{}).Run(args); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+func TestSetupWithoutEncryption(t *testing.T) {
+	dir := newHome(t)
+	cfg := setup(t, "--tls=false", "--wifi-direct=false")
+	if cfg.TLS.Enabled || cfg.WiFiDirect.Enabled {
+		t.Errorf("TLS %v, Wi-Fi Direct %v, want both off", cfg.TLS.Enabled, cfg.WiFiDirect.Enabled)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "certs")); !os.IsNotExist(err) {
+		t.Errorf("certificates were created: %v", err)
+	}
+}
+
+func TestSetupChangesOnlyWhatIsGiven(t *testing.T) {
+	dir := newHome(t)
+	setup(t, "--tls=false", "--wifi-direct=false")
+	cfg, _ := config.Load()
+	cfg.Token = "mine"
+	if err := cfg.Save(); err != nil {
+		t.Fatal(err)
+	}
+	cfg = setup(t, "--tls=true", "--wifi-direct=true", "--peer", "192.168.1.20")
+	cfg = setup(t, "--peer", "192.168.1.20")
+	if !cfg.TLS.Enabled || cfg.TLS.VerifyHostname || !cfg.WiFiDirect.Enabled || cfg.Token != "mine" {
+		t.Errorf("unexpected config %+v", cfg)
+	}
+	if len(cfg.Peers) != 1 || cfg.Peers[0] != "192.168.1.20" {
+		t.Errorf("peers = %q", cfg.Peers)
+	}
+	server := read(t, filepath.Join(dir, "certs", "server.pem"))
+	setup(t, "--tls=true")
+	if !bytes.Equal(server, read(t, filepath.Join(dir, "certs", "server.pem"))) {
+		t.Error("the certificate was replaced")
+	}
+}
+
+func TestSetupRefusesWhatCannotWork(t *testing.T) {
+	for _, args := range [][]string{
+		{"--tls=false", "--wifi-direct=true"},
+		{"--peer", "two words"},
+		{"--peer-cert", "x.p12"},
+		{"--peer", "pc", "--peer-cert", "missing.p12"},
+		{"extra"},
+	} {
+		newHome(t)
+		if err := (Command{}).Run(args); err == nil {
+			t.Errorf("setup %q did not fail", args)
+		}
+		if _, err := os.Stat(config.Path()); !os.IsNotExist(err) {
+			t.Errorf("setup %q wrote a config", args)
+		}
 	}
 }

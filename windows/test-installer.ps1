@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 $program = "$env:LOCALAPPDATA\Plusboard"
 $data = "$env:APPDATA\plusboard"
 $shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Plusboard.lnk'
+$connect = Join-Path ([Environment]::GetFolderPath('Programs')) 'Connect to Plusboard.lnk'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Plusboard'
 
 function Check([string]$what, [bool]$ok) {
@@ -13,9 +14,10 @@ function Check([string]$what, [bool]$ok) {
     Write-Host "ok: $what"
 }
 function Rules { @(Get-NetFirewallRule -DisplayName 'Plusboard*' -ErrorAction SilentlyContinue) }
+function Addresses { @(Rules | Get-NetFirewallAddressFilter | ForEach-Object { $_.RemoteAddress }) }
 function Task { Get-ScheduledTask -TaskName Plusboard -ErrorAction SilentlyContinue }
-function Install {
-    $p = Start-Process $Installer '/S' -PassThru
+function Install([string[]]$options = @()) {
+    $p = Start-Process $Installer (@('/S') + $options) -PassThru
     Check 'the installer ends by itself' $p.WaitForExit(120000)
     Check "the installer succeeds (exit code $($p.ExitCode))" ($p.ExitCode -eq 0)
 }
@@ -41,7 +43,9 @@ Check 'the old task is gone' ($null -eq (Task))
 Check 'the old script is gone' (-not (Test-Path "$program\run-plusboard.vbs"))
 $rules = Rules
 Check 'there is one allow rule for each program' ($rules.Count -eq 2 -and -not ($rules | Where-Object Action -ne 'Allow'))
-Check 'the QR code exists' (Test-Path "$data\certs\android-client.png")
+Check 'no key of a phone is left' (-not (Test-Path "$data\certs\android-client*"))
+Check 'other devices can be added later' ((Test-Path "$program\connect.exe") -and (Test-Path $connect))
+Check 'only the local network can connect' (-not (Addresses | Where-Object { $_ -ne 'LocalSubnet' }))
 Check 'TLS is on' ((Get-Content "$data\config.toml" -Raw) -match '(?s)\[tls\]\s+enabled = true')
 Check 'it is listed in the installed apps' ((Get-ItemProperty $key).DisplayName -eq 'Plusboard')
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
@@ -61,11 +65,18 @@ Check 'and the certificates' ((Get-FileHash "$data\certs\ca.pem").Hash -eq $ca)
 
 Check 'and starts the new one' ((WaitForPlusboard) -ne $first)
 
+Install '/WIFIDIRECT=1'
+Check 'Wi-Fi Direct can be turned on later' ((Get-Content "$data\config.toml" -Raw) -match '(?s)\[wifi_direct\]\s+enabled = true')
+Check 'and gets through the firewall' ([bool](Addresses | Where-Object { $_ -like '192.168.137.0*' }))
+Install '/WIFIDIRECT=0', '/ENCRYPT=0'
+Check 'encryption can be turned off' ((Get-Content "$data\config.toml" -Raw) -match '(?s)\[tls\]\s+enabled = false')
+Check 'the certificates are kept' ((Get-FileHash "$data\certs\ca.pem").Hash -eq $ca)
+
 # _? makes the uninstaller run in place, so that it can be waited for.
 Start-Process "$program\uninstall.exe" "/S _?=$program" -Wait
 Check 'the program is stopped' ($null -eq (Get-Process plusboardw -ErrorAction SilentlyContinue))
 Check 'the programs are gone' (-not (Test-Path "$program\plusboard*.exe"))
 Check 'the firewall rules are gone' ((Rules).Count -eq 0)
-Check 'the shortcut is gone' (-not (Test-Path $shortcut))
+Check 'the shortcuts are gone' (-not (Test-Path $shortcut) -and -not (Test-Path $connect))
 Check 'it is not listed any more' (-not (Test-Path $key))
 Check 'the config is kept' (Test-Path "$data\config.toml")

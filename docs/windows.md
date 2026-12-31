@@ -22,15 +22,20 @@ publishes it together with the Linux and Windows binaries.
 2. Run the installer and approve the administrator prompt. Administrator
    access is required to configure the Windows Firewall rules.
 3. It installs to `%LOCALAPPDATA%\Plusboard`.
-4. On a fresh install it runs `plusboard setup`, which creates
-   `%APPDATA%\plusboard\config.toml`, a private CA, the certificate of this PC
-   and one for a phone, as a QR (`%APPDATA%\plusboard\certs\android-client.png`)
-   and as a `.p12`. TLS is on, with hostname checking off because addresses
-   change. The last page of the installer offers to show the QR: scan it with
-   the Android app.
-5. The fresh config enables both LAN service and `[wifi_direct] role = "host"`,
-   so Android devices can join the Windows P2P group. The API is kept on
-   `127.0.0.1`, and logs go to `%APPDATA%\plusboard\logs\plusboard.log`.
+4. It asks how your devices connect:
+   - **Same Wi-Fi** and **Wi-Fi Direct** decide which firewall rules are added.
+     Wi-Fi Direct also turns on `[wifi_direct]` in the config, and needs
+     encryption.
+   - **Encryption** creates a private CA and the certificate of this PC.
+   - **Another computer** asks for its address and, with encryption, for the
+     `.p12` file that the other computer saved.
+
+   Run the installer again to change any of it later.
+5. With encryption, it shows a QR code. Scan it with the Android app, then go
+   on. The code holds a private key, so the image is deleted when you leave the
+   page, and no copy of the key stays on the PC. For another phone, or for the
+   `.p12` of another computer, open **Connect to Plusboard** in the Start menu.
+   Each device gets its own certificate.
 6. The installer adds a `Plusboard` shortcut to the Startup folder of the
    current user, and starts Plusboard. You can turn it off in Task Manager,
    under **Startup apps**.
@@ -47,12 +52,25 @@ task, the script and the firewall rules for each port that versions up to 2.3.0
 used. To uninstall, open **Settings → Apps**. `%APPDATA%\plusboard` is kept, so
 that settings and certificates are not lost.
 
-An upgrade does not turn TLS on for an existing config. Existing installations
-can follow the [mTLS setup](configuration.md#mutual-tls-mtls) steps after the
-plain Wi-Fi Direct baseline has been verified.
+An upgrade offers to keep the current settings, and does so by default. It
+deletes the `android-client` files that versions up to 2.4.0 left in
+`%APPDATA%\plusboard\certs`. Phones that were paired with them keep working.
 
-To install without any window, run the installer with `/S`. Add `/D=C:\path` at
-the end, without quotes, to choose the directory.
+`ca.key` stays in that directory, because it signs the certificates of new
+devices. Anyone who can read it can create one, so keep it private.
+
+To install without any window, run the installer with `/S`. These options answer
+the same questions:
+
+| Option | Default on a fresh install |
+|---|---|
+| `/LAN=1\|0` | `1` |
+| `/WIFIDIRECT=1\|0` | `0` |
+| `/ENCRYPT=1\|0` | `1` |
+| `/COMPUTER=address` | none |
+| `/COMPUTERCERT=file.p12` | none |
+
+Add `/D=C:\path` at the end, without quotes, to choose the directory.
 
 Check that the daemon is running:
 

@@ -61,8 +61,14 @@ Usage:
   
   plusboard status               show daemon status + connected clients
   plusboard config --init        write default config to %s
-  plusboard setup                create the first config, with TLS on and a QR
-                                 for a phone. Keeps an existing config
+  plusboard setup                create the first config, with TLS on. An existing
+                                 config only changes where you give an option:
+                                 --tls=true|false, --wifi-direct=true|false,
+                                 --peer <address>: connect to another computer,
+                                 --peer-cert <file>: made there with pair --file
+  plusboard pair                 show a QR code that connects a phone with TLS.
+                                 --file <file.p12>: write a file instead, for
+                                 another computer. No copy of the key is kept
   plusboard cert                 manage the mTLS private CA and certificates
                                  (init / issue / export / qr / list)
 `, version.Version, config.Path())

@@ -125,6 +125,8 @@ plusboard watch [--timeout d]   temporarily listen (max 120s) and write the
                                 then exit
 plusboard status                show daemon status + connected clients
  plusboard config --init         write default config to the platform config path
+plusboard setup                 create the config and certificates (--tls, --wifi-direct, --peer, --peer-cert)
+plusboard pair                  show a QR code for a new phone (--file for another computer)
 plusboard cert                  manage mTLS certificates (init/issue/export/qr/trust/list)
 ```
 
@@ -326,8 +328,8 @@ Releases are cut by **pushing a git tag** (the professional, standard flow):
 ```sh
 # 1. bump src/internal/version/version.go
 # 2. commit
-git tag -a v2.4.0-alpha -m "Alpha release 2.4.0-alpha"
-git push origin v2.4.0-alpha
+git tag -a v2.5.0-alpha -m "Alpha release 2.5.0-alpha"
+git push origin v2.5.0-alpha
 ```
 
 Pushing the tag triggers the `Release` GitHub Actions workflow, which:
