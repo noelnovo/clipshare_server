@@ -90,12 +90,10 @@ enabled = true
 verify_hostname = false
 ```
 
-The Windows installer configures the P2P firewall rule. On a fresh Windows
-installation it also creates the private CA, server identity, and a client
-certificate QR at `%APPDATA%\plusboard\certs\android-client.png`; scan that QR
-from the Android client's **Scan client secret** setting. Existing Windows
-configurations are preserved during upgrades, so enable TLS explicitly if the
-existing config has it off.
+The Windows installer does this if you tick **Wi-Fi Direct**, and adds the
+firewall rule. With encryption it also creates the private CA and the identity
+of the server, and shows a QR code to scan with the Android app. The settings of
+an existing config are kept unless you choose to change them.
 
 Windows classifies the Wi-Fi Direct interface as a Public network. If a previous
 firewall prompt for `plusboard.exe` was declined, Windows may have created a
@@ -293,7 +291,21 @@ When `tls.enabled = true`:
   still runs — only a certificate signed by the shared CA is accepted.
 - The UDP beacon advertises `tls=true` so clients automatically use `wss://`.
 
-Generate the CA and certificates with the `plusboard cert` subcommands:
+The short way creates what is missing and shows a QR code for the phone:
+
+```sh
+plusboard setup --tls=true          # CA and server certificate, and turns TLS on
+plusboard pair                      # a QR code for a new phone
+plusboard pair --file laptop.p12    # or a file for another computer
+```
+
+Restart the daemon after `setup`. `pair` makes a new certificate each time and
+keeps no copy of its key. On the other computer, import the file with
+`plusboard setup --tls=true --peer <address of this one> --peer-cert laptop.p12`,
+and then delete it. It is stored in `certs/peers/` and used only for that address,
+so each computer keeps its own CA.
+
+To do it step by step, use the `plusboard cert` subcommands:
 
 ```sh
 plusboard cert init                                   # create the private CA

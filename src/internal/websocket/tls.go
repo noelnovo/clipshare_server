@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"fmt"
 	"net"
+	"path/filepath"
 
 	"plusboard/src/internal/certs"
 )
@@ -39,14 +40,21 @@ func (s *Server) tlsConfig() (*tls.Config, error) {
 // that mode chain validation is re-enabled manually via VerifyConnection so
 // InsecureSkipVerify only disables the SAN/hostname check, not the signature
 // chain.
-func (s *Server) peerTLSConfig() (*tls.Config, error) {
-	cert, err := certs.LoadKeyPair(s.cfg.TLS.Cert, s.cfg.TLS.Key)
+//
+// When host gave this computer a certificate (`plusboard setup --peer-cert`),
+// that one is used instead, and only the CA of host is accepted.
+func (s *Server) peerTLSConfig(host string) (*tls.Config, error) {
+	cert, pool, found, err := certs.LoadPeer(filepath.Dir(s.cfg.TLS.CA), host)
 	if err != nil {
 		return nil, err
 	}
-	pool, err := certs.LoadPool(s.cfg.TLS.CA)
-	if err != nil {
-		return nil, err
+	if !found {
+		if cert, err = certs.LoadKeyPair(s.cfg.TLS.Cert, s.cfg.TLS.Key); err != nil {
+			return nil, err
+		}
+		if pool, err = certs.LoadPool(s.cfg.TLS.CA); err != nil {
+			return nil, err
+		}
 	}
 	cfg := &tls.Config{
 		Certificates: []tls.Certificate{cert},

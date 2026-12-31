@@ -26,6 +26,23 @@ func P12Bytes(dir, name, kind string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	return d.p12Bytes()
+}
+
+// NewP12 writes to out the identity of a new device, and keeps no other copy.
+func NewP12(dir, name, out string) error {
+	d, err := newDevice(dir, name, "client", nil)
+	if err != nil {
+		return err
+	}
+	der, err := d.p12Bytes()
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(out, der, 0o600)
+}
+
+func (d *device) p12Bytes() ([]byte, error) {
 	// Legacy (3DES + SHA-1) is used deliberately: Android's bundled
 	// BouncyCastle PKCS#12 parser does not handle Modern's PBMAC1/AES
 	// bags on all API levels. Legacy is universally supported.

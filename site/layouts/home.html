@@ -22,12 +22,12 @@
     <h2>Install it on your devices</h2>
     <article id="windows">
       <div><h3>Windows</h3><p>{{ $dv }}, 64-bit. <a href="{{ $dl }}/plusboard-{{ $dv }}-windows-amd64.exe">Program without the installer</a></p></div>
-      <ol><li>Run the installer and approve the administrator prompt.</li><li>It starts by itself and has a QR code ready for your phone.</li></ol>
+      <ol><li>Run the installer and approve the administrator prompt.</li><li>Choose how your devices connect. It shows a QR code for your phone.</li></ol>
       <a class="btn main" data-name="Download for Windows" aria-label="Download for Windows" href="{{ $dl }}/plusboard-{{ $dv }}-windows-installer.exe">Download</a>
     </article>
     <article id="android">
       <div><h3>Android</h3><p>{{ $av }}, Android 8 or later. Not on Google Play yet.</p></div>
-      <ol><li>Open the APK and let your browser install it.</li><li>Open Plusboard and choose Client.</li><li>Turn on background capture.</li></ol>
+      <ol><li>Open the APK and let your browser install it.</li><li>Open Plusboard and follow its tutorial.</li><li>Turn on background capture.</li></ol>
       <a class="btn main" data-name="Download for Android" aria-label="Download for Android" href="{{ $al }}/plusboard-{{ $av }}.apk">Download</a>
     </article>
     <article id="linux">
@@ -41,12 +41,10 @@ plusboard daemon</code></pre><button class="js-only" type="button" data-copy>Cop
     <div class="pair">
       <div><h2>Pair them once</h2><p>From then on, everything you copy travels encrypted.</p></div>
       <div>
-        <details name="pair" open><summary>Phone and Windows PC</summary><ol><li>On the PC, open <code>%APPDATA%\plusboard\certs\android-client.png</code>. Anyone with this QR code can connect, so do not share it.</li><li>On the phone, tap Scan client secret and point it at the screen.</li><li>Turn on TLS on the phone. Copy something.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">Full guide</a></p></details>
-        <details name="pair"><summary>Phone and Linux PC</summary><ol><li>Make the certificates. The last command shows a QR code in the terminal:<div class="cmds"><pre><code>plusboard cert init
-plusboard cert issue --name "$(hostname)" --type server
-plusboard cert issue --name phone --type client
-plusboard cert qr --name phone --type client</code></pre><button class="js-only" type="button" data-copy>Copy</button></div></li><li>In the <code>[tls]</code> part of the settings file, set <code>enabled = true</code> and <code>verify_hostname = false</code>. Start Plusboard again.</li><li>On the phone, tap Scan client secret, scan the code and turn on TLS.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/linux").RelPermalink }}">Full guide</a></p></details>
-        <details name="pair"><summary>Two computers</summary><ol><li>Write each computer's address in the other one's settings: <code>peers = ["192.168.1.20:40403"]</code>.</li><li>Give both a certificate from the same authority and turn on TLS.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/desktop-desktop").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair" open><summary>Phone and Windows PC</summary><ol><li>On the PC, run the installer until it shows a QR code. Anyone with this code can connect, so do not share it.</li><li>On the phone, open Plusboard, follow the tutorial and scan the code.</li><li>Go on in the installer. The tutorial ends with a test.</li></ol><p>For another phone, open Connect to Plusboard in the Start menu.</p><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/windows-android-lan").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair"><summary>Phone and Linux PC</summary><ol><li>Turn on encryption. The last command shows a QR code in the terminal:<div class="cmds"><pre><code>plusboard setup --tls=true
+plusboard pair</code></pre><button class="js-only" type="button" data-copy>Copy</button></div></li><li>Start Plusboard again.</li><li>On the phone, tap Scan client secret, scan the code and turn on TLS.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/linux").RelPermalink }}">Full guide</a></p></details>
+        <details name="pair"><summary>Two computers</summary><ol><li>On one of them, open Connect to Plusboard and save the file for the other. On Linux, run <code>plusboard pair --file laptop.p12</code>.</li><li>On the other, run the installer, tick Connect to another computer and choose that file. On Linux, run <code>plusboard setup --tls=true --peer 192.168.1.20 --peer-cert laptop.p12</code> and start Plusboard again.</li><li>Delete the file.</li></ol><p><a href="{{ (site.GetPage "/docs/desktop/scenarios/desktop-desktop").RelPermalink }}">Full guide</a></p></details>
         <details name="pair"><summary>Two phones</summary><ol><li>Choose Server on one phone and Client on the other.</li><li>On the server, tap Show client secret. Scan it with the other phone.</li><li>Turn on TLS on both.</li></ol><p><a href="{{ (site.GetPage "/docs/android/scenarios/android-android").RelPermalink }}">Full guide</a></p></details>
       </div>
     </div>

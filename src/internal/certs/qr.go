@@ -17,6 +17,10 @@ func QrBytes(dir, name, kind string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	return d.qrBytes()
+}
+
+func (d *device) qrBytes() ([]byte, error) {
 	keyDER, err := x509.MarshalPKCS8PrivateKey(d.key)
 	if err != nil {
 		return nil, err
@@ -29,7 +33,10 @@ func QrBytes(dir, name, kind string) ([]byte, error) {
 	body = appendSeg(body, d.ca.Raw)
 
 	var buf bytes.Buffer
-	gz := gzip.NewWriter(&buf)
+	gz, err := gzip.NewWriterLevel(&buf, gzip.BestCompression)
+	if err != nil {
+		return nil, err
+	}
 	if _, err := gz.Write(body); err != nil {
 		return nil, err
 	}
@@ -47,7 +54,23 @@ func QrContent(dir, name, kind string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return "plusboard-p12:" + base64.RawStdEncoding.EncodeToString(qr), nil
+	return qrPrefix + base64.RawStdEncoding.EncodeToString(qr), nil
+}
+
+const qrPrefix = "plusboard-p12:"
+
+// NewQr returns the QR payload of a new device. Its key is not stored here: the
+// only copy is the one in the code.
+func NewQr(dir, name string) (string, error) {
+	d, err := newDevice(dir, name, "client", nil)
+	if err != nil {
+		return "", err
+	}
+	qr, err := d.qrBytes()
+	if err != nil {
+		return "", err
+	}
+	return qrPrefix + base64.RawStdEncoding.EncodeToString(qr), nil
 }
 
 // appendSeg appends data to dst with a big-endian u16 length prefix.
