@@ -86,16 +86,32 @@ func Init(dir string) error {
 // "server" or "client"; server certs embed the given IPs as SAN entries
 // (defaults to the machine's non-loopback IPs).
 func Issue(dir, name, kind string, ips []string) error {
+	d, err := newDevice(dir, name, kind, ips)
+	if err != nil {
+		return err
+	}
+	if err := writePEM(filepath.Join(dir, CertFile(name, kind)), "CERTIFICATE", d.cert.Raw, 0o644); err != nil {
+		return err
+	}
+	keyDer, err := x509.MarshalPKCS8PrivateKey(d.key)
+	if err != nil {
+		return err
+	}
+	return writePEM(filepath.Join(dir, KeyFile(name, kind)), "PRIVATE KEY", keyDer, 0o600)
+}
+
+// newDevice makes a key and a certificate, as described in Issue, in memory.
+func newDevice(dir, name, kind string, ips []string) (*device, error) {
 	if kind != "server" && kind != "client" {
-		return fmt.Errorf("kind must be 'server' or 'client'")
+		return nil, fmt.Errorf("kind must be 'server' or 'client'")
 	}
 	caCert, caKey, err := LoadCA(dir)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	key, err := NewKey()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	now := time.Now()
 	tmpl := &x509.Certificate{
@@ -121,16 +137,13 @@ func Issue(dir, name, kind string, ips []string) error {
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, caCert, &key.PublicKey, caKey)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if err := writePEM(filepath.Join(dir, CertFile(name, kind)), "CERTIFICATE", der, 0o644); err != nil {
-		return err
-	}
-	keyDer, err := x509.MarshalPKCS8PrivateKey(key)
+	cert, err := x509.ParseCertificate(der)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return writePEM(filepath.Join(dir, KeyFile(name, kind)), "PRIVATE KEY", keyDer, 0o600)
+	return &device{key: key, cert: cert, ca: caCert}, nil
 }
 
 // LoadCA loads the CA certificate and key from dir.

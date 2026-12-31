@@ -66,7 +66,7 @@ func (pc *PeerClient) run(ctx context.Context, host, version string) {
 	var tlsCfg *tls.Config
 	if pc.srv.cfg.TLS.Enabled {
 		scheme = consts.SchemeWSS
-		cfg, err := pc.srv.peerTLSConfig()
+		cfg, err := pc.srv.peerTLSConfig(host)
 		if err != nil {
 			log.Errorf("peer %s: tls config: %v", host, err)
 			return
